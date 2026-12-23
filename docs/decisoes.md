@@ -208,7 +208,7 @@ Chrome sem janela, dirigido por script temporário fora do repositório, contra 
 
 ### Como as telas foram conferidas
 
-Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4200` com banco temporário de demonstração: cadastro, edição, conflito, conclusão, repasse e exclusão pela tela, abrir e fechar o quadro pelo teclado, e prints em 375, 768 e 1440 px, claro e escuro, em `docs/evidencias/design/t3-*`. Sem requisição externa nem erro no console. axe-core não foi rodado nestas telas.
+Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4200` com banco temporário de demonstração: cadastro, edição, conflito, conclusão, repasse e exclusão pela tela, abrir e fechar o quadro pelo teclado, e prints em 375, 768 e 1440 px, claro e escuro. Sem requisição externa nem erro no console. axe-core não foi rodado nestas telas.
 
 ### Correções da revisão
 
@@ -246,7 +246,7 @@ Chrome sem janela, por script temporário fora do repositório, contra `fleetdue
 
 ### Como as telas foram conferidas
 
-Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4205` com banco temporário: vazio, lista paginada, busca sem resultado, ficha, erro de campo, recusa por multa pendente, ficha anonimizada e usuários, em 375, 768 e 1440 px (claro e escuro nas telas principais), em `docs/evidencias/design/t4-*`. Sem rolagem horizontal, erro no console nem requisição externa. A troca da própria senha manteve a sessão. axe-core, leitor de tela, Safari, Firefox e celular físico não foram testados.
+Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4205` com banco temporário: vazio, lista paginada, busca sem resultado, ficha, erro de campo, recusa por multa pendente, ficha anonimizada e usuários, em 375, 768 e 1440 px (claro e escuro nas telas principais). Sem rolagem horizontal, erro no console nem requisição externa. A troca da própria senha manteve a sessão. axe-core, leitor de tela, Safari, Firefox e celular físico não foram testados.
 
 ### Limites conhecidos
 
@@ -281,7 +281,7 @@ Chrome sem janela, por script temporário fora do repositório, contra `fleetdue
 
 ### Como as telas foram conferidas
 
-Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4206` com banco temporário: painel vazio e cheio, frota paginada, busca, atalho para reservar, ficha, conflito, erro de data, alteração, troca, cancelamento, teclado até a barra e até as listas, movimento reduzido, em 375, 768 e 1440 px (claro e escuro em Hoje, Disponibilidade, ficha e design system). axe-core 4.14.1 sem violação em Hoje, Disponibilidade, ficha, lista de locações e design system. Sem rolagem horizontal, erro no console nem requisição externa no app. Os prints estão em `docs/evidencias/design/t5-*`.
+Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4206` com banco temporário: painel vazio e cheio, frota paginada, busca, atalho para reservar, ficha, conflito, erro de data, alteração, troca, cancelamento, teclado até a barra e até as listas, movimento reduzido, em 375, 768 e 1440 px (claro e escuro em Hoje, Disponibilidade, ficha e design system). axe-core 4.14.1 sem violação em Hoje, Disponibilidade, ficha, lista de locações e design system. Sem rolagem horizontal, erro no console nem requisição externa no app.
 
 Não testados: Safari, Firefox, leitor de tela de verdade, celular físico e zoom de 200%.
 
@@ -327,7 +327,7 @@ Não testados: Safari, Firefox, leitor de tela de verdade, celular físico e zoo
 
 ### Como foi conferido
 
-Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4207` com banco e `storage` temporários: retirada vazia, erros, envio de fotos de 5 a 8 MB, progresso, recusa de 9 MB pela aplicação e de 11 MB pelo PHP, contrato, PDF em A4, troca de carro e reserva atrasada, em 375, 768 e 1440 px. axe-core 4.14.1 sem violação e sem rolagem horizontal. Os prints estão em `docs/evidencias/design/t6-*` e o PDF em `docs/evidencias/t6-contrato-a4.pdf`; as fotos neles são desenhos ou ruído gerado.
+Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4207` com banco e `storage` temporários: retirada vazia, erros, envio de fotos de 5 a 8 MB, progresso, recusa de 9 MB pela aplicação e de 11 MB pelo PHP, contrato, PDF em A4, troca de carro e reserva atrasada, em 375, 768 e 1440 px. axe-core 4.14.1 sem violação e sem rolagem horizontal. O PDF está em `docs/evidencias/contrato-a4.pdf`; as fotos nele são desenhos ou ruído gerado.
 
 Não testados: celular físico e câmera real, HEIC, Safari, Firefox, leitor de tela, impressão em papel, PHP-FPM.
 
@@ -363,7 +363,7 @@ Não testados: celular físico e câmera real, HEIC, Safari, Firefox, leitor de 
 
 ### Como foi conferido
 
-Chrome sem janela, por script temporário fora do repositório, em `127.0.0.1:4204`, com banco e `storage` temporários: devolução vazia, com erros e preenchida com quatro fotos de 3000 x 2250 e uma avaria; fechamento com troca da reserva; fechamento com reserva trocada e manutenção adiada; ficha antes e depois. Telas em 375, 768 e 1440 px, claro e escuro, sem rolagem horizontal, sem erro no console e sem requisição externa. O Tab chega a todos os controles. Prints em `docs/evidencias/design/t7-*`; as fotos neles são desenhos gerados.
+Chrome sem janela, por script temporário fora do repositório, em `127.0.0.1:4204`, com banco e `storage` temporários: devolução vazia, com erros e preenchida com quatro fotos de 3000 x 2250 e uma avaria; fechamento com troca da reserva; fechamento com reserva trocada e manutenção adiada; ficha antes e depois. Telas em 375, 768 e 1440 px, claro e escuro, sem rolagem horizontal, sem erro no console e sem requisição externa. O Tab chega a todos os controles.
 
 `fleetdue:servir` não repassa ao processo filho variáveis de ambiente do shell, como `LARAVEL_STORAGE_PATH`. Para usar um `storage` temporário, o servidor embutido do PHP foi chamado direto.
 
@@ -401,7 +401,7 @@ Não testados: axe-core nestas telas, celular físico, câmera real, Safari, Fir
 
 ### Como foi conferido
 
-`bash bin/conferir-repo.sh`. Página aberta em Chrome sem janela em 375, 768 e 1440 px, sem rolagem horizontal nem requisição externa; prints em `docs/evidencias/design/t8-*`. Não testados: CI e Pages no GitHub, Safari, Firefox, leitor de tela, vistoria pela rede local, PHP-FPM e proxy HTTPS.
+`bash bin/conferir-repo.sh`. Página aberta em Chrome sem janela em 375, 768 e 1440 px, sem rolagem horizontal nem requisição externa. Não testados: CI e Pages no GitHub, Safari, Firefox, leitor de tela, vistoria pela rede local, PHP-FPM e proxy HTTPS.
 
 ## T9
 
@@ -413,3 +413,32 @@ Não testados: axe-core nestas telas, celular físico, câmera real, Safari, Fir
 - Navegador: canal `chromium` sem janela com `--lang=pt-BR`; o headless-shell mostrava as datas no formato americano. Nele a janela não fica abaixo de 500 px, então o vídeo do celular é gravado largo e recortado em 375 px.
 - Fotos geradas no próprio navegador, sem dependência nova. A primeira leva a marca EXIF de rotação, para provar que o arquivo guardado fica em pé e sem EXIF.
 - O `log-viewer` entra na conferência de requisição externa, mas não no axe: é tela de pacote e não faz parte do roteiro.
+
+## Nome novo: fleetdue
+
+Pedido do dono em 23/12/2026: trocar o nome no código, no desenho e no repositório. O nome é sempre em minúsculas.
+
+### O que mudou de nome
+
+- Comandos: `fleetdue:servir`, `fleetdue:criar-gerente` e `fleetdue:anonimizar-inativos`. Configuração em `config/fleetdue.php`, variáveis `FLEETDUE_*` e `APP_NAME="fleetdue"`. Não há apelido para os nomes antigos: quem já instalou troca o prefixo no `.env`. Como o nome do app entra no cookie de sessão, a pessoa entra de novo.
+- Banco, rotas, papéis e regras não mudaram.
+- "Locadora" continua onde é a palavra do domínio, ou seja, a empresa que usa o sistema: cláusulas e rubricas do contrato, "Acesso da equipe da locadora", a empresa de exemplo ("Locadora Exemplo", `FLEETDUE_NAME`), os textos que explicam para quem é o projeto e os testes do contrato.
+- Portas dos testes e da conferência: 4580 no E2E, 4583 em `bin/conferir-repo.sh` e 4582 a 4589 em `ServeLimitsTest`. As portas 42xx citadas acima são das conferências antigas.
+
+### Desenho
+
+- Símbolo novo: um F feito da linha do tempo. A haste amarela é a hora de agora; as barras são locações. Saiu a placa com duas barras.
+- Assinatura: placa de estrada, "fleet" em azul e "due" em amarelo. No sistema, o símbolo acompanha o nome escrito, porque `APP_NAME` pode ser trocado por quem instala.
+- A linha de "agora" ficou amarela com fio escuro, no sistema e na página. É o uso previsto do amarelo.
+- Primeira dobra: a frota inteira em 14 dias, com uma régua que muda a hora. Reserva vira "na rua", "encerrada" ou "atrasada", e o carro atrasado ocupa a agenda até voltar, como no sistema. O tempo anda sozinho uma vez, até a hora do exemplo, e no botão de tocar. Com movimento reduzido só a régua move a hora; sem JavaScript o quadro fica parado e completo.
+- `site/frota.js` repete em poucas linhas a escolha do estado que o sistema faz em PHP. É demonstração, com dados fixos na própria página.
+- O pedido recusado, que era a primeira dobra, virou a segunda seção.
+- Archivo e IBM Plex Mono continuam; o título ficou maior.
+
+### Evidências
+
+Os prints das tarefas T2 a T8 mostravam a marca anterior e saíram. Os novos estão em `docs/evidencias/design/`, com o nome da tela, a largura e o tema. Os prints de `site/midia` saem em 2x, para o texto continuar nítido.
+
+### E2E no Node 24
+
+O `fetch` do Node 24 lança `setTypeOfService EINVAL` fora do `catch` quando o servidor cai no meio da conexão, e isso reprovava um teste às vezes, ao derrubar o servidor. A espera pela porta livre agora abre só um socket.

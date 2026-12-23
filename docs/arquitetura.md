@@ -276,7 +276,7 @@ A auditoria guarda IP e navegador do funcionário que alterou um registro. Fica 
 "Balcão e pátio". Ferramenta de trabalho: densa, calma, legível de pé no balcão e ao sol no pátio. Três fontes de linguagem, sem copiar nenhuma:
 
 - **Placa Mercosul**: faixa azul, caracteres monoespaçados escuros em fundo claro. Vira o componente de placa e o azul da marca.
-- **Sinalização viária**: amarelo só para o que pede atenção agora.
+- **Sinalização viária**: amarelo só para o que pede atenção agora. A linha de "agora" na linha do tempo e o "due" da assinatura usam esse amarelo.
 - **Quadro de chaves**: uma linha por veículo, o tempo na horizontal. Vira a linha do tempo, que é a tela-assinatura.
 
 Sem gradiente, sem sombra em cartão, sem ilustração genérica, sem emoji. Estado nunca só por cor: todo selo tem texto, e na linha do tempo manutenção é hachurada e atraso tem borda.
@@ -324,7 +324,7 @@ Estados, texto sobre fundo:
 
 ### Componentes
 
-`x-plate` (placa), `x-status` (selo de estado), `x-money`, `x-fuel` (8 segmentos, mostra e edita), `x-page-header`, `x-table`, `x-empty`, formulários e aviso do template, `x-timeline` (T5), grade de fotos (T6). Tema claro e escuro pelo seletor que o template já tem.
+`x-plate` (placa), `x-status` (selo de estado), `x-money`, `x-fuel` (8 segmentos, mostra e edita), `x-page-header`, `x-table`, `x-empty`, formulários e aviso do template, `x-timeline` (T5), grade de fotos (T6). A marca é `x-app-logo-icon`; a assinatura (`.sign`) e a régua do tempo (`.timeline-scrub`) são usadas só na página do projeto. Tema claro e escuro pelo seletor que o template já tem.
 
 ### Telas e rotas
 

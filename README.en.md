@@ -2,7 +2,7 @@
 
 Self-hosted management for a small car rental shop, from booking to return: availability, a fleet timeline, bookings that the database refuses to overlap, photo inspections from a phone, printable contract, closing charges, traffic fines, maintenance, and personal data protection for Brazil's LGPD. The interface is in Brazilian Portuguese only. MIT license.
 
-[Português](README.md)
+[Project page](https://edsuuu.github.io/fleetdue/) | [Português](README.md)
 
 ## Run it
 

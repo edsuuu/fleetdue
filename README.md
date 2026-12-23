@@ -2,7 +2,9 @@
 
 Controle de uma locadora de veículos pequena, da reserva à devolução. Uma unidade, frota de até umas 200 unidades, instalada no computador ou servidor da própria locadora. Licença MIT.
 
-[English](README.en.md)
+[Página do projeto](https://edsuuu.github.io/fleetdue/) | [English](README.en.md)
+
+![Tela Hoje: contagens do dia e a linha do tempo da frota](site/midia/01-hoje.png)
 
 - Busca de carro livre por período, com valor estimado, e linha do tempo da frota.
 - Reserva que o banco não deixa sobrepor: o mesmo carro nunca fica com duas ocupações no mesmo horário.

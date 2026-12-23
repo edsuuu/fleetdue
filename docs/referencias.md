@@ -25,7 +25,7 @@ Consultadas em 22/12/2026. Nada de código, imagem ou texto foi copiado; só ide
 
 ## Do projeto, sem referência externa
 
-Os valores de cor, fonte, espaço, raio e movimento vêm da tabela de tokens em `arquitetura.md`. A marca (placa com duas barras deslocadas, como duas linhas do quadro de chaves) foi desenhada aqui.
+Os valores de cor, fonte, espaço, raio e movimento vêm da tabela de tokens em `arquitetura.md`. A marca foi desenhada aqui para o nome fleetdue: um F em que a haste amarela é a linha de "agora" e as duas barras são locações com hora de voltar. A assinatura é uma placa de estrada, "fleet" no azul e "due" no amarelo.
 
 ## Fontes
 

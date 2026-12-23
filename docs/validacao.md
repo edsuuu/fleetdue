@@ -11,7 +11,7 @@ Esta é a terceira conferência do mesmo dia, refeita do zero sobre o commit `49
 ```bash
 composer setup
 PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium   # uma vez, fica em node_modules
-npm run e2e                                                  # porta 4200 livre; precisa de ffmpeg
+npm run e2e                                                  # porta 4580 livre; precisa de ffmpeg
 php artisan test
 ```
 
@@ -24,6 +24,19 @@ O E2E sobe o próprio `fleetdue:servir` com banco e `storage` temporários e apa
 | `npm run e2e` | clone limpo | `6 passed (4.3m)` |
 | `EXIGIR_MIDIA=1 bash bin/conferir-repo.sh` | cópia de `bin/preparar-publicacao.sh` | `524 passed (5464 assertions)` e `APROVADO` |
 | o mesmo comando | esta pasta | `REPROVADO`, só no último passo, pelo histórico (D2); os passos anteriores passaram |
+
+## Troca de nome
+
+Conferida em 23/12/2026, depois da validação acima, com o nome, a marca e a página novos.
+
+| O que rodou | Resultado |
+|---|---|
+| `composer check` | phpstan, pint e rector sem erro; `524 passed (5464 assertions)` |
+| `npm run e2e` | `6 passed (4.3m)` |
+| Prints de 22 telas do sistema, da página e do design system em 375, 768 e 1440 px, claro e escuro | sem rolagem lateral, sem requisição externa e axe sem violação; imagens olhadas, em `docs/evidencias/design/` |
+| Prints e quadros do vídeo de `site/midia` | nenhum mostra o nome ou a marca anterior |
+
+`git grep -i` do nome antigo ainda acha a palavra "locadora", só como a empresa que aluga carros. A lista está em [`decisoes.md`](decisoes.md), na seção "Nome novo".
 
 ## Fora do E2E
 
@@ -80,7 +93,7 @@ Conferido no navegador com o servidor do README, na porta 4201, por um roteiro q
 
 ### D1. A página prometia "uma página" de contrato e o PDF sai em duas folhas (leve)
 
-A página do projeto agora diz "para imprimir em A4, rubricar e assinar", e cada folha leva rubricas e "Página X de Y" no rodapé. Conferido com `npx playwright test` (`6 passed`) e na imagem do PDF de 2 folhas, guardado em `docs/evidencias/t6-contrato-a4.pdf`.
+A página do projeto agora diz "para imprimir em A4, rubricar e assinar", e cada folha leva rubricas e "Página X de Y" no rodapé. Conferido com `npx playwright test` (`6 passed`) e na imagem do PDF de 2 folhas, guardado em `docs/evidencias/contrato-a4.pdf`.
 
 ### D2. O histórico do Git tem caminho de máquina (bloqueia a publicação)
 
