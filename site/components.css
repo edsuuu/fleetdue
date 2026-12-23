@@ -1,5 +1,5 @@
 /*
- * Componentes da locadora em CSS puro. O app e o design system usam estas mesmas classes.
+ * Componentes do fleetdue em CSS puro. O app e o design system usam estas mesmas classes.
  * Nenhuma cor é declarada aqui: tudo vem de tokens.css.
  */
 @layer base, components;
@@ -174,7 +174,12 @@
     /* Marca */
 
     .brand { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-ink); font-weight: 700; font-size: var(--size-md); text-decoration: none; }
-    .brand svg { width: 2rem; height: 2rem; flex: none; }
+    .brand svg, .auth-band svg { width: 2rem; height: 2rem; flex: none; }
+
+    /* Assinatura: placa de estrada. O azul diz o que é; o amarelo, o que tem hora. */
+    .sign { display: inline-flex; overflow: hidden; border-radius: var(--round-control); background: var(--color-plate-band); color: var(--color-plate-band-ink); font-size: var(--size-lg); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+    .sign > * { padding: .4em .3em .45em .5em; }
+    .sign-due { padding-inline: .3em .5em; background: var(--color-signal); color: var(--color-on-signal); }
 
     /* Casca do app: menu lateral no desktop, gaveta no celular e no tablet. */
 
@@ -238,7 +243,7 @@
 
     .auth { display: grid; place-content: center; justify-items: center; width: 100%; min-height: 100vh; padding: var(--space-4); }
     .auth-card { width: min(24rem, calc(100vw - 2 * var(--space-4))); overflow: hidden; border: 1px solid var(--color-field-border); border-radius: var(--round-card); background: var(--color-surface); }
-    .auth-band { display: flex; justify-content: center; padding: var(--space-2); background: var(--color-plate-band); color: var(--color-plate-band-ink); font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
+    .auth-band { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-5); border-bottom: 4px solid var(--color-signal); background: var(--color-plate-band); color: var(--color-plate-band-ink); font-size: var(--size-lg); font-weight: 700; letter-spacing: -.02em; }
     .auth-body { display: grid; gap: var(--space-5); padding: var(--space-5); }
     .auth-body h1 { margin: 0; font-size: var(--size-xl); }
     .auth-body header p { margin: var(--space-2) 0 0; color: var(--color-ink-soft); }
@@ -287,7 +292,10 @@
 
     .timeline { container-type: inline-size; border: 1px solid var(--color-line); border-radius: var(--round-card); background: var(--color-surface); }
     .timeline-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; padding: var(--space-3); border-bottom: 1px solid var(--color-line); list-style: none; font-size: var(--size-xs); }
-    .timeline-now-key { display: inline-block; width: 2px; height: 1em; margin-right: var(--space-1); vertical-align: text-bottom; background: var(--color-ink); }
+    /* "Agora" é amarelo com fio escuro: aparece no fundo claro e no escuro. */
+    .timeline-now-key, .timeline-now { box-sizing: border-box; width: 5px; border: solid var(--color-on-signal); border-width: 0 1px; background: var(--color-signal); }
+    .timeline-now-key { display: inline-block; height: 1.25em; margin-right: var(--space-1); vertical-align: text-bottom; }
+    .timeline-rows + .timeline-legend { border-top: 1px solid var(--color-line); border-bottom: 0; }
     .timeline-rows { margin: 0; padding: 0; list-style: none; }
     .timeline-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-2) var(--space-3); }
     .timeline-rows .timeline-row + .timeline-row { border-top: 1px solid var(--color-line); }
@@ -301,7 +309,16 @@
     .timeline-day.is-weekend { color: var(--color-ink-soft); }
     .timeline-day.is-today { border-radius: var(--round-badge); background: var(--color-plate); color: var(--color-on-plate); font-weight: 500; }
     .timeline-weekday { display: none; }
-    .timeline-now { position: absolute; top: -3px; bottom: -6px; left: calc(var(--at) / var(--hours) * 100%); width: 2px; background: var(--color-ink); pointer-events: none; }
+    .timeline-now { position: absolute; top: -2px; bottom: calc(-1 * var(--space-2) - 1px); left: calc(var(--at) / var(--hours) * 100%); translate: -50% 0; pointer-events: none; }
+
+    /* Régua do tempo: um range nativo cujo pegador fica na mesma vertical da linha de agora. */
+    .timeline-scrub { --thumb: 1.75rem; padding-block: var(--space-1); border-bottom: 1px solid var(--color-line); }
+    .timeline-scrub .timeline-label { font-weight: 700; }
+    .timeline-scrub input { appearance: none; display: block; width: calc(100% + var(--thumb)); height: var(--touch-target); margin: 0 calc(var(--thumb) / -2); border-radius: var(--round-control); background: none; cursor: ew-resize; touch-action: pan-y; }
+    .timeline-scrub input::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(to right, var(--color-plate) calc(var(--at) / var(--hours) * 100%), var(--color-field-border) 0) center / calc(100% - var(--thumb)) 100% no-repeat; }
+    .timeline-scrub input::-moz-range-track { height: 6px; background: linear-gradient(var(--color-field-border), var(--color-field-border)) center / calc(100% - var(--thumb)) 100% no-repeat; }
+    .timeline-scrub input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 2rem; margin-top: calc(3px - 1rem); border: 2px solid var(--color-on-signal); border-radius: var(--round-badge); background: linear-gradient(to right, transparent 7px, var(--color-on-signal) 7px 9px, transparent 9px 15px, var(--color-on-signal) 15px 17px, transparent 17px) center / 100% 40% no-repeat var(--color-signal); }
+    .timeline-scrub input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: 2rem; border: 2px solid var(--color-on-signal); border-radius: var(--round-badge); background: var(--color-signal); }
     .timeline-free { grid-column: 1 / -1; align-self: center; justify-self: center; font-size: var(--size-xs); }
     .timeline-bar { position: relative; container-type: inline-size; display: flex; align-items: center; min-width: 0; overflow: hidden; border: 1px solid currentColor; border-radius: var(--round-badge); font-size: var(--size-xs); font-weight: 700; text-decoration: none; }
     .timeline-bar:hover { border-width: 2px; }
@@ -330,6 +347,8 @@
 
     @container (min-width: 48rem) {
         .timeline-row { grid-template-columns: 14rem minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+        .timeline-track { align-self: stretch; align-content: center; }
+        .timeline-now { top: calc(-1 * var(--space-2)); }
         .timeline-head .timeline-label { display: flex; }
         .timeline-weekday { display: block; }
     }

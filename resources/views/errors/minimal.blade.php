@@ -1,6 +1,6 @@
 <x-layout>
     <div class="auth-card">
-        <div class="auth-band" aria-hidden="true">{{ config('app.name') }}</div>
+        <div class="auth-band" aria-hidden="true"><x-app-logo-icon />{{ config('app.name') }}</div>
 
         <div class="auth-body">
             <header>

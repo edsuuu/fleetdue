@@ -1,16 +1,43 @@
 /* Só o arranjo da página. Cor, fonte e componentes vêm de tokens.css e components.css, os mesmos do app. */
 body { font-size: var(--size-md); }
-.topo, main > section, .rodape { width: min(76rem, 100% - 2 * var(--space-4)); margin-inline: auto; }
+.topo, main > section, .rodape { width: min(100rem, 100% - 2 * clamp(var(--space-4), 3vw, var(--space-7))); margin-inline: auto; }
 .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); }
 .topo nav, .rodape { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .topo nav a, .rodape a { display: inline-block; padding-block: var(--space-3); }
-main > section + section { margin-top: calc(var(--space-7) * 2); }
+main > section + section { margin-top: clamp(5rem, 10vw, 9rem); }
 
-h1 { max-width: 22ch; margin: var(--space-3) 0 var(--space-4); font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.02; letter-spacing: -.025em; }
-h1 em { font-style: normal; box-shadow: inset 0 -.18em var(--color-signal); }
-h2 { margin: 0 0 var(--space-4); font-size: clamp(1.75rem, 3.5vw, 2.75rem); letter-spacing: -.015em; }
+h1 { margin: var(--space-3) 0; font-size: clamp(3rem, 6.7vw, 8rem); line-height: .95; letter-spacing: -.045em; }
+h1 em { font-style: normal; box-shadow: inset 0 -.16em var(--color-signal); }
+h2 { margin: 0 0 var(--space-4); font-size: clamp(2.25rem, 5.5vw, 5rem); line-height: 1; letter-spacing: -.035em; }
 h3 { margin: 0; font-size: var(--size-lg); }
-.chamada { max-width: 60ch; margin: 0 0 var(--space-4); }
+.chamada { max-width: 68ch; margin: 0 0 var(--space-4); }
+
+/* A frota: o quadro azul do dia e a linha do tempo são uma placa só. */
+.frota .board { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-radius: var(--round-card) var(--round-card) 0 0; }
+.frota .board-item { margin: 0; padding-block: var(--space-2); }
+.frota .proxima { grid-column: 1 / -1; }
+.frota .timeline { border-top: 0; border-radius: 0 0 var(--round-card) var(--round-card); }
+.frota .timeline-bar { transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.frota .timeline-bar:hover { border-width: 1px; }
+.frota .duas-faixas { grid-template-rows: repeat(2, 2rem); }
+.frota .status-late { border-width: 2px; animation: estica .5s var(--ease); }
+.frota .agora { display: grid; font-size: var(--size-md); line-height: 1.2; white-space: nowrap; }
+.frota .agora .soft { font-size: var(--size-xs); }
+.frota [hidden], .btn[aria-pressed='true'] .toca, .btn[aria-pressed='false'] .para { display: none; }
+@keyframes estica { from { clip-path: inset(0 90% 0 0); } }
+
+@media (pointer: coarse) {
+    .frota .duas-faixas { grid-template-rows: repeat(2, var(--touch-target)); }
+}
+
+@media (min-width: 640px) {
+    .frota .board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1000px) {
+    .frota .board { grid-template-columns: 2fr repeat(4, minmax(0, 1fr)); }
+    .frota .proxima { grid-column: auto; }
+}
 
 /* A demonstração funciona sem JavaScript: o rádio marcado escolhe o pedido que aparece. */
 .pedidos { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; margin: 0 0 var(--space-3); padding: 0; border: 0; }
@@ -62,5 +89,7 @@ pre { max-width: 44rem; white-space: pre-wrap; overflow-wrap: anywhere; padding:
     .telas .larga { grid-column: 1 / -1; }
     .telas .maior { grid-column: span 8; }
     .telas .menor { grid-column: span 4; }
+    /* Na coluna estreita a tela larga entra recortada, sem o menu, para o texto continuar legível. */
+    .telas .menor img:not(.celular) { aspect-ratio: 4 / 5; object-fit: cover; object-position: 37.5% 0; }
     .conta { grid-template-columns: 5fr 6fr; gap: var(--space-7); }
 }

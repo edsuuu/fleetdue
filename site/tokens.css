@@ -1,5 +1,5 @@
 /*
- * Fonte única do visual da locadora. O app importa este arquivo e o design system o carrega sem build.
+ * Fonte única do visual do fleetdue. O app importa este arquivo e o design system o carrega sem build.
  * Cor que muda com o tema usa light-dark(claro, escuro). Sem data-theme, vale o tema do sistema.
  * Os pares de contraste são conferidos por tests/Unit/DesignTokensTest.php.
  */
