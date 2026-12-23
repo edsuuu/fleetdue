@@ -209,7 +209,7 @@ test('o comando anonimiza só quem está parado há mais de N anos', function ()
         ->and($returning->refresh()->anonymized_at)->toBeNull()
         ->and($edited->refresh()->anonymized_at)->toBeNull()
         ->and($new->refresh()->anonymized_at)->toBeNull()
-        ->and((string) json_encode(DB::table('audits')->get()))->not->toContain('Joana')
+        ->and((string) json_encode(DB::table('audits')->get()))->not->toContain('Inventada')
         ->and(lgpdLog($this->lgpd))->toContain(sprintf('"customer_id":%d,"user_id":null,"origin":"comando"', $inactive->id));
 });
 
