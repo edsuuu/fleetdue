@@ -82,6 +82,11 @@ h3 { margin: 0; font-size: var(--size-lg); }
 .conta p { max-width: 48ch; }
 .conta .receipt { width: 100%; }
 pre { max-width: 44rem; white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--space-4); border: 1px solid var(--color-line); border-left: 6px solid var(--color-plate); border-radius: var(--round-control); background: var(--color-surface); font-family: var(--font-mono); font-size: var(--size-sm); }
+pre code { font: inherit; }
+@media (max-width: 480px) {
+    /* O endereço do clone cabe inteiro na linha. */
+    pre { padding-inline: var(--space-3); font-size: var(--size-xs); }
+}
 .rodape { margin-top: calc(var(--space-7) * 2); padding-block: var(--space-4); border-top: 1px solid var(--color-line); }
 
 @media (min-width: 900px) {
