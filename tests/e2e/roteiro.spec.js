@@ -63,7 +63,7 @@ test('da reserva à devolução, com prints e vídeo', async ({ browser }) => {
         // A janela do headless não fica mais estreita que 500 px: o celular é gravado largo e recortado depois.
         const estreito = viewport.width < 500;
         const tamanho = { width: estreito ? 500 : viewport.width, height: viewport.height };
-        const contexto = await browser.newContext({ viewport, storageState: sessao, colorScheme: 'light', recordVideo: { dir: join(sistema.pasta, 'video'), size: tamanho }, acceptDownloads: true });
+        const contexto = await browser.newContext({ viewport, deviceScaleFactor: 2, storageState: sessao, colorScheme: 'light', recordVideo: { dir: join(sistema.pasta, 'video'), size: tamanho }, acceptDownloads: true });
         vigiar(contexto, registro);
         const pagina = await contexto.newPage();
         pagina.on('dialog', (dialogo) => dialogo.accept());
