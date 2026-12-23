@@ -17,5 +17,5 @@ Acesso sem login, atendente fazendo ação de gerente, CPF ou CNH em log, URL ou
 ## O que já se sabe
 
 - As contas do `DemoSeeder` têm senha conhecida. Ele se recusa a rodar com `APP_ENV=production`.
-- O servidor de `locadora:servir` não tem HTTPS. Fora de rede de confiança, siga a seção Produção do README.
+- O servidor de `fleetdue:servir` não tem HTTPS. Fora de rede de confiança, siga a seção Produção do README.
 - Cópias de segurança antigas continuam com os dados de um cliente anonimizado depois.

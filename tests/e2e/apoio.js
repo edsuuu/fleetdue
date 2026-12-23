@@ -6,11 +6,11 @@ import { DatabaseSync } from 'node:sqlite';
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 
-export const URL_BASE = 'http://127.0.0.1:4200';
+export const URL_BASE = 'http://127.0.0.1:4580';
 
-/** Sobe o locadora:servir com banco e storage temporários, que somem no fim. */
+/** Sobe o fleetdue:servir com banco e storage temporários, que somem no fim. */
 export async function subirSistema() {
-    const pasta = mkdtempSync(join(existsSync('/private/tmp') ? '/private/tmp' : tmpdir(), 'locadora-'));
+    const pasta = mkdtempSync(join(existsSync('/private/tmp') ? '/private/tmp' : tmpdir(), 'fleetdue-'));
     const storage = join(pasta, 'storage');
 
     for (const sub of ['app/private', 'app/public', 'framework/cache/data', 'framework/sessions', 'framework/views', 'logs']) {
@@ -35,11 +35,11 @@ export async function subirSistema() {
 
     if (ocupado) {
         rmSync(pasta, { recursive: true, force: true });
-        throw new Error('A porta 4200 já está ocupada.');
+        throw new Error('A porta 4580 já está ocupada.');
     }
 
     // detached: o PHP sobe num processo filho, e o grupo inteiro é encerrado no fim.
-    const servidor = spawn('php', ['artisan', 'locadora:servir', '--host=127.0.0.1', '--port=4200', '--tries=0', '--no-reload'], { env, detached: true, stdio: 'ignore' });
+    const servidor = spawn('php', ['artisan', 'fleetdue:servir', '--host=127.0.0.1', '--port=4580', '--tries=0', '--no-reload'], { env, detached: true, stdio: 'ignore' });
     const matar = () => {
         try {
             process.kill(-servidor.pid, 'SIGTERM');

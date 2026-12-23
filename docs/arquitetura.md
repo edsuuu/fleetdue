@@ -1,4 +1,4 @@
-# locadora: arquitetura
+# fleetdue: arquitetura
 
 Leia antes `docs/objetivo.md`. Código e identificadores em inglês; rotas, telas e documentação em português.
 
@@ -61,7 +61,7 @@ app/Exceptions/    VehicleUnavailableException (conflito de agenda) e
 
 app/Models/        Eloquent: casts, relações, escopos. Sem regra de negócio.
 app/Livewire/<Área>/   telas. Validam a entrada e chamam um serviço.
-app/Console/Commands/  locadora:servir, locadora:criar-gerente, locadora:anonimizar-inativos
+app/Console/Commands/  fleetdue:servir, fleetdue:criar-gerente, fleetdue:anonimizar-inativos
 routes/areas/*.php     um arquivo de rotas por área, carregados por routes/web.php
 resources/views/<área>/*.blade.php        página (layout + componente)
 resources/views/livewire/<área>/*.blade.php  visão do componente
@@ -183,7 +183,7 @@ Casos obrigatórios do teste. Faixas: 1+ dias a R$ 120,00; 7+ dias a R$ 100,00. 
 | 2 d 3 h, 350 km, 8 → 5, avaria de 15000 | 30000 + 22500 + 12000 + 15000 = 79500 |
 | diária 10000, 1 d 5 h | 10000 + 5 × 1666 = 18330 |
 
-Tolerância e divisor da hora extra ficam em `config/locadora.php`.
+Tolerância e divisor da hora extra ficam em `config/fleetdue.php`.
 
 ## Decisões
 
@@ -197,7 +197,7 @@ Tolerância e divisor da hora extra ficam em `config/locadora.php`.
 | Transição de estado pelo Eloquent, com releitura dentro da transação `IMMEDIATE` | `UPDATE ... WHERE status = ?` pelo query builder | O query builder não dispara evento e a auditoria não registraria a transição. A transação `IMMEDIATE` já serializa a releitura |
 | Ocupação vencida tratada no serviço | Colocar no gatilho; não tratar | Depende de "agora" no fuso da locadora. Sem a regra, carro atrasado aparece livre e é prometido a outro cliente |
 | Todos os campos pessoais de `Customer` fora da auditoria | Auditar e apagar as linhas ao anonimizar | Dado que nunca entra na trilha não precisa ser limpo depois nem pode ser esquecido. Perde-se o "de/para" de telefone e e-mail; fica quem alterou e quando |
-| `locadora:servir`, que estende o `serve` do Laravel com os limites de envio | `php artisan serve`; script do Composer com `php -S` | O `serve` sobe um processo filho sem repassar `-d`; conferido em `ServeCommand::serverCommand`. Estender mantém `--host` e `--port` e os limites saem de `config/locadora.php` |
+| `fleetdue:servir`, que estende o `serve` do Laravel com os limites de envio | `php artisan serve`; script do Composer com `php -S` | O `serve` sobe um processo filho sem repassar `-d`; conferido em `ServeCommand::serverCommand`. Estender mantém `--host` e `--port` e os limites saem de `config/fleetdue.php` |
 | Uma foto por requisição | Enviar todas juntas | O Livewire manda todos os arquivos escolhidos num só POST; 4 fotos de celular passam de qualquer `post_max_size` razoável. Uma por vez precisa de 12 MB |
 | Datas no fuso da locadora (`APP_TIMEZONE`, padrão `America/Sao_Paulo`) | Guardar em UTC e converter em cada tela | Uma unidade, sem horário de verão desde 2019. Teto: operação em dois fusos ou volta do horário de verão pede migrar para UTC |
 | Centavos em `int`, sem biblioteca | `brick/money` | Uma moeda, soma e multiplicação por inteiro. A conversão de texto é uma classe pequena com teste |
@@ -219,12 +219,12 @@ Tolerância e divisor da hora extra ficam em `config/locadora.php`.
 
 - **Entrada.** Toda propriedade pública de componente Livewire é dado do usuário: valida dentro da ação. Placa, CPF, datas e dinheiro passam pelos objetos de `Domain`.
 - **Autorização.** Fortify com limite de tentativas e 2FA opcional. Cadastro público e verificação de e-mail desligados; contas são criadas pelo gerente. Redefinição de senha por e-mail só funciona com SMTP configurado; o gerente também define senha nova. Papéis `Gerente` e `Atendente`. Gates `manage-rates`, `manage-users`, `manage-personal-data`, `viewLogViewer`, todos do gerente, definidos em T1. Cada ação Livewire restrita chama `Gate::authorize`; esconder o botão não conta.
-- **Primeiro acesso.** `php artisan locadora:criar-gerente` pergunta nome, e-mail e senha. O seed do template com senha fixa sai. `DemoSeeder` cria usuários de demonstração e se recusa a rodar em produção.
+- **Primeiro acesso.** `php artisan fleetdue:criar-gerente` pergunta nome, e-mail e senha. O seed do template com senha fixa sai. `DemoSeeder` cria usuários de demonstração e se recusa a rodar em produção.
 - **Fotos.** Tipo real conferido, até 8 MB, até 12 por vistoria, até 50 megapixels antes de decodificar, regravadas em JPEG com nome aleatório em `storage/app/private/inspections/`. Servidas por rota autenticada com `Cache-Control: private`. A lista de fotos pendentes no componente é `#[Locked]`: o navegador não escolhe caminho de arquivo.
-- **Limites do PHP.** A vistoria precisa de `upload_max_filesize` ≥ 10M, `post_max_size` ≥ 12M e `memory_limit` ≥ 512M; o padrão do PHP é 2M, 8M e 128M. `locadora:servir` sobe o servidor com esses valores, calculados de `max_photo_kb`. Em PHP-FPM os mesmos três valores vão no `php.ini` ou no pool, e o proxy precisa aceitar corpo de 12 MB. `InspectionService::serverLimitProblem()` compara `ini_get` com a configuração; a tela de vistoria mostra o aviso antes do envio e trata o evento `livewire-upload-error` com mensagem clara.
+- **Limites do PHP.** A vistoria precisa de `upload_max_filesize` ≥ 10M, `post_max_size` ≥ 12M e `memory_limit` ≥ 512M; o padrão do PHP é 2M, 8M e 128M. `fleetdue:servir` sobe o servidor com esses valores, calculados de `max_photo_kb`. Em PHP-FPM os mesmos três valores vão no `php.ini` ou no pool, e o proxy precisa aceitar corpo de 12 MB. `InspectionService::serverLimitProblem()` compara `ini_get` com a configuração; a tela de vistoria mostra o aviso antes do envio e trata o evento `livewire-upload-error` com mensagem clara.
 - **Segredos.** `.env` fora do Git. `.env.testing` e `.env.e2e` só têm chave de teste. Perder `APP_KEY` torna CPF e CNH ilegíveis: o README manda guardar a chave fora do backup do banco.
 - **Produção.** O `.env.example` já sai com `APP_DEBUG=false` e `DEBUGBAR_ENABLED=false`; quem desenvolve liga os dois (`CONTRIBUTING.md`). Em produção: `APP_ENV=production`, HTTPS pelo proxy de quem hospeda, `SESSION_SECURE_COOKIE=true` e `TRUSTED_PROXIES` com o endereço do proxy (sem isso o Laravel não enxerga o HTTPS e a URL assinada do envio de fotos falha). Sem `SESSION_SECURE_COOKIE`, o cookie é `secure` só quando a requisição é HTTPS, o que permite o uso por HTTP na rede local. Visualizador de logs só para gerente.
-- **Celular na rede local.** `php artisan locadora:servir --host=0.0.0.0` e o endereço `http://IP-do-computador:8000` no celular, só em rede de confiança e com depuração desligada. O campo de arquivo com `capture` não exige HTTPS.
+- **Celular na rede local.** `php artisan fleetdue:servir --host=0.0.0.0` e o endereço `http://IP-do-computador:8000` no celular, só em rede de confiança e com depuração desligada. O campo de arquivo com `capture` não exige HTTPS.
 - **Sem terceiros.** Fontes e scripts servidos pelo próprio app. Se o plugin de fontes do Vite apontar para CDN em tempo de execução, as fontes (OFL) entram em `resources/fonts`.
 
 ### Dados pessoais
@@ -232,12 +232,12 @@ Tolerância e divisor da hora extra ficam em `config/locadora.php`.
 | Princípio | Como |
 |---|---|
 | Minimização | Só o que o contrato e a indicação de condutor exigem: nome, CPF, CNH (número, categoria, validade), nascimento, telefone, e-mail. Sem endereço, sem foto de documento |
-| Base | Execução de contrato e obrigação legal (indicação do condutor em multa). Declarado na cláusula de privacidade do contrato, com contato do encarregado vindo de `config/locadora.php` |
+| Base | Execução de contrato e obrigação legal (indicação do condutor em multa). Declarado na cláusula de privacidade do contrato, com contato do encarregado vindo de `config/fleetdue.php` |
 | Cifra | `cpf` e `cnh_number` com cast `encrypted`. `cpf_hash = hash_hmac('sha256', dígitos, APP_KEY)` para busca e unicidade. Teto: trocar `APP_KEY` exige recalcular `cpf_hash`; comando fica para depois da v1 |
 | Exposição | Máscara em listas. Dado completo só na ficha e no contrato, e cada abertura grava usuário, cliente e hora no canal `lgpd` (arquivo diário, 180 dias) |
 | Vazamento por descuido | Todo campo pessoal de `Customer` fica fora da auditoria (`$auditExclude`): `name`, `cpf`, `cpf_hash`, `cnh_number`, `cnh_category`, `cnh_expires_on`, `birth_date`, `phone`, `email`. A trilha guarda quem alterou o cliente e quando, sem valores. CPF e CNH também ficam fora dos logs e das URLs; busca por CPF vai no corpo da requisição |
 | Titular | Exportação em JSON e anonimização pelo gerente. Anonimizar troca nome por "Cliente anonimizado", zera CPF, CNH, nascimento, telefone e e-mail, marca `anonymized_at` e registra no canal `lgpd` quem anonimizou qual id. Como a auditoria nunca recebeu esses campos, não sobra cópia em `audits`. `CustomerPrivacy::blockers` devolve os motivos de recusa: reserva, locação em aberto ou multa `pending` ligada a locação do cliente (a indicação do condutor ainda depende do CPF e da CNH) |
-| Retenção | `locadora:anonimizar-inativos --anos=5` anonimiza quem não tem locação há N anos, usa o mesmo `blockers` da anonimização manual e apaga as fotos dessas locações. Agendar no cron é escolha da locadora |
+| Retenção | `fleetdue:anonimizar-inativos --anos=5` anonimiza quem não tem locação há N anos, usa o mesmo `blockers` da anonimização manual e apaga as fotos dessas locações. Agendar no cron é escolha da locadora |
 | Demonstração | Nomes fictícios e CPFs gerados por algoritmo no seeder. Nenhum dado de pessoa real no repositório |
 
 A auditoria guarda IP e navegador do funcionário que alterou um registro. Fica restrita ao gerente.
@@ -343,7 +343,7 @@ Rota de tela é `Route::view()` para uma Blade que monta o layout e o componente
 
 ## Configuração
 
-`config/locadora.php`, criado inteiro em T1 e lido do `.env`: `company.name`, `company.document`, `company.address`, `company.phone`, `privacy.contact`, `late_tolerance_minutes` (60), `extra_hour_divisor` (6), `min_inspection_photos` (4), `max_photos` (12), `max_photo_kb` (8192), `photo_max_side` (1600), `max_photo_megapixels` (50), `retention_years` (5), `fine_admin_fee_cents` (0), `timeline_days` (14). `locadora:servir` calcula os limites do PHP a partir de `max_photo_kb`: envio = foto + 2 MB, POST = foto + 4 MB, memória 512M.
+`config/fleetdue.php`, criado inteiro em T1 e lido do `.env`: `company.name`, `company.document`, `company.address`, `company.phone`, `privacy.contact`, `late_tolerance_minutes` (60), `extra_hour_divisor` (6), `min_inspection_photos` (4), `max_photos` (12), `max_photo_kb` (8192), `photo_max_side` (1600), `max_photo_megapixels` (50), `retention_years` (5), `fine_admin_fee_cents` (0), `timeline_days` (14). `fleetdue:servir` calcula os limites do PHP a partir de `max_photo_kb`: envio = foto + 2 MB, POST = foto + 4 MB, memória 512M.
 
 Banco em `config/database.php`: `journal_mode` WAL, `busy_timeout` 5000, `synchronous` NORMAL, `transaction_mode` IMMEDIATE, chaves estrangeiras ligadas.
 
@@ -354,7 +354,7 @@ Banco em `config/database.php`: `journal_mode` WAL, `busy_timeout` 5000, `synchr
 - Sem recebimentos: o sistema diz quanto é devido, não quanto foi pago.
 - Linha do tempo de 14 dias, sem arrastar para editar.
 - Sem prorrogação de contrato em aberto: carro que passa do fim previsto fica fora da busca até a devolução.
-- `locadora:servir` é o servidor embutido do PHP, uma requisição por vez. Produção com PHP-FPM e proxy HTTPS está descrita no README e não foi testada nesta máquina.
+- `fleetdue:servir` é o servidor embutido do PHP, uma requisição por vez. Produção com PHP-FPM e proxy HTTPS está descrita no README e não foi testada nesta máquina.
 - A memória do GD foi medida com a libgd do sistema (Homebrew), que não conta no `memory_limit`. Em PHP com GD embutido ela conta; por isso os 512M, não testados nesse tipo de build.
 - Foto regravada antes de uma transação que falha é apagada; se o processo morrer entre os dois passos, o arquivo fica órfão na pasta privada.
 - E2E roda só localmente; o CI roda análise estática, estilo, testes e build.

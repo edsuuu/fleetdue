@@ -14,7 +14,7 @@ use Spatie\Permission\Models\Role;
 
 final class CreateManager extends Command
 {
-    protected $signature = 'locadora:criar-gerente';
+    protected $signature = 'fleetdue:criar-gerente';
 
     protected $description = 'Cria um usuário com o papel Gerente';
 

@@ -18,14 +18,14 @@ use PDOException;
 
 final class AnonymizeInactiveCustomers extends Command
 {
-    protected $signature = 'locadora:anonimizar-inativos {--anos= : Anos sem locação (padrão: LOCADORA_RETENTION_YEARS)}';
+    protected $signature = 'fleetdue:anonimizar-inativos {--anos= : Anos sem locação (padrão: FLEETDUE_RETENTION_YEARS)}';
 
     protected $description = 'Anonimiza clientes sem locação há N anos';
 
     public function handle(CustomerPrivacy $privacy): int
     {
         $years = filter_var(
-            $this->option('anos') ?? config()->integer('locadora.retention_years'),
+            $this->option('anos') ?? config()->integer('fleetdue.retention_years'),
             FILTER_VALIDATE_INT,
             ['options' => ['min_range' => 1]],
         );

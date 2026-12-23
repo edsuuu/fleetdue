@@ -23,7 +23,7 @@ situacao=0
 git -C "$raiz" grep -a -n -E -e '(^|[^A-Za-z0-9_.-])/[U]sers/' -e "$(id -un)" HEAD || situacao=$?
 [ "$situacao" -eq 1 ] || falhar 'caminho ou usuário da máquina na árvore atual'
 
-commit=$(git -C "$raiz" commit-tree 'HEAD^{tree}' -m 'feat: locadora, da reserva à devolução')
+commit=$(git -C "$raiz" commit-tree 'HEAD^{tree}' -m 'feat: fleetdue, da reserva à devolução')
 git init --quiet --initial-branch=main "$destino"
 git -C "$destino" fetch --quiet "$raiz" "$commit"
 git -C "$destino" reset --quiet --hard FETCH_HEAD

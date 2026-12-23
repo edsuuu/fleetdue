@@ -1,4 +1,4 @@
-# locadora: plano de implementação
+# fleetdue: plano de implementação
 
 > Para quem executa: use `superpowers:subagent-driven-development` ou `superpowers:executing-plans`, tarefa por tarefa, com teste primeiro. Leia antes `docs/objetivo.md` e `docs/arquitetura.md`: este plano parte deles e não repete o que está lá.
 
@@ -13,8 +13,8 @@
 ## Regras globais
 
 - Comando pesado (`composer install`, `composer check`, `npm ci`, `npm run build`, E2E) roda como `python3 ../programa/bin/vez pesado 3 <comando>`. Servidor não usa `vez`.
-- Portas só de 4200 a 4209 em `127.0.0.1`: `php artisan locadora:servir --host=127.0.0.1 --port=4200` (nunca `php artisan serve` puro, que sobe sem os limites de envio); Vite em desenvolvimento com `--port 4201 --strictPort`. As provas usam `npm run build`, não o servidor do Vite. Encerre só o que você iniciou.
-- Temporários só em `mktemp -d /private/tmp/locadora-XXXXXX`. PHPStan usa `storage/phpstan`, não `/tmp`.
+- Portas só de 4200 a 4209 em `127.0.0.1`: `php artisan fleetdue:servir --host=127.0.0.1 --port=4200` (nunca `php artisan serve` puro, que sobe sem os limites de envio); Vite em desenvolvimento com `--port 4201 --strictPort`. As provas usam `npm run build`, não o servidor do Vite. Encerre só o que você iniciou.
+- Temporários só em `mktemp -d /private/tmp/fleetdue-XXXXXX`. PHPStan usa `storage/phpstan`, não `/tmp`.
 - Nenhuma dependência além da stack. `composer.json` sem `*`; `composer.lock` e `package-lock.json` versionados.
 - Dinheiro é `int` em centavos. Data de período passa por `Period`. Toda escrita em `rentals` e `maintenances` passa por `VehicleSchedule::write`.
 - Escrita em modelo auditado é sempre pelo Eloquent, inclusive mudança de estado: `UPDATE` pelo query builder não gera auditoria. `DB::table` só em teste.
@@ -47,7 +47,7 @@ Resultado esperado no fim: os 28 critérios de `docs/objetivo.md` com comando e 
 | Clique duplo em "confirmar" | T1, transição com `WHERE status = ?` |
 | Manutenção marcada em cima de reserva | T1 e T3 |
 | Tarifa muda depois da reserva | T3, cópia na locação |
-| Senha fixa do seed do template | T1, sai; entra `locadora:criar-gerente` |
+| Senha fixa do seed do template | T1, sai; entra `fleetdue:criar-gerente` |
 | CPF em log, auditoria ou URL | T4 |
 | Troca de `APP_KEY` quebra a busca por CPF | T4, documentado como limite |
 | Cliente pede para apagar os dados com contrato em aberto | T4, recusa com motivo |
@@ -61,7 +61,7 @@ Resultado esperado no fim: os 28 critérios de `docs/objetivo.md` com comando e 
 | Período combinado some quando a devolução muda `ends_at` | T1 (coluna `contracted_ends_at`), T6 e T7 |
 | Dado pessoal antigo sobrevive à anonimização dentro de `audits` | T1 (`$auditExclude`) e T4 (teste com auditoria ligada) |
 | Cliente com multa pendente pede exclusão | T4, recusa na tela e no comando |
-| PHP padrão recusa foto acima de 2 MB e POST acima de 8 MB | T1 (`locadora:servir`), T6 (uma foto por requisição, aviso) e T9 (fotos em tamanho real) |
+| PHP padrão recusa foto acima de 2 MB e POST acima de 8 MB | T1 (`fleetdue:servir`), T6 (uma foto por requisição, aviso) e T9 (fotos em tamanho real) |
 | Tratamento de foto dentro da transação trava os outros atendentes | T6, GD antes da transação |
 | Reserva retirada depois do fim, devolução no mesmo minuto, manutenção concluída antes do início | T6, T7 e T3, recusa com mensagem em vez de erro do `CHECK` |
 | Atendente tenta abrir a vistoria no celular e não conecta | T8, seção do README |
@@ -87,13 +87,13 @@ Resultado esperado no fim: os 28 critérios de `docs/objetivo.md` com comando e 
 **Papel:** dev-back · **Modelo:** opus · **Effort:** high · **Depende:** nada
 
 **Arquivos:**
-- Base: copie o template com `rsync -a --exclude .git --exclude .idea --exclude .env --exclude .DS_Store --exclude composer.lock --exclude pnpm-lock.yaml --exclude create-project.sh --exclude README.md --exclude database/database.sqlite ../template-laravel/ ../locadora/`. O template é somente leitura.
+- Base: copie o template com `rsync -a --exclude .git --exclude .idea --exclude .env --exclude .DS_Store --exclude composer.lock --exclude pnpm-lock.yaml --exclude create-project.sh --exclude README.md --exclude database/database.sqlite ../template-laravel/ ../fleetdue/`. O template é somente leitura.
 - Ajustar: `composer.json` (versões da stack, sem `*`, `check` = `phpstan` + `lint:check` + `test`), `package.json` (`npm`, sem `packageManager`), `.env.example` (SQLite, `APP_TIMEZONE`, `APP_DEBUG=false`, `DEBUGBAR_ENABLED=false`, sem `SESSION_SECURE_COOKIE`), `.env.testing`, `.gitignore`, `phpstan.neon` (`tmpDir: storage/phpstan`, 2 processos), `config/app.php`, `config/database.php`, `config/fortify.php` (sem cadastro e sem verificação de e-mail), `config/logging.php` (canais `operacao` e `lgpd`), `app/Providers/AppServiceProvider.php` (gates), `bootstrap/app.php` (`trustProxies` lendo `TRUSTED_PROXIES`), `app/Models/User.php`, `tests/Pest.php`, `tests/TestCase.php` (`withoutVite`), testes do template que dependiam de cadastro. Migration de permissões republicada da versão instalada.
-- Criar: `config/locadora.php`; migrations de `categories`, `rate_tiers`, `vehicles`, `customers`, `rentals` (com `contracted_ends_at`), `maintenances` e `fines`, com gatilhos, índice parcial e `CHECK`; `app/Domain/{Money,Period,Cpf,Plate,RateSnapshot,RentalPricing}.php`; `app/Models/{Category,RateTier,Vehicle,Customer,Rental,Maintenance,Fine}.php` e factories; `app/Services/{VehicleSchedule,RentalService}.php`; `app/Exceptions/{VehicleUnavailableException,OperationRefusedException}.php`; `app/Console/Commands/{CreateManager,Serve}.php`; `database/seeders/{RolesSeeder,DemoSeeder}.php` (o `DemoSeeder` também chama as classes de `database/seeders/Demo/`); `routes/web.php` (carrega `routes/areas/*.php`), `routes/areas/rentals.php`; `app/Livewire/Rentals/{Index,Create}.php` com as Blades; `README.md` mínimo.
+- Criar: `config/fleetdue.php`; migrations de `categories`, `rate_tiers`, `vehicles`, `customers`, `rentals` (com `contracted_ends_at`), `maintenances` e `fines`, com gatilhos, índice parcial e `CHECK`; `app/Domain/{Money,Period,Cpf,Plate,RateSnapshot,RentalPricing}.php`; `app/Models/{Category,RateTier,Vehicle,Customer,Rental,Maintenance,Fine}.php` e factories; `app/Services/{VehicleSchedule,RentalService}.php`; `app/Exceptions/{VehicleUnavailableException,OperationRefusedException}.php`; `app/Console/Commands/{CreateManager,Serve}.php`; `database/seeders/{RolesSeeder,DemoSeeder}.php` (o `DemoSeeder` também chama as classes de `database/seeders/Demo/`); `routes/web.php` (carrega `routes/areas/*.php`), `routes/areas/rentals.php`; `app/Livewire/Rentals/{Index,Create}.php` com as Blades; `README.md` mínimo.
 - Testes: `tests/Unit/Domain/{Money,Period,Cpf,Plate,RentalPricing}Test.php`, `tests/Unit/ArchTest.php`, `tests/Feature/Scheduling/{NoOverlapTest,ConcurrencyTest,RentalServiceTest,OverdueTest}.php`, `tests/Support/reserve-worker.php`, `tests/Feature/Rentals/ReserveTest.php`, `tests/Feature/Setup/ServeLimitsTest.php`.
 - Crie o repositório Git e inclua `docs/` do planejamento no primeiro commit.
 
-**Resultado:** clone → `composer setup` → `php artisan db:seed --class=DemoSeeder` → `php artisan locadora:servir` → login → "Nova reserva" (cliente, veículo, início, fim) → a reserva aparece em "Locações" com valor estimado. Segunda reserva no mesmo veículo e período é recusada com a mensagem do conflito. `RentalService` já tem `reserve`, `reschedule`, `swapVehicle` e `cancel`. `Customer` já cifra CPF e CNH, mantém `cpf_hash` e deixa todo campo pessoal fora da auditoria. `VehicleSchedule::conflicts` já trata ocupação vencida. `RentalPricing` passa na tabela inteira da arquitetura.
+**Resultado:** clone → `composer setup` → `php artisan db:seed --class=DemoSeeder` → `php artisan fleetdue:servir` → login → "Nova reserva" (cliente, veículo, início, fim) → a reserva aparece em "Locações" com valor estimado. Segunda reserva no mesmo veículo e período é recusada com a mensagem do conflito. `RentalService` já tem `reserve`, `reschedule`, `swapVehicle` e `cancel`. `Customer` já cifra CPF e CNH, mantém `cpf_hash` e deixa todo campo pessoal fora da auditoria. `VehicleSchedule::conflicts` já trata ocupação vencida. `RentalPricing` passa na tabela inteira da arquitetura.
 
 **Pontos que não podem faltar:**
 - `ConcurrencyTest`: banco em arquivo novo dentro de `storage/framework/testing/`, migrado por `php artisan migrate` em processo filho; 8 processos `tests/Support/reserve-worker.php` pelo `Process::pool`; exatamente 1 termina com sucesso, 7 com `VehicleUnavailableException`, 1 linha no banco, 0 erro de outro tipo.
@@ -102,8 +102,8 @@ Resultado esperado no fim: os 28 critérios de `docs/objetivo.md` com comando e 
 - `Money`: recusa negativo, vazio e mais de duas casas; não usa `float` nem para formatar.
 - `OverdueTest`, com `travelTo`: locação `open` com fim vencido faz `conflicts` acusar o veículo para qualquer período, inclusive daqui a um mês; `reserve`, `reschedule` e `swapVehicle` para esse veículo são recusados com "carro ainda não voltou"; o mesmo com manutenção vencida sem `completed_at`; depois de fechar a locação ou gravar `completed_at` na manutenção (direto no modelo, pois `close` é de T7 e `complete` de T3), o veículo volta. A conferência roda dentro da transação `IMMEDIATE`.
 - Transição de estado: `cancel` duas vezes na mesma reserva faz uma só e a segunda recebe `OperationRefusedException`; com `audit.console` ligado, `audits` tem a linha com `status` de antes e de depois.
-- `Serve` (`locadora:servir`) estende `Illuminate\Foundation\Console\ServeCommand` e só acrescenta `-d upload_max_filesize`, `-d post_max_size` e `-d memory_limit` em `serverCommand()`. `ServeLimitsTest` confere os três `-d` no comando montado e, com o servidor de pé numa porta livre de 4202 a 4209, que `/up` responde e que um POST multipart de 9 MB em `/login` não volta 413. O teste encerra o processo que abriu.
-- `README.md` mínimo já manda usar `php artisan locadora:servir`.
+- `Serve` (`fleetdue:servir`) estende `Illuminate\Foundation\Console\ServeCommand` e só acrescenta `-d upload_max_filesize`, `-d post_max_size` e `-d memory_limit` em `serverCommand()`. `ServeLimitsTest` confere os três `-d` no comando montado e, com o servidor de pé numa porta livre de 4202 a 4209, que `/up` responde e que um POST multipart de 9 MB em `/login` não volta 413. O teste encerra o processo que abriu.
+- `README.md` mínimo já manda usar `php artisan fleetdue:servir`.
 
 **Prova:** `python3 ../programa/bin/vez pesado 3 composer check && php artisan test tests/Feature/Scheduling tests/Feature/Setup`
 
@@ -154,7 +154,7 @@ Resultado esperado no fim: os 28 critérios de `docs/objetivo.md` com comando e 
 - `ExposureTest`, com `audit.console` ligado, cria, edita e abre um cliente e depois varre `storage/logs` e a tabela `audits` atrás do CPF e da CNH: zero ocorrência, e `audits` tem ao menos uma linha desse cliente.
 - `DataSubjectTest`, com `audit.console` ligado: cria o cliente, muda o telefone, anonimiza e procura nome, CPF, CNH, nascimento, telefone (o antigo e o novo) e e-mail em todas as colunas de `customers` e de `audits`: zero ocorrência. O canal `lgpd` registra quem anonimizou qual id.
 - `AccessTest` chama cada ação restrita de usuários, exportação, anonimização e visualizador de logs como atendente, pelo `Livewire::test`, e espera 403. Tarifas ficam no teste de T3.
-- Anonimizar com reserva, com locação em aberto ou com multa `pending` ligada a locação do cliente é recusado com o motivo, na tela e no comando `locadora:anonimizar-inativos` (que pula o cliente e informa quantos pulou). O teste cria a multa pela factory de `Fine`, que vem de T1.
+- Anonimizar com reserva, com locação em aberto ou com multa `pending` ligada a locação do cliente é recusado com o motivo, na tela e no comando `fleetdue:anonimizar-inativos` (que pula o cliente e informa quantos pulou). O teste cria a multa pela factory de `Fine`, que vem de T1.
 
 **Prova:** `python3 ../programa/bin/vez pesado 3 composer check && php artisan test tests/Feature/Privacy tests/Feature/Users`
 
@@ -187,7 +187,7 @@ Resultado esperado no fim: os 28 critérios de `docs/objetivo.md` com comando e 
 - Visitante não abre `/fotos/{photo}`.
 - Campo de arquivo simples, sem `multiple`: cada foto sobe sozinha e entra numa lista `#[Locked]`. Tipo, tamanho e megapixels são conferidos na chegada.
 - Ordem ao concluir: GD regrava as fotos antes da transação; dentro de `VehicleSchedule::write` só entram a vistoria, as linhas de foto e o `pickUp`; se a transação falhar, os arquivos regravados são apagados. Teste força a falha e confere a pasta vazia.
-- `InspectionService::serverLimitProblem()` compara `upload_max_filesize` e `post_max_size` com `max_photo_kb`. Com limite menor, a tela mostra o aviso com o comando `php artisan locadora:servir`; o evento `livewire-upload-error` mostra mensagem clara. Teste do aviso com o limite simulado.
+- `InspectionService::serverLimitProblem()` compara `upload_max_filesize` e `post_max_size` com `max_photo_kb`. Com limite menor, a tela mostra o aviso com o comando `php artisan fleetdue:servir`; o evento `livewire-upload-error` mostra mensagem clara. Teste do aviso com o limite simulado.
 - `pickUp` grava `contracted_ends_at`. Reserva com fim previsto já vencido: `pickUp` recusa, a tela pede o novo fim e conclui com ele; teste com `travelTo`.
 - Retirar carro que ainda está na rua, ou em manutenção vencida, é recusado e a tela oferece troca.
 - Abrir o contrato registra acesso no canal `lgpd`.
@@ -219,10 +219,10 @@ Resultado esperado no fim: os 28 critérios de `docs/objetivo.md` com comando e 
 
 **Arquivos:** `LICENSE` (MIT), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/{bug.yml,ideia.yml,config.yml}`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/workflows/{ci.yml,pages.yml}` (saem `lint.yml` e `tests.yml` do template), `README.md`, `README.en.md`, `docs/primeiras-tarefas.md`, `site/index.html`, `site/estilo.css`, `site/midia/.gitkeep`, `bin/conferir-repo.sh`.
 
-**Resultado:** README em português que leva do clone ao uso com `php artisan locadora:servir`, com limites conhecidos, backup e aviso da `APP_KEY`; seção "Vistoria pelo celular" (`--host=0.0.0.0`, endereço na rede local, só em rede de confiança) e seção "Produção" (`APP_ENV=production`, `APP_DEBUG=false`, `DEBUGBAR_ENABLED=false`, HTTPS por proxy com `SESSION_SECURE_COOKIE=true` e `TRUSTED_PROXIES`, limites do PHP-FPM e do proxy: 10M, 12M, 512M e corpo de 12 MB); versão curta em inglês. CI em PHP 8.4 e 8.5 rodando `composer check` e `npm run build`, com ações fixadas por SHA. Workflow do Pages publicando `site/`. Página estática com os tokens de `site/tokens.css`, apontando para `site/midia/01-hoje.png`, `02-disponibilidade.png`, `03-reserva.png`, `04-vistoria.png`, `05-contrato.png`, `06-devolucao.png`, `07-multas.png`, `08-clientes.png` e `roteiro.mp4`, que T9 grava. Lista de primeiras tarefas com pelo menos 8 itens reais do "Fora da v1" e dos limites. Critérios 1, 27 e 28.
+**Resultado:** README em português que leva do clone ao uso com `php artisan fleetdue:servir`, com limites conhecidos, backup e aviso da `APP_KEY`; seção "Vistoria pelo celular" (`--host=0.0.0.0`, endereço na rede local, só em rede de confiança) e seção "Produção" (`APP_ENV=production`, `APP_DEBUG=false`, `DEBUGBAR_ENABLED=false`, HTTPS por proxy com `SESSION_SECURE_COOKIE=true` e `TRUSTED_PROXIES`, limites do PHP-FPM e do proxy: 10M, 12M, 512M e corpo de 12 MB); versão curta em inglês. CI em PHP 8.4 e 8.5 rodando `composer check` e `npm run build`, com ações fixadas por SHA. Workflow do Pages publicando `site/`. Página estática com os tokens de `site/tokens.css`, apontando para `site/midia/01-hoje.png`, `02-disponibilidade.png`, `03-reserva.png`, `04-vistoria.png`, `05-contrato.png`, `06-devolucao.png`, `07-multas.png`, `08-clientes.png` e `roteiro.mp4`, que T9 grava. Lista de primeiras tarefas com pelo menos 8 itens reais do "Fora da v1" e dos limites. Critérios 1, 27 e 28.
 
 **Pontos que não podem faltar:**
-- `bin/conferir-repo.sh` clona o repositório para um `mktemp`, roda `composer setup`, o seed de demonstração e `composer check`, sobe `php artisan locadora:servir --port=4203`, espera `/up` e a tela de login responderem e encerra o que abriu; confere os arquivos de comunidade, as seções "Vistoria pelo celular" e "Produção" no README, que o `.env.example` não liga depuração e que todo `src` e `href` local de `site/*.html` existe. Mídia ausente só avisa; com `EXIGIR_MIDIA=1` reprova.
+- `bin/conferir-repo.sh` clona o repositório para um `mktemp`, roda `composer setup`, o seed de demonstração e `composer check`, sobe `php artisan fleetdue:servir --port=4203`, espera `/up` e a tela de login responderem e encerra o que abriu; confere os arquivos de comunidade, as seções "Vistoria pelo celular" e "Produção" no README, que o `.env.example` não liga depuração e que todo `src` e `href` local de `site/*.html` existe. Mídia ausente só avisa; com `EXIGIR_MIDIA=1` reprova.
 - Sem e-mail do dono em arquivo. Contato de segurança e de conduta pelo relato privado do GitHub; registrar como dependente do dono.
 - Nada no README ou na página promete o que está em "Fora da v1".
 
@@ -234,7 +234,7 @@ Resultado esperado no fim: os 28 critérios de `docs/objetivo.md` com comando e 
 
 **Arquivos:** `package.json` e `package-lock.json` (Playwright e axe como dependência de desenvolvimento, script `e2e`), `playwright.config.js`, `.env.e2e`, `tests/e2e/roteiro.spec.js`, `.gitignore`, `site/midia/*`, `docs/validacao.md`, `docs/checklist-testes.html`. Não altera código do produto: defeito vira item reprovado em `docs/validacao.md`.
 
-**Resultado:** roteiro E2E sem janela (headless) contra o app servido por `php artisan locadora:servir` em `127.0.0.1:4200` com banco próprio e `DemoSeeder`: login, hoje, disponibilidade, reserva, retirada com fotos em 375 px, contrato em PDF, devolução com hora extra e avaria, multa ligada ao contrato, cliente com CPF mascarado, tentativa de reserva sobreposta recusada. Grava os 8 prints e o vídeo, converte para MP4 com `ffmpeg`, roda axe em cada tela e confere que nenhuma requisição saiu de `127.0.0.1`. `docs/validacao.md` traz os 28 critérios com comando, saída e estado. `docs/checklist-testes.html` é a mesma lista em página única para marcar.
+**Resultado:** roteiro E2E sem janela (headless) contra o app servido por `php artisan fleetdue:servir` em `127.0.0.1:4200` com banco próprio e `DemoSeeder`: login, hoje, disponibilidade, reserva, retirada com fotos em 375 px, contrato em PDF, devolução com hora extra e avaria, multa ligada ao contrato, cliente com CPF mascarado, tentativa de reserva sobreposta recusada. Grava os 8 prints e o vídeo, converte para MP4 com `ffmpeg`, roda axe em cada tela e confere que nenhuma requisição saiu de `127.0.0.1`. `docs/validacao.md` traz os 28 critérios com comando, saída e estado. `docs/checklist-testes.html` é a mesma lista em página única para marcar.
 
 **Pontos que não podem faltar:**
 - Chromium instalado dentro do projeto: `PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium`. Nunca `--headed`; nada captura a tela do dono. Se algum passo exigir janela, use `python3 ../programa/bin/vez tela 1`.
@@ -253,11 +253,11 @@ Resultado esperado no fim: os 28 critérios de `docs/objetivo.md` com comando e 
 3. O gatilho compara datas como texto. Sem o `CHECK` de formato, uma data fora do padrão fura a regra.
 4. Perder a `APP_KEY` torna CPF e CNH ilegíveis; trocá-la exige recalcular o índice de CPF.
 5. Contrato e cláusula de privacidade são modelo, sem revisão jurídica.
-6. Upload de foto pelo celular não foi testado em aparelho físico; HEIC não é aceito. O PHP padrão recusa foto acima de 2 MB: só `locadora:servir` ou PHP-FPM ajustado servem a vistoria.
+6. Upload de foto pelo celular não foi testado em aparelho físico; HEIC não é aceito. O PHP padrão recusa foto acima de 2 MB: só `fleetdue:servir` ou PHP-FPM ajustado servem a vistoria.
 7. O template vem com versões soltas, seed de senha fixa e MySQL no `.env`; T1 corrige os três.
 8. O E2E baixa o Chromium (cerca de 150 MB). Sem rede, T9 registra o que não rodou.
 9. T1 é grande: base, domínio, agenda, ocupação vencida, servidor com limites e primeira tela.
-10. `locadora:servir` estende um método protegido do Laravel (`ServeCommand::serverCommand`). Se o framework mudar, `ServeLimitsTest` acusa.
+10. `fleetdue:servir` estende um método protegido do Laravel (`ServeCommand::serverCommand`). Se o framework mudar, `ServeLimitsTest` acusa.
 11. A ocupação vencida vale no serviço, não no gatilho. Escrita direta no banco escapa dela, sem gravar sobreposição.
 12. Produção com PHP-FPM, proxy HTTPS e `TRUSTED_PROXIES` está só documentada; não é testada nesta máquina.
 
@@ -267,7 +267,7 @@ Ver `docs/objetivo.md`.
 
 ## Depende do dono
 
-- Publicar em `edsuuu/locadora`, ligar o GitHub Pages e o relato privado de vulnerabilidade.
+- Publicar em `edsuuu/fleetdue`, ligar o GitHub Pages e o relato privado de vulnerabilidade.
 - Nome definitivo do produto.
 - Revisão jurídica do contrato e da cláusula de privacidade.
 - Dados reais da locadora e do encarregado para o contrato.
@@ -277,7 +277,7 @@ Ver `docs/objetivo.md`.
 
 ## Checklist
 
-- [x] T1: reserva ponta a ponta; 8 processos, 1 vencedor; tabela de preço inteira; carro vencido recusado; `locadora:servir` aceita 9 MB
+- [x] T1: reserva ponta a ponta; 8 processos, 1 vencedor; tabela de preço inteira; carro vencido recusado; `fleetdue:servir` aceita 9 MB
 - [x] T2: tokens em AA, design system vivo, menu por `Route::has()`, fontes locais
 - [x] T3: frota, tarifas, manutenção e multas; tarifa copiada na locação; multa durante atraso; acesso a tarifas
 - [x] T4: CPF e CNH cifrados, máscara, registro de acesso, exportar, anonimizar sem sobra em `audits`, multa pendente bloqueia, papéis

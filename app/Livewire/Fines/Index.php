@@ -55,7 +55,7 @@ final class Index extends Component
     {
         $this->reset('plate', 'infraction_at', 'notice_number', 'description', 'amount', 'due_on');
         $this->resetValidation();
-        $this->admin_fee = Money::format(config()->integer('locadora.fine_admin_fee_cents'));
+        $this->admin_fee = Money::format(config()->integer('fleetdue.fine_admin_fee_cents'));
         $this->showForm = true;
     }
 

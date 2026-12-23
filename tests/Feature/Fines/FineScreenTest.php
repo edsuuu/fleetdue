@@ -13,7 +13,7 @@ use Livewire\Livewire;
 
 beforeEach(function (): void {
     $this->travelTo('2027-02-01 08:00:00');
-    config(['locadora.fine_admin_fee_cents' => 2_000]);
+    config(['fleetdue.fine_admin_fee_cents' => 2_000]);
     $this->actingAs(User::factory()->create());
     $this->vehicle = Vehicle::factory()->create(['plate' => 'ABC1D23']);
     $this->filled = fn (array $values = []) => Livewire::test(Index::class)->call('create')->set([

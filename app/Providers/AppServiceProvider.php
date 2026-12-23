@@ -25,8 +25,8 @@ final class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(RentalPricing::class, fn (): RentalPricing => new RentalPricing(
-            toleranceMinutes: config()->integer('locadora.late_tolerance_minutes'),
-            extraHourDivisor: config()->integer('locadora.extra_hour_divisor'),
+            toleranceMinutes: config()->integer('fleetdue.late_tolerance_minutes'),
+            extraHourDivisor: config()->integer('fleetdue.extra_hour_divisor'),
         ));
     }
 

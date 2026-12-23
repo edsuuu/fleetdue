@@ -1,10 +1,10 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "edsuuu/locadora",
+    "name": "edsuuu/fleetdue",
     "type": "project",
     "description": "Controle de locadora de veículos, da reserva à devolução.",
     "keywords": [
-        "locadora",
+        "car-rental",
         "laravel",
         "livewire"
     ],

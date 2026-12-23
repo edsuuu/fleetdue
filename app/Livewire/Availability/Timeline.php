@@ -31,7 +31,7 @@ final class Timeline extends Component
 
     public function render(VehicleSchedule $schedule): View
     {
-        $days = config()->integer('locadora.timeline_days');
+        $days = config()->integer('fleetdue.timeline_days');
         $start = CarbonImmutable::today();
         $window = new Period($start, $start->addDays($days));
 

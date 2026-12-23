@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 # Confere o repositório como quem chega agora: clona o que está commitado, instala, testa,
 # sobe o servidor e entra no sistema. Precisa de PHP 8.4, Composer 2, Node 22, git e curl.
-#   PORTA=4203       porta do servidor de conferência
+#   PORTA=4583       porta do servidor de conferência
 #   EXIGIR_MIDIA=1   reprova se faltar print ou vídeo da página
 set -euo pipefail
 
 raiz=$(cd "$(dirname "$0")/.." && pwd)
-porta=${PORTA:-4203}
+porta=${PORTA:-4583}
 url="http://127.0.0.1:$porta"
 base=/tmp
 [ -d /private/tmp ] && base=/private/tmp
-tmp=$(mktemp -d "$base/locadora-XXXXXX")
+tmp=$(mktemp -d "$base/fleetdue-XXXXXX")
 servidor=''
 
 encerrar() {
     if [ -n "$servidor" ]; then
-        # O locadora:servir sobe o PHP num processo filho; sem isto ele fica órfão.
+        # O fleetdue:servir sobe o PHP num processo filho; sem isto ele fica órfão.
         pkill -P "$servidor" 2>/dev/null || true
         kill "$servidor" 2>/dev/null || true
         wait "$servidor" 2>/dev/null || true
@@ -108,7 +108,7 @@ passo "servidor em $url"
 if curl -s -o /dev/null --max-time 2 "$url"; then
     falhar "a porta $porta já está ocupada"
 fi
-php artisan locadora:servir --host=127.0.0.1 --port="$porta" --tries=0 --no-reload >"$tmp/servidor.log" 2>&1 &
+php artisan fleetdue:servir --host=127.0.0.1 --port="$porta" --tries=0 --no-reload >"$tmp/servidor.log" 2>&1 &
 servidor=$!
 
 for _ in $(seq 1 100); do

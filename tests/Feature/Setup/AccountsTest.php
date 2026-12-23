@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 test('o comando cria o gerente', function (): void {
-    $this->artisan('locadora:criar-gerente')
+    $this->artisan('fleetdue:criar-gerente')
         ->expectsQuestion('Nome', 'Pessoa Inventada')
         ->expectsQuestion('E-mail', 'gerente@example.com')
         ->expectsQuestion('Senha (não aparece enquanto você digita)', 'senha-de-teste')
@@ -22,7 +22,7 @@ test('o comando cria o gerente', function (): void {
 });
 
 test('o comando recusa entrada inválida', function (): void {
-    $this->artisan('locadora:criar-gerente')
+    $this->artisan('fleetdue:criar-gerente')
         ->expectsQuestion('Nome', '')
         ->expectsQuestion('E-mail', 'gerente')
         ->expectsQuestion('Senha (não aparece enquanto você digita)', 'senha-de-teste')

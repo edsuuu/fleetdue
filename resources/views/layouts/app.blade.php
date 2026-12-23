@@ -6,7 +6,7 @@
         <meta name="color-scheme" content="light dark" />
 
         <title>
-            {{ filled($title ?? null) ? $title.' - '.config('app.name', 'Locadora') : config('app.name', 'Locadora') }}
+            {{ filled($title ?? null) ? $title.' - '.config('app.name', 'fleetdue') : config('app.name', 'fleetdue') }}
         </title>
 
         <link rel="icon" href="/favicon.ico" sizes="32x32">

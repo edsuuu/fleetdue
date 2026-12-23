@@ -11,7 +11,7 @@ export default defineConfig({
     expect: { timeout: 20_000 },
     reporter: 'list',
     use: {
-        baseURL: 'http://127.0.0.1:4200',
+        baseURL: 'http://127.0.0.1:4580',
         locale: 'pt-BR',
         timezoneId: 'America/Sao_Paulo',
         headless: true,

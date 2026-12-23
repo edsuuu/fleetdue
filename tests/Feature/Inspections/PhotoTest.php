@@ -163,11 +163,11 @@ test('visitante não abre a foto; quem entrou abre, sem cache compartilhado', fu
 });
 
 test('limite do PHP menor que o da aplicação é avisado com o comando certo', function (): void {
-    config(['locadora.max_photo_kb' => 1]);
+    config(['fleetdue.max_photo_kb' => 1]);
     expect(resolve(InspectionService::class)->serverLimitProblem())->toBeNull();
 
-    config(['locadora.max_photo_kb' => 4 * 1024 * 1024]);
+    config(['fleetdue.max_photo_kb' => 4 * 1024 * 1024]);
     expect(resolve(InspectionService::class)->serverLimitProblem())
         ->toContain('upload_max_filesize')
-        ->toContain('php artisan locadora:servir');
+        ->toContain('php artisan fleetdue:servir');
 });

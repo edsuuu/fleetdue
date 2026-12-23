@@ -200,7 +200,7 @@ test('o comando anonimiza só quem está parado há mais de N anos', function ()
     $edited->update(['phone' => '(11) 95555-5555']);
     $new = Customer::factory()->create();
 
-    $this->artisan('locadora:anonimizar-inativos')
+    $this->artisan('fleetdue:anonimizar-inativos')
         ->expectsOutputToContain('Anonimizados: 2. Pulados: 0.')
         ->assertSuccessful();
 
@@ -226,7 +226,7 @@ test('o comando poupa quem voltou enquanto ele rodava', function (): void {
         }
     });
 
-    $this->artisan('locadora:anonimizar-inativos')
+    $this->artisan('fleetdue:anonimizar-inativos')
         ->expectsOutputToContain('Anonimizados: 2. Pulados: 2.')
         ->assertSuccessful();
 
@@ -242,7 +242,7 @@ test('o comando usa a mesma recusa da tela e diz quantos pulou', function (Closu
     $arrange($customer);
     $this->travelBack();
 
-    $this->artisan('locadora:anonimizar-inativos', ['--anos' => '5'])
+    $this->artisan('fleetdue:anonimizar-inativos', ['--anos' => '5'])
         ->expectsOutputToContain($reason)
         ->expectsOutputToContain('Anonimizados: 0. Pulados: 1.')
         ->assertSuccessful();
@@ -254,7 +254,7 @@ test('o comando recusa prazo que apagaria todo mundo', function (string $years):
     $customer = personalCustomer();
     $this->travel(1)->days();
 
-    $this->artisan('locadora:anonimizar-inativos', ['--anos' => $years])->assertFailed();
+    $this->artisan('fleetdue:anonimizar-inativos', ['--anos' => $years])->assertFailed();
 
     expect($customer->refresh()->anonymized_at)->toBeNull();
 })->with(['0', '-1', 'abc', '1.5', '']);
@@ -267,7 +267,7 @@ test('o comando apaga as fotos das locações de quem anonimiza, e só dessas', 
     $this->travelBack();
     $recent = photographedRental(Customer::factory()->create(), 'inspections/recente.jpg');
 
-    $this->artisan('locadora:anonimizar-inativos')->assertSuccessful();
+    $this->artisan('fleetdue:anonimizar-inativos')->assertSuccessful();
 
     Storage::disk('local')->assertMissing('inspections/antiga.jpg');
     Storage::disk('local')->assertExists('inspections/recente.jpg');
@@ -285,7 +285,7 @@ test('passada a retenção, o comando apaga também as fotos de quem foi anonimi
     resolve(CustomerPrivacy::class)->anonymize($customer, $this->manager);
     Storage::disk('local')->assertExists('inspections/antiga.jpg');
 
-    $this->artisan('locadora:anonimizar-inativos')->assertSuccessful();
+    $this->artisan('fleetdue:anonimizar-inativos')->assertSuccessful();
 
     Storage::disk('local')->assertMissing('inspections/antiga.jpg');
     expect($rental->inspections()->sole()->photos()->count())->toBe(0)

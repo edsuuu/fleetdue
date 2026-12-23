@@ -8,7 +8,7 @@ test('a seção Produção do README manda editar o .env antes dos comandos que 
 
     $positions = array_map(
         fn (string $step): int|false => mb_strpos($section, $step),
-        ['key:generate', 'APP_ENV=production', 'php artisan migrate', 'php artisan locadora:criar-gerente', 'php artisan optimize'],
+        ['key:generate', 'APP_ENV=production', 'php artisan migrate', 'php artisan fleetdue:criar-gerente', 'php artisan optimize'],
     );
     $ordered = $positions;
     sort($ordered);

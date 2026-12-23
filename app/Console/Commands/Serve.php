@@ -8,10 +8,10 @@ use Illuminate\Foundation\Console\ServeCommand;
 use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 
-#[AsCommand(name: 'locadora:servir')]
+#[AsCommand(name: 'fleetdue:servir')]
 final class Serve extends ServeCommand
 {
-    protected $signature = 'locadora:servir
+    protected $signature = 'fleetdue:servir
                     {--host= : Endereço em que o servidor atende; 0.0.0.0 abre para a rede local}
                     {--port= : Porta em que o servidor atende}
                     {--tries=10 : Quantas portas seguintes tentar quando a porta está ocupada}
@@ -28,7 +28,7 @@ final class Serve extends ServeCommand
     #[Override]
     protected function serverCommand(): array
     {
-        $photoMegabytes = intdiv(config()->integer('locadora.max_photo_kb') + 1023, 1024);
+        $photoMegabytes = intdiv(config()->integer('fleetdue.max_photo_kb') + 1023, 1024);
 
         /** @var list<string> $command */
         $command = parent::serverCommand();

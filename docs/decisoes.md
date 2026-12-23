@@ -1,4 +1,4 @@
-# locadora: decisões tomadas sem consulta
+# fleetdue: decisões tomadas sem consulta
 
 Registro do planejamento de 22/12/2026. Motivos técnicos estão em `arquitetura.md`.
 
@@ -53,7 +53,7 @@ O plano foi reprovado com 11 pontos. Todos procedem e foram corrigidos em `objet
 | Ponto | Mudança |
 |---|---|
 | Anonimizar deixava dados em `audits` | Todo campo pessoal de `Customer` fora da auditoria; teste com `audit.console` ligado procura os dados em `customers` e `audits` (T1, T4; critérios 22 e 23) |
-| Foto falha no PHP padrão | `php artisan locadora:servir` sobe com os limites; uma foto por requisição; aviso na tela; fotos de tamanho real no E2E (T1, T6, T8, T9; critérios 1 e 13) |
+| Foto falha no PHP padrão | `php artisan fleetdue:servir` sobe com os limites; uma foto por requisição; aviso na tela; fotos de tamanho real no E2E (T1, T6, T8, T9; critérios 1 e 13) |
 | Carro atrasado aparece como livre | Ocupação vencida em `VehicleSchedule`, conferida dentro da transação (T1, T3, T5, T6; critério 6) |
 | Multa durante atraso fica sem locação | Locação `open` cobre de `starts_at` em diante (T3; critério 18) |
 | Período contratado some na devolução | Coluna `contracted_ends_at` e transição de estado pelo Eloquent, auditada (T1, T6, T7; critério 16) |
@@ -67,7 +67,7 @@ O plano foi reprovado com 11 pontos. Todos procedem e foram corrigidos em `objet
 ### Correções sugeridas que não foram adotadas
 
 - **Apagar as linhas de `audits` do cliente ao anonimizar, ou esvaziar `old_values` e `new_values`.** Ficou a alternativa menor do próprio revisor: nenhum campo pessoal de `Customer` entra na auditoria. Motivo: o que nunca é gravado não precisa ser limpo, e não existe o caminho em que a limpeza é esquecida ou falha no meio. Custo aceito: a trilha do cliente diz quem alterou e quando, sem o valor de antes e de depois.
-- **Script do Composer com `php -d ... artisan serve` e `post_max_size=130M`.** `artisan serve` sobe um processo filho com `php_binary()` e não repassa `-d` (lido em `ServeCommand::serverCommand`, Laravel 13.8.0). Ficou um comando próprio, `locadora:servir`, que estende o `serve` e acrescenta os três `-d`; mantém `--host` e `--port`. Como cada foto sobe numa requisição própria, `post_max_size` é 12M, não 130M.
+- **Script do Composer com `php -d ... artisan serve` e `post_max_size=130M`.** `artisan serve` sobe um processo filho com `php_binary()` e não repassa `-d` (lido em `ServeCommand::serverCommand`, Laravel 13.8.0). Ficou um comando próprio, `fleetdue:servir`, que estende o `serve` e acrescenta os três `-d`; mantém `--host` e `--port`. Como cada foto sobe numa requisição própria, `post_max_size` é 12M, não 130M.
 - **Duas colunas, `contracted_starts_at` e `contracted_ends_at`.** Ficou só `contracted_ends_at`. O início do contrato é o momento da retirada, que é o `starts_at`, e ele não muda depois dela. Uma segunda coluna guardaria o mesmo valor.
 - **Manter o `UPDATE ... WHERE status = ?` e registrar a transição na auditoria à parte.** A transição passou a ser gravada pelo modelo Eloquent, dentro da transação `IMMEDIATE` e depois de reler o estado. A auditoria registra sozinha o `status`, o `starts_at` e o `ends_at` de antes e de depois. Sai o `UPDATE ... WHERE status = ?` pelo query builder, que era a causa do problema.
 
@@ -96,7 +96,7 @@ O plano foi reprovado com 11 pontos. Todos procedem e foram corrigidos em `objet
 
 ### Não testado na revisão
 
-- `locadora:servir` estendendo `ServeCommand` no Laravel 13.49. T1 prova com `ServeLimitsTest`.
+- `fleetdue:servir` estendendo `ServeCommand` no Laravel 13.49. T1 prova com `ServeLimitsTest`.
 - Lista `#[Locked]` de envios do Livewire recebendo uma foto por vez.
 - `memory_limit` de 512M em PHP com GD embutido, onde a memória da imagem conta no limite.
 - PHP-FPM, proxy HTTPS e `TRUSTED_PROXIES` com a URL assinada de envio do Livewire.
@@ -128,7 +128,7 @@ O plano foi reprovado com 11 pontos. Todos procedem e foram corrigidos em `objet
 - `VehicleSchedule::write` captura `PDOException`, não só `QueryException`: o `BEGIN IMMEDIATE` do Laravel roda por `PDO::exec` e lança a exceção pura quando o banco fica preso além do `busy_timeout`.
 - A sessão saiu do SQLite para arquivo (`SESSION_DRIVER=file`). Com ela no mesmo banco, a mensagem "tente de novo" ainda virava erro 500 na hora de gravar a sessão, no fim da requisição. A tabela `sessions` continua na migração para quem precisar do driver `database`.
 - O cache continua no banco. Entrar no sistema com o banco preso por mais de 5 s ainda pode dar erro, porque o limite de tentativas grava no cache.
-- E-mail de usuário só é aceito em minúsculas, no perfil e em `locadora:criar-gerente`. O Fortify converte o que a pessoa digita no login, e o SQLite diferencia maiúsculas. Não há conversão automática no modelo: sem a regra na validação, a checagem de e-mail repetido compararia o texto errado e o banco recusaria depois, com erro 500. O pedido de redefinição converte para minúsculas antes de procurar.
+- E-mail de usuário só é aceito em minúsculas, no perfil e em `fleetdue:criar-gerente`. O Fortify converte o que a pessoa digita no login, e o SQLite diferencia maiúsculas. Não há conversão automática no modelo: sem a regra na validação, a checagem de e-mail repetido compararia o texto errado e o banco recusaria depois, com erro 500. O pedido de redefinição converte para minúsculas antes de procurar.
 
 ### Configuração
 
@@ -172,11 +172,11 @@ O plano foi reprovado com 11 pontos. Todos procedem e foram corrigidos em `objet
 
 ### Como as telas foram conferidas
 
-Chrome sem janela, dirigido por script temporário fora do repositório, contra `locadora:servir` em `127.0.0.1:4200` com banco temporário de demonstração: 375, 768 e 1440 px, claro e escuro, com axe-core 4.14.1. O roteiro E2E versionado continua sendo de T9.
+Chrome sem janela, dirigido por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4200` com banco temporário de demonstração: 375, 768 e 1440 px, claro e escuro, com axe-core 4.14.1. O roteiro E2E versionado continua sendo de T9.
 
 ### Branco neutro no lugar do creme
 
-- Pedido do dono ("Padrão de design", linha `locadora`): placa azul e amarelo de sinalização sobre branco neutro. No tema claro, `paper` passou de `#f4f3ef` para `#f7f7f7`, `line` de `#d8dad5` para `#dadada` e `closed-bg` de `#e6e7e3` para `#e7e7e7`. Os três são cinza puro, e `DesignTokensTest` cobra isso.
+- Pedido do dono ("Padrão de design", linha `fleetdue`): placa azul e amarelo de sinalização sobre branco neutro. No tema claro, `paper` passou de `#f4f3ef` para `#f7f7f7`, `line` de `#d8dad5` para `#dadada` e `closed-bg` de `#e6e7e3` para `#e7e7e7`. Os três são cinza puro, e `DesignTokensTest` cobra isso.
 - `paper` não virou `#ffffff` para o cartão e a tabela continuarem separados do fundo sem depender só da borda.
 - O tema escuro não mudou.
 
@@ -208,7 +208,7 @@ Chrome sem janela, dirigido por script temporário fora do repositório, contra 
 
 ### Como as telas foram conferidas
 
-Chrome sem janela, por script temporário fora do repositório, contra `locadora:servir` em `127.0.0.1:4200` com banco temporário de demonstração: cadastro, edição, conflito, conclusão, repasse e exclusão pela tela, abrir e fechar o quadro pelo teclado, e prints em 375, 768 e 1440 px, claro e escuro, em `docs/evidencias/design/t3-*`. Sem requisição externa nem erro no console. axe-core não foi rodado nestas telas.
+Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4200` com banco temporário de demonstração: cadastro, edição, conflito, conclusão, repasse e exclusão pela tela, abrir e fechar o quadro pelo teclado, e prints em 375, 768 e 1440 px, claro e escuro, em `docs/evidencias/design/t3-*`. Sem requisição externa nem erro no console. axe-core não foi rodado nestas telas.
 
 ### Correções da revisão
 
@@ -246,7 +246,7 @@ Chrome sem janela, por script temporário fora do repositório, contra `locadora
 
 ### Como as telas foram conferidas
 
-Chrome sem janela, por script temporário fora do repositório, contra `locadora:servir` em `127.0.0.1:4205` com banco temporário: vazio, lista paginada, busca sem resultado, ficha, erro de campo, recusa por multa pendente, ficha anonimizada e usuários, em 375, 768 e 1440 px (claro e escuro nas telas principais), em `docs/evidencias/design/t4-*`. Sem rolagem horizontal, erro no console nem requisição externa. A troca da própria senha manteve a sessão. axe-core, leitor de tela, Safari, Firefox e celular físico não foram testados.
+Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4205` com banco temporário: vazio, lista paginada, busca sem resultado, ficha, erro de campo, recusa por multa pendente, ficha anonimizada e usuários, em 375, 768 e 1440 px (claro e escuro nas telas principais), em `docs/evidencias/design/t4-*`. Sem rolagem horizontal, erro no console nem requisição externa. A troca da própria senha manteve a sessão. axe-core, leitor de tela, Safari, Firefox e celular físico não foram testados.
 
 ### Limites conhecidos
 
@@ -281,7 +281,7 @@ Chrome sem janela, por script temporário fora do repositório, contra `locadora
 
 ### Como as telas foram conferidas
 
-Chrome sem janela, por script temporário fora do repositório, contra `locadora:servir` em `127.0.0.1:4206` com banco temporário: painel vazio e cheio, frota paginada, busca, atalho para reservar, ficha, conflito, erro de data, alteração, troca, cancelamento, teclado até a barra e até as listas, movimento reduzido, em 375, 768 e 1440 px (claro e escuro em Hoje, Disponibilidade, ficha e design system). axe-core 4.14.1 sem violação em Hoje, Disponibilidade, ficha, lista de locações e design system. Sem rolagem horizontal, erro no console nem requisição externa no app. Os prints estão em `docs/evidencias/design/t5-*`.
+Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4206` com banco temporário: painel vazio e cheio, frota paginada, busca, atalho para reservar, ficha, conflito, erro de data, alteração, troca, cancelamento, teclado até a barra e até as listas, movimento reduzido, em 375, 768 e 1440 px (claro e escuro em Hoje, Disponibilidade, ficha e design system). axe-core 4.14.1 sem violação em Hoje, Disponibilidade, ficha, lista de locações e design system. Sem rolagem horizontal, erro no console nem requisição externa no app. Os prints estão em `docs/evidencias/design/t5-*`.
 
 Não testados: Safari, Firefox, leitor de tela de verdade, celular físico e zoom de 200%.
 
@@ -327,7 +327,7 @@ Não testados: Safari, Firefox, leitor de tela de verdade, celular físico e zoo
 
 ### Como foi conferido
 
-Chrome sem janela, por script temporário fora do repositório, contra `locadora:servir` em `127.0.0.1:4207` com banco e `storage` temporários: retirada vazia, erros, envio de fotos de 5 a 8 MB, progresso, recusa de 9 MB pela aplicação e de 11 MB pelo PHP, contrato, PDF em A4, troca de carro e reserva atrasada, em 375, 768 e 1440 px. axe-core 4.14.1 sem violação e sem rolagem horizontal. Os prints estão em `docs/evidencias/design/t6-*` e o PDF em `docs/evidencias/t6-contrato-a4.pdf`; as fotos neles são desenhos ou ruído gerado.
+Chrome sem janela, por script temporário fora do repositório, contra `fleetdue:servir` em `127.0.0.1:4207` com banco e `storage` temporários: retirada vazia, erros, envio de fotos de 5 a 8 MB, progresso, recusa de 9 MB pela aplicação e de 11 MB pelo PHP, contrato, PDF em A4, troca de carro e reserva atrasada, em 375, 768 e 1440 px. axe-core 4.14.1 sem violação e sem rolagem horizontal. Os prints estão em `docs/evidencias/design/t6-*` e o PDF em `docs/evidencias/t6-contrato-a4.pdf`; as fotos neles são desenhos ou ruído gerado.
 
 Não testados: celular físico e câmera real, HEIC, Safari, Firefox, leitor de tela, impressão em papel, PHP-FPM.
 
@@ -365,7 +365,7 @@ Não testados: celular físico e câmera real, HEIC, Safari, Firefox, leitor de 
 
 Chrome sem janela, por script temporário fora do repositório, em `127.0.0.1:4204`, com banco e `storage` temporários: devolução vazia, com erros e preenchida com quatro fotos de 3000 x 2250 e uma avaria; fechamento com troca da reserva; fechamento com reserva trocada e manutenção adiada; ficha antes e depois. Telas em 375, 768 e 1440 px, claro e escuro, sem rolagem horizontal, sem erro no console e sem requisição externa. O Tab chega a todos os controles. Prints em `docs/evidencias/design/t7-*`; as fotos neles são desenhos gerados.
 
-`locadora:servir` não repassa ao processo filho variáveis de ambiente do shell, como `LARAVEL_STORAGE_PATH`. Para usar um `storage` temporário, o servidor embutido do PHP foi chamado direto.
+`fleetdue:servir` não repassa ao processo filho variáveis de ambiente do shell, como `LARAVEL_STORAGE_PATH`. Para usar um `storage` temporário, o servidor embutido do PHP foi chamado direto.
 
 Não testados: axe-core nestas telas, celular físico, câmera real, Safari, Firefox, leitor de tela.
 
@@ -388,12 +388,12 @@ Não testados: axe-core nestas telas, celular físico, câmera real, Safari, Fir
 
 ### Depende do dono
 
-- Publicar em `edsuuu/locadora`, ligar o GitHub Pages (origem "GitHub Actions") e o relato privado de vulnerabilidade. Sem este último, o contato de `SECURITY.md` e `CODE_OF_CONDUCT.md` não existe.
+- Publicar em `edsuuu/fleetdue`, ligar o GitHub Pages (origem "GitHub Actions") e o relato privado de vulnerabilidade. Sem este último, o contato de `SECURITY.md` e `CODE_OF_CONDUCT.md` não existe.
 - **Não enviar esta `main`.** O histórico dela tem caminhos de máquina em versões antigas de `docs/plano.md` e `docs/arquitetura.md` e não foi reescrito, porque isso depende do dono. O que vai ao ar é uma cópia com um commit só:
 
   ```bash
-  bash bin/preparar-publicacao.sh ../locadora-publicar
-  cd ../locadora-publicar && EXIGIR_MIDIA=1 bash bin/conferir-repo.sh
+  bash bin/preparar-publicacao.sh ../fleetdue-publicar
+  cd ../fleetdue-publicar && EXIGIR_MIDIA=1 bash bin/conferir-repo.sh
   ```
 
   Depois do `APROVADO`, o dono liga o remoto e faz o push de lá. O desenvolvimento segue nessa cópia.

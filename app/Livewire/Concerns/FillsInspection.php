@@ -77,7 +77,7 @@ trait FillsInspection
             return;
         }
 
-        $maximum = config()->integer('locadora.max_photos');
+        $maximum = config()->integer('fleetdue.max_photos');
 
         try {
             if (count($this->photos) >= $maximum) {
@@ -176,7 +176,7 @@ trait FillsInspection
     private function validateInspection(int $floor, string $floorMessage, array $rules, array $messages, array $attributes): void
     {
         $this->dropExpiredPhotos();
-        $minimum = config()->integer('locadora.min_inspection_photos');
+        $minimum = config()->integer('fleetdue.min_inspection_photos');
 
         $this->validate([
             ...$rules,
@@ -214,8 +214,8 @@ trait FillsInspection
                 'key' => $this->captionKey($file->getFilename()),
                 'url' => $file->temporaryUrl(),
             ], $this->temporaryFiles()),
-            'minimum' => config()->integer('locadora.min_inspection_photos'),
-            'maximum' => config()->integer('locadora.max_photos'),
+            'minimum' => config()->integer('fleetdue.min_inspection_photos'),
+            'maximum' => config()->integer('fleetdue.max_photos'),
         ];
     }
 

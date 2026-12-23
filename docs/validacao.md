@@ -1,4 +1,4 @@
-# locadora: validação
+# fleetdue: validação
 
 QA de 23/12/2026, em macOS ARM64 com PHP 8.4.20, Node 24.15.0, Playwright 1.66.1 e axe 4.14.1, seguindo o README a partir de um clone limpo. Os critérios completos estão em [`objetivo.md`](objetivo.md).
 
@@ -15,7 +15,7 @@ npm run e2e                                                  # porta 4200 livre;
 php artisan test
 ```
 
-O E2E sobe o próprio `locadora:servir` com banco e `storage` temporários e apaga tudo no fim. Roda sem janela e regrava `site/midia/`.
+O E2E sobe o próprio `fleetdue:servir` com banco e `storage` temporários e apaga tudo no fim. Roda sem janela e regrava `site/midia/`.
 
 ## Prova da tarefa
 
@@ -40,14 +40,14 @@ Conferido no navegador com o servidor do README, na porta 4201, por um roteiro q
 - Nome de cliente com 176 caracteres e um `<img onerror>` dentro: sem rolagem lateral em 375 px, e o script não rodou.
 - 12 telas que o E2E não percorre por teclado, mais a confirmação de senha: Tab alcançou todos os controles, com foco visível.
 - 17 telas abertas em 375, 768 e 1440 px, claro e escuro: nenhuma com rolagem lateral. Nas imagens olhadas, uma amostra de cada largura e tema, não há texto cortado nem sobreposição.
-- Valores de produção do README no `.env`: `DemoSeeder` recusado, senha fraca recusada em `locadora:criar-gerente`, cookies com `secure`, depuração fora do ar. O proxy HTTPS foi só simulado pelo cabeçalho.
-- Ctrl+C no `locadora:servir` encerra também o PHP filho.
+- Valores de produção do README no `.env`: `DemoSeeder` recusado, senha fraca recusada em `fleetdue:criar-gerente`, cookies com `secure`, depuração fora do ar. O proxy HTTPS foi só simulado pelo cabeçalho.
+- Ctrl+C no `fleetdue:servir` encerra também o PHP filho.
 
 ## Critérios
 
 | Nº | Critério | Estado | Comando | Saída observada |
 |---|---|---|---|---|
-| 1 | Clone limpo mais os três comandos do README chegam à tela "Hoje"; o README explica celular e produção | passou | `composer setup`, `db:seed --class=DemoSeeder`, `locadora:servir` num clone local; `bin/conferir-repo.sh`; `php artisan test tests/Feature/Setup/ServeLimitsTest.php` | setup e seed com código 0, login chegou em `/hoje`; 3 testes. Servidor usado nas portas 4200, 4201 e 4203, não na 8000. Clone do GitHub não testado (repositório não publicado) |
+| 1 | Clone limpo mais os três comandos do README chegam à tela "Hoje"; o README explica celular e produção | passou | `composer setup`, `db:seed --class=DemoSeeder`, `fleetdue:servir` num clone local; `bin/conferir-repo.sh`; `php artisan test tests/Feature/Setup/ServeLimitsTest.php` | setup e seed com código 0, login chegou em `/hoje`; 3 testes. Servidor usado nas portas 4200, 4201 e 4203, não na 8000. Clone do GitHub não testado (repositório não publicado) |
 | 2 | Nenhum caminho grava duas locações sobrepostas no mesmo veículo | passou | `php artisan test tests/Feature/Scheduling` | 41 testes, com 8 processos e 1 vencedor. E2E: segunda reserva recusada; ao fim de `regras.spec.js`, 0 sobreposições no banco |
 | 3 | Período semiaberto: uma começa no minuto em que a outra termina | passou | `php artisan test tests/Feature/Scheduling/NoOverlapTest.php` | 20 testes |
 | 4 | Manutenção ocupa a agenda como uma locação | passou | `php artisan test tests/Feature/Scheduling tests/Feature/Maintenance`; `npm run e2e` | 41 + 28 testes. E2E: manutenção sobre reserva recusada; em data livre, carro fora da busca |
@@ -69,7 +69,7 @@ Conferido no navegador com o servidor do README, na porta 4201, por um roteiro q
 | 20 | "Hoje" com contagens iguais às do banco | passou | `php artisan test tests/Feature/Today`; `npm run e2e` | 6 testes. No navegador, as 7 contagens comparadas com SQL em três momentos |
 | 21 | CPF e CNH cifrados, busca por CPF exato, repetido recusado | passou | `php artisan test tests/Feature/Privacy/EncryptionTest.php`; `npm run e2e` | 16 testes. E2E: coluna cifrada, 1 resultado na busca, repetido recusado |
 | 22 | CPF mascarado, acesso registrado, nada em log, auditoria ou URL | passou | `php artisan test tests/Feature/Privacy/ExposureTest.php`; `npm run e2e` | 5 testes. E2E: lista mascarada, canal `lgpd` com registro, CPF e CNH em nenhum log nem URL |
-| 23 | Exportar, anonimizar com recusa motivada, comando por tempo | passou | `php artisan test tests/Feature/Privacy/DataSubjectTest.php`; `npm run e2e` | 20 testes. E2E: JSON baixado, recusa "locação nº 13 em aberto", depois anonimizado sem sobra em `customers` e `audits`. `locadora:anonimizar-inativos` no clone: 0 anonimizados, sem erro |
+| 23 | Exportar, anonimizar com recusa motivada, comando por tempo | passou | `php artisan test tests/Feature/Privacy/DataSubjectTest.php`; `npm run e2e` | 20 testes. E2E: JSON baixado, recusa "locação nº 13 em aberto", depois anonimizado sem sobra em `customers` e `audits`. `fleetdue:anonimizar-inativos` no clone: 0 anonimizados, sem erro |
 | 24 | Visitante só vê o login; atendente não abre o que é do gerente | passou | `php artisan test tests/Feature/Rates/AccessTest.php tests/Feature/Users/AccessTest.php`; `npm run e2e` | 11 + 18 testes. E2E: 16 rotas vão para `/login`, `/register` 404, atendente recebe 403 em tarifas, usuários e logs |
 | 25 | Teclado com foco visível, AA, movimento reduzido, axe sem grave, retirada e devolução em 375 px | passou | `php artisan test tests/Unit/DesignTokensTest.php`; `npm run e2e` | 28 testes. axe sem `serious` nem `critical` em 20 telas (1440 e 375 px, claro e escuro) e nos estados do roteiro; 0 s de animação com `reduce`; Tab alcança tudo em 6 telas no E2E e em outras 12 à parte, e faz uma reserva |
 | 26 | Nenhuma requisição fora do próprio servidor | passou | `npm run e2e` | cerca de 1.490 requisições em `regras.spec.js` e 246 no roteiro, 0 externas, inclusive no visualizador de logs |

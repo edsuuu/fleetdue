@@ -1,5 +1,5 @@
 /*
- * Roteiro da reserva à devolução, sem janela, contra o locadora:servir em 127.0.0.1:4200.
+ * Roteiro da reserva à devolução, sem janela, contra o fleetdue:servir em 127.0.0.1:4580.
  * Grava os prints e o vídeo de site/midia e confere o que só o navegador mostra.
  * Uso: PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium && npm run e2e
  */

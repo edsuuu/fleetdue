@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>locadora: checklist de testes</title>
+<title>fleetdue: checklist de testes</title>
 <style>
 body { font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 1rem; }
 li { margin-bottom: .9rem; }
@@ -13,7 +13,7 @@ input { width: 1.1rem; height: 1.1rem; vertical-align: -.2rem; }
 </style>
 </head>
 <body>
-<h1>locadora: checklist de testes</h1>
+<h1>fleetdue: checklist de testes</h1>
 <p>Os 28 critérios de aceite, para marcar à mão. Comandos e defeitos em <a href="validacao.md">validacao.md</a>. As marcas somem ao recarregar.</p>
 <h2>Instalação</h2>
 <ol>
@@ -63,7 +63,7 @@ input { width: 1.1rem; height: 1.1rem; vertical-align: -.2rem; }
 <ol>
 <li value="21"><label><input type="checkbox"> CPF e CNH cifrados, busca por CPF exato, repetido recusado</label><small>QA: passou. 16 testes. E2E: coluna cifrada, 1 resultado na busca, repetido recusado</small></li>
 <li value="22"><label><input type="checkbox"> CPF mascarado, acesso registrado, nada em log, auditoria ou URL</label><small>QA: passou. 5 testes. E2E: lista mascarada, canal <code>lgpd</code> com registro, CPF e CNH em nenhum log nem URL</small></li>
-<li value="23"><label><input type="checkbox"> Exportar, anonimizar com recusa motivada, comando por tempo</label><small>QA: passou. 20 testes. E2E: JSON baixado, recusa &quot;locação nº 13 em aberto&quot;, depois anonimizado sem sobra em <code>customers</code> e <code>audits</code>. <code>locadora:anonimizar-inativos</code> no clone: 0 anonimizados, sem erro</small></li>
+<li value="23"><label><input type="checkbox"> Exportar, anonimizar com recusa motivada, comando por tempo</label><small>QA: passou. 20 testes. E2E: JSON baixado, recusa &quot;locação nº 13 em aberto&quot;, depois anonimizado sem sobra em <code>customers</code> e <code>audits</code>. <code>fleetdue:anonimizar-inativos</code> no clone: 0 anonimizados, sem erro</small></li>
 </ol>
 <h2>Acesso</h2>
 <ol>

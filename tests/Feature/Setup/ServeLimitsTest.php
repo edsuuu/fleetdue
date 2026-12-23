@@ -17,7 +17,7 @@ function serveCommandLine(): array
     $command = resolve(Serve::class);
     $command->setLaravel(app());
 
-    $input = new ArrayInput(['--host' => '127.0.0.1', '--port' => '4202'], $command->getDefinition());
+    $input = new ArrayInput(['--host' => '127.0.0.1', '--port' => '4582'], $command->getDefinition());
     new ReflectionProperty($command, 'input')->setValue($command, $input);
 
     return new ReflectionMethod($command, 'serverCommand')->invoke($command);
@@ -25,7 +25,7 @@ function serveCommandLine(): array
 
 function freePort(): int
 {
-    foreach (range(4202, 4209) as $port) {
+    foreach (range(4582, 4589) as $port) {
         $socket = @stream_socket_server('tcp://127.0.0.1:'.$port);
 
         if ($socket !== false) {
@@ -35,18 +35,18 @@ function freePort(): int
         }
     }
 
-    throw new RuntimeException('Nenhuma porta livre entre 4202 e 4209.');
+    throw new RuntimeException('Nenhuma porta livre entre 4582 e 4589.');
 }
 
 test('o comando leva os limites que a foto precisa', function (): void {
     $line = implode(' ', serveCommandLine());
 
     expect($line)
-        ->toContain('-d upload_max_filesize=10M -d post_max_size=12M -d memory_limit=512M -S 127.0.0.1:4202');
+        ->toContain('-d upload_max_filesize=10M -d post_max_size=12M -d memory_limit=512M -S 127.0.0.1:4582');
 });
 
 test('os limites acompanham o tamanho máximo de foto configurado', function (): void {
-    config(['locadora.max_photo_kb' => 10_241]);
+    config(['fleetdue.max_photo_kb' => 10_241]);
 
     expect(implode(' ', serveCommandLine()))->toContain('upload_max_filesize=13M')->toContain('post_max_size=15M');
 });
@@ -58,7 +58,7 @@ test('os limites acompanham o tamanho máximo de foto configurado', function ():
 test('o servidor de verdade aceita um envio de 9 MB', function (): void {
     $port = freePort();
     $server = Process::path(base_path())->env(['APP_ENV' => 'local'])->timeout(60)->start([
-        PHP_BINARY, 'artisan', 'locadora:servir', '--host=127.0.0.1', '--port='.$port, '--tries=0', '--no-reload',
+        PHP_BINARY, 'artisan', 'fleetdue:servir', '--host=127.0.0.1', '--port='.$port, '--tries=0', '--no-reload',
     ]);
 
     try {

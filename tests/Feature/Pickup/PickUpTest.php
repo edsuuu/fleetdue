@@ -96,7 +96,7 @@ test('o navegador não escolhe arquivo: a lista de fotos é travada', function (
 })->throws(Exception::class, 'locked');
 
 test('arquivo que não é foto e foto além do máximo não entram', function (): void {
-    config(['locadora.max_photos' => 2]);
+    config(['fleetdue.max_photos' => 2]);
 
     pickupForm($this->rental, 0)
         ->set('photo', UploadedFile::fake()->createWithContent('foto.jpg', 'texto'))
@@ -119,11 +119,11 @@ test('envio que falha no servidor vira mensagem clara', function (): void {
 });
 
 test('limite do PHP menor que o da aplicação aparece antes do envio', function (): void {
-    config(['locadora.max_photo_kb' => 4 * 1024 * 1024]);
-    pickupForm($this->rental, 0)->assertSee('php artisan locadora:servir');
+    config(['fleetdue.max_photo_kb' => 4 * 1024 * 1024]);
+    pickupForm($this->rental, 0)->assertSee('php artisan fleetdue:servir');
 
-    config(['locadora.max_photo_kb' => 1]);
-    pickupForm($this->rental, 0)->assertDontSee('php artisan locadora:servir');
+    config(['fleetdue.max_photo_kb' => 1]);
+    pickupForm($this->rental, 0)->assertDontSee('php artisan fleetdue:servir');
 });
 
 test('a vistoria exige km, combustível e o mínimo de fotos', function (): void {

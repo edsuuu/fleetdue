@@ -34,10 +34,10 @@ final class ContractController
         $customer = $contract->customer;
 
         return view('rentals.contract', [
-            'company' => config()->array('locadora.company'),
-            'privacyContact' => config()->string('locadora.privacy.contact'),
-            'toleranceMinutes' => config()->integer('locadora.late_tolerance_minutes'),
-            'extraHourDivisor' => config()->integer('locadora.extra_hour_divisor'),
+            'company' => config()->array('fleetdue.company'),
+            'privacyContact' => config()->string('fleetdue.privacy.contact'),
+            'toleranceMinutes' => config()->integer('fleetdue.late_tolerance_minutes'),
+            'extraHourDivisor' => config()->integer('fleetdue.extra_hour_divisor'),
             'customer' => [
                 'name' => $customer->name,
                 'cnh_category' => $customer->cnh_category,

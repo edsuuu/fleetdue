@@ -1,6 +1,6 @@
-# locadora
+# fleetdue
 
-Controle de uma locadora de veículos pequena, da reserva à devolução. Uma unidade, frota de até umas 200 unidades, instalada no computador ou servidor da própria locadora. Nome provisório. Licença MIT.
+Controle de uma locadora de veículos pequena, da reserva à devolução. Uma unidade, frota de até umas 200 unidades, instalada no computador ou servidor da própria locadora. Licença MIT.
 
 [English](README.en.md)
 
@@ -16,11 +16,11 @@ Controle de uma locadora de veículos pequena, da reserva à devolução. Uma un
 Precisa de PHP 8.4 ou 8.5 (com `pdo_sqlite`, `gd`, `exif`, `intl` e `mbstring`), Composer 2, Node 22 ou mais novo e Git. O banco é um arquivo SQLite; nenhum outro serviço é instalado.
 
 ```bash
-git clone https://github.com/edsuuu/locadora.git
-cd locadora
+git clone https://github.com/edsuuu/fleetdue.git
+cd fleetdue
 composer setup
 php artisan db:seed --class=DemoSeeder
-php artisan locadora:servir
+php artisan fleetdue:servir
 ```
 
 Abra `http://localhost:8000`. A demonstração cria dados inventados e duas contas, as duas com a senha `demonstracao`:
@@ -28,14 +28,14 @@ Abra `http://localhost:8000`. A demonstração cria dados inventados e duas cont
 - `gerente@example.com`: tudo, inclusive tarifas, usuários, exportação, anonimização e logs.
 - `atendente@example.com`: reserva, retirada, devolução, clientes, frota, manutenção e multas.
 
-Use `locadora:servir`, não `php artisan serve`. O PHP padrão recusa arquivo acima de 2 MB, e as fotos da vistoria passam disso.
+Use `fleetdue:servir`, não `php artisan serve`. O PHP padrão recusa arquivo acima de 2 MB, e as fotos da vistoria passam disso.
 
 ### Começar de verdade
 
-Pule o `db:seed`. Preencha no `.env` os dados que saem no contrato (`LOCADORA_NAME`, `LOCADORA_DOCUMENT`, `LOCADORA_ADDRESS`, `LOCADORA_PHONE` e `LOCADORA_PRIVACY_CONTACT`) e crie a primeira conta:
+Pule o `db:seed`. Preencha no `.env` os dados que saem no contrato (`FLEETDUE_NAME`, `FLEETDUE_DOCUMENT`, `FLEETDUE_ADDRESS`, `FLEETDUE_PHONE` e `FLEETDUE_PRIVACY_CONTACT`) e crie a primeira conta:
 
 ```bash
-php artisan locadora:criar-gerente
+php artisan fleetdue:criar-gerente
 ```
 
 Depois, no sistema: cadastre as categorias em **Tarifas**, os carros em **Frota**, o cliente em **Clientes** e faça a primeira reserva. Se já rodou a demonstração e quer começar do zero, apague `database/database.sqlite*` e `storage/app/private`, e rode `php artisan migrate --seed`.
@@ -46,17 +46,17 @@ No `.env`, todos opcionais:
 
 | Variável | Padrão | O que muda |
 |---|---|---|
-| `LOCADORA_LATE_TOLERANCE_MINUTES` | 60 | tolerância antes de cobrar hora extra |
-| `LOCADORA_EXTRA_HOUR_DIVISOR` | 6 | cada hora extra custa 1/6 da diária; a sexta vira diária |
-| `LOCADORA_MIN_INSPECTION_PHOTOS` | 4 | mínimo de fotos por vistoria |
-| `LOCADORA_MAX_PHOTO_KB` | 8192 | tamanho máximo de cada foto |
-| `LOCADORA_RETENTION_YEARS` | 5 | anos sem locação antes de anonimizar |
-| `LOCADORA_FINE_ADMIN_FEE_CENTS` | 0 | taxa administrativa de multa, em centavos |
+| `FLEETDUE_LATE_TOLERANCE_MINUTES` | 60 | tolerância antes de cobrar hora extra |
+| `FLEETDUE_EXTRA_HOUR_DIVISOR` | 6 | cada hora extra custa 1/6 da diária; a sexta vira diária |
+| `FLEETDUE_MIN_INSPECTION_PHOTOS` | 4 | mínimo de fotos por vistoria |
+| `FLEETDUE_MAX_PHOTO_KB` | 8192 | tamanho máximo de cada foto |
+| `FLEETDUE_RETENTION_YEARS` | 5 | anos sem locação antes de anonimizar |
+| `FLEETDUE_FINE_ADMIN_FEE_CENTS` | 0 | taxa administrativa de multa, em centavos |
 
 A anonimização por tempo não roda sozinha. Chame quando quiser, ou pelo cron:
 
 ```bash
-php artisan locadora:anonimizar-inativos
+php artisan fleetdue:anonimizar-inativos
 ```
 
 ## Vistoria pelo celular
@@ -64,7 +64,7 @@ php artisan locadora:anonimizar-inativos
 Para fotografar o carro no pátio, o celular precisa alcançar o computador pela mesma rede Wi-Fi.
 
 ```bash
-php artisan locadora:servir --host=0.0.0.0
+php artisan fleetdue:servir --host=0.0.0.0
 ```
 
 Descubra o endereço do computador na rede (`ipconfig getifaddr en0` no macOS, `hostname -I` no Linux, `ipconfig` no Windows) e abra no celular `http://ENDEREÇO:8000`, por exemplo `http://192.168.0.10:8000`. Entre com sua conta, abra a locação e toque em retirada ou devolução: o campo de foto chama a câmera.
@@ -73,7 +73,7 @@ Faça isso **só em rede de confiança**. O acesso é por HTTP, sem criptografia
 
 ## Produção
 
-O `locadora:servir` atende uma requisição por vez. Com vários atendentes, ou acesso de fora, use PHP-FPM atrás de um servidor web com HTTPS. A raiz pública é a pasta `public/`; `storage/`, `bootstrap/cache/` e `database/` precisam de escrita pelo usuário do PHP.
+O `fleetdue:servir` atende uma requisição por vez. Com vários atendentes, ou acesso de fora, use PHP-FPM atrás de um servidor web com HTTPS. A raiz pública é a pasta `public/`; `storage/`, `bootstrap/cache/` e `database/` precisam de escrita pelo usuário do PHP.
 
 ```bash
 composer install --no-dev --optimize-autoloader
@@ -87,7 +87,7 @@ Agora edite o `.env`, **antes** dos comandos seguintes. Sem `APP_ENV=production`
 APP_ENV=production
 APP_DEBUG=false
 DEBUGBAR_ENABLED=false
-APP_URL=https://locadora.example.com
+APP_URL=https://fleetdue.example.com
 SESSION_SECURE_COOKIE=true
 # Endereço do proxy que entrega o HTTPS, se houver um na frente.
 TRUSTED_PROXIES=127.0.0.1
@@ -98,7 +98,7 @@ Depois, o restante:
 ```bash
 npm ci && npm run build
 php artisan migrate --seed --force
-php artisan locadora:criar-gerente
+php artisan fleetdue:criar-gerente
 php artisan optimize
 ```
 

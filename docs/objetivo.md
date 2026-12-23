@@ -1,6 +1,6 @@
-# locadora: objetivo
+# fleetdue: objetivo
 
-Nome provisório. Licença MIT.
+Licença MIT.
 
 ## Para quem
 
@@ -29,7 +29,7 @@ Cada um se confere com sim ou não. O teste citado nasce na tarefa indicada em `
 
 ### Instalação
 
-1. Em máquina com PHP 8.4, Composer 2 e Node 22 ou mais novo, quem segue o `README.md` a partir de um clone limpo chega à tela "Hoje" com dados de demonstração, usando só `composer setup`, `php artisan db:seed --class=DemoSeeder` e `php artisan locadora:servir`. Esse comando sobe o servidor com os limites de envio que a vistoria precisa; o `php artisan serve` puro não serve, porque o PHP padrão aceita arquivo de 2 MB. Banco é um arquivo SQLite; nenhum outro serviço é instalado. O README também explica como abrir a vistoria no celular pela rede local e como configurar produção (depuração desligada, HTTPS por proxy, limites do PHP-FPM). Prova: `tests/Feature/Setup/ServeLimitsTest.php` (T1) e `bash bin/conferir-repo.sh` (T8).
+1. Em máquina com PHP 8.4, Composer 2 e Node 22 ou mais novo, quem segue o `README.md` a partir de um clone limpo chega à tela "Hoje" com dados de demonstração, usando só `composer setup`, `php artisan db:seed --class=DemoSeeder` e `php artisan fleetdue:servir`. Esse comando sobe o servidor com os limites de envio que a vistoria precisa; o `php artisan serve` puro não serve, porque o PHP padrão aceita arquivo de 2 MB. Banco é um arquivo SQLite; nenhum outro serviço é instalado. O README também explica como abrir a vistoria no celular pela rede local e como configurar produção (depuração desligada, HTTPS por proxy, limites do PHP-FPM). Prova: `tests/Feature/Setup/ServeLimitsTest.php` (T1) e `bash bin/conferir-repo.sh` (T8).
 
 ### Agenda do veículo
 
@@ -75,7 +75,7 @@ Cada um se confere com sim ou não. O teste citado nasce na tarefa indicada em `
 
 21. CPF e número da CNH ficam cifrados no banco: o valor bruto da coluna não contém os dígitos. A busca por CPF exato funciona e CPF repetido é recusado. Prova: `tests/Feature/Privacy/EncryptionTest.php` (T4).
 22. Listagens mostram CPF mascarado (`***.456.789-**`). Abrir o dado completo (ficha, contrato) grava quem viu, quando e de qual cliente no canal `lgpd`. CPF e CNH não aparecem em log, trilha de auditoria nem URL. Prova: `tests/Feature/Privacy/ExposureTest.php` (T4), com a auditoria ligada no teste.
-23. O gerente exporta os dados de um cliente em JSON e anonimiza cliente sem reserva, sem locação em aberto e sem multa pendente; a recusa diz o motivo. Os contratos antigos continuam, sem identificação. Depois de anonimizar, nome, CPF, CNH, nascimento, telefone e e-mail do cliente não existem mais em `customers` nem em `audits`. O comando `locadora:anonimizar-inativos` faz o mesmo, com a mesma verificação, para clientes sem locação há N anos (padrão 5) e apaga as fotos dessas locações. Prova: `tests/Feature/Privacy/DataSubjectTest.php` (T4, com a auditoria ligada no teste; T6 completa as fotos).
+23. O gerente exporta os dados de um cliente em JSON e anonimiza cliente sem reserva, sem locação em aberto e sem multa pendente; a recusa diz o motivo. Os contratos antigos continuam, sem identificação. Depois de anonimizar, nome, CPF, CNH, nascimento, telefone e e-mail do cliente não existem mais em `customers` nem em `audits`. O comando `fleetdue:anonimizar-inativos` faz o mesmo, com a mesma verificação, para clientes sem locação há N anos (padrão 5) e apaga as fotos dessas locações. Prova: `tests/Feature/Privacy/DataSubjectTest.php` (T4, com a auditoria ligada no teste; T6 completa as fotos).
 
 ### Acesso
 
@@ -111,4 +111,4 @@ Cada um se confere com sim ou não. O teste citado nasce na tarefa indicada em `
 - O texto do contrato e a cláusula de privacidade são modelo. Não são parecer jurídico; a locadora revisa com advogado antes de usar.
 - O sistema ajuda a cumprir a LGPD (minimização, cifra, registro de acesso, exportação, anonimização, retenção). Não substitui o encarregado nem as políticas internas da locadora.
 - Fotos HEIC do iPhone não são aceitas; o navegador costuma converter para JPEG ao enviar. Não foi testado em aparelho físico.
-- O servidor embutido do PHP (`locadora:servir`) atende uma requisição por vez e serve para experimentar e para locadora pequena. Produção com vários atendentes pede PHP-FPM ou equivalente, descrito no README e não testado nesta máquina.
+- O servidor embutido do PHP (`fleetdue:servir`) atende uma requisição por vez e serve para experimentar e para locadora pequena. Produção com vários atendentes pede PHP-FPM ou equivalente, descrito no README e não testado nesta máquina.

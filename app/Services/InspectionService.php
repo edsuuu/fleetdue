@@ -31,7 +31,7 @@ final readonly class InspectionService
      */
     public function serverLimitProblem(): ?string
     {
-        $photoBytes = config()->integer('locadora.max_photo_kb') * 1024;
+        $photoBytes = config()->integer('fleetdue.max_photo_kb') * 1024;
         $upload = (string) ini_get('upload_max_filesize');
         $post = (string) ini_get('post_max_size');
         $postBytes = ini_parse_quantity($post);
@@ -43,7 +43,7 @@ final readonly class InspectionService
 
         return sprintf(
             'Este servidor aceita menos que os %d MB de uma foto (upload_max_filesize %s, post_max_size %s). '
-            .'Suba o sistema com "php artisan locadora:servir". Em PHP-FPM, aumente os dois valores no php.ini.',
+            .'Suba o sistema com "php artisan fleetdue:servir". Em PHP-FPM, aumente os dois valores no php.ini.',
             intdiv($photoBytes, 1024 * 1024),
             $upload,
             $post,
@@ -63,7 +63,7 @@ final readonly class InspectionService
             throw new OperationRefusedException('Uma foto expirou antes de ser gravada. Tire ou escolha de novo.');
         }
 
-        $maxKilobytes = config()->integer('locadora.max_photo_kb');
+        $maxKilobytes = config()->integer('fleetdue.max_photo_kb');
 
         if ($file->getSize() > $maxKilobytes * 1024) {
             throw new OperationRefusedException(sprintf('A foto passa de %d MB.', intdiv($maxKilobytes, 1024)));
@@ -75,7 +75,7 @@ final readonly class InspectionService
             throw new OperationRefusedException('O arquivo não é uma foto JPEG, PNG ou WebP.');
         }
 
-        $maxMegapixels = config()->integer('locadora.max_photo_megapixels');
+        $maxMegapixels = config()->integer('fleetdue.max_photo_megapixels');
 
         if ($maxMegapixels * 1_000_000 < $size[0] * $size[1]) {
             throw new OperationRefusedException(sprintf('A foto tem mais de %d megapixels. Reduza a resolução da câmera.', $maxMegapixels));
@@ -141,8 +141,8 @@ final readonly class InspectionService
      */
     private function ensurePhotoCount(int $count): void
     {
-        $minimum = config()->integer('locadora.min_inspection_photos');
-        $maximum = config()->integer('locadora.max_photos');
+        $minimum = config()->integer('fleetdue.min_inspection_photos');
+        $maximum = config()->integer('fleetdue.max_photos');
 
         if ($count < $minimum || $count > $maximum) {
             throw new OperationRefusedException(sprintf('A vistoria precisa de %d a %d fotos.', $minimum, $maximum));
@@ -201,7 +201,7 @@ final readonly class InspectionService
         $width = imagesx($source);
         $height = imagesy($source);
         $longest = max($width, $height);
-        $side = min($longest, config()->integer('locadora.photo_max_side'));
+        $side = min($longest, config()->integer('fleetdue.photo_max_side'));
         $targetWidth = max(1, intdiv($width * $side, $longest));
         $targetHeight = max(1, intdiv($height * $side, $longest));
 

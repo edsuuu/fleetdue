@@ -14,8 +14,8 @@ beforeEach(function (): void {
     $this->lgpd = storage_path('framework/testing/lgpd-'.bin2hex(random_bytes(6)));
     config([
         'logging.channels.lgpd.path' => $this->lgpd.'/lgpd.log',
-        'locadora.company' => ['name' => 'Locadora Inventada', 'document' => '00.000.000/0001-00', 'address' => 'Rua Inventada, 1', 'phone' => '(11) 3000-0000'],
-        'locadora.privacy.contact' => 'privacidade@example.com',
+        'fleetdue.company' => ['name' => 'Locadora Inventada', 'document' => '00.000.000/0001-00', 'address' => 'Rua Inventada, 1', 'phone' => '(11) 3000-0000'],
+        'fleetdue.privacy.contact' => 'privacidade@example.com',
     ]);
     $this->travelTo('2027-01-10 10:30:00');
     $this->user = User::factory()->create();
