@@ -1,0 +1,96 @@
+/*
+ * Fonte única do visual da locadora. O app importa este arquivo e o design system o carrega sem build.
+ * Cor que muda com o tema usa light-dark(claro, escuro). Sem data-theme, vale o tema do sistema.
+ * Os pares de contraste são conferidos por tests/Unit/DesignTokensTest.php.
+ */
+
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/archivo-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 500; font-display: swap; src: url('./fonts/archivo-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 700; font-display: swap; src: url('./fonts/archivo-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('./fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
+
+:root {
+    color-scheme: light dark;
+
+    --color-paper: light-dark(#f7f7f7, #111416);
+    --color-surface: light-dark(#ffffff, #1a1e21);
+    --color-ink: light-dark(#15191c, #eceeed);
+    --color-ink-soft: light-dark(#545c63, #a3abb2);
+    --color-line: light-dark(#dadada, #2c3236);
+    --color-field-border: light-dark(#737b82, #7f878e);
+
+    /* Azul da placa: ação principal, link e foco. */
+    --color-plate: light-dark(#0a3d91, #8db4f5);
+    --color-on-plate: light-dark(#ffffff, #0d1113);
+    /* Amarelo de sinalização: só para o que pede atenção agora. */
+    --color-signal: #f2b705;
+    --color-on-signal: #15191c;
+    --color-danger: light-dark(#b3261e, #f7b0a9);
+    --color-on-danger: light-dark(#ffffff, #0d1113);
+
+    /* A placa é um objeto físico: igual nos dois temas. */
+    --color-plate-face: #ffffff;
+    --color-plate-ink: #15191c;
+    --color-plate-band: #0a3d91;
+    --color-plate-band-ink: #ffffff;
+
+    --color-reserved: light-dark(#0a3d91, #b3ccf7);
+    --color-reserved-bg: light-dark(#dde8f8, #14274a);
+    --color-open: light-dark(#14532d, #8fe0ab);
+    --color-open-bg: light-dark(#dcf2e3, #12301d);
+    --color-maintenance: light-dark(#7a3d00, #f7cf8a);
+    --color-maintenance-bg: light-dark(#fdebc8, #3a2606);
+    --color-late: light-dark(#8f1d14, #f7b0a9);
+    --color-late-bg: light-dark(#fde4e1, #3d1512);
+    --color-closed: light-dark(#454c52, #c9ced2);
+    --color-closed-bg: light-dark(#e7e7e7, #2a2f33);
+
+    --color-scrim: rgb(0 0 0 / .5);
+    --shadow-overlay: 0 8px 24px rgb(0 0 0 / .12);
+
+    --font-ui: 'Archivo', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+    --size-xs: .75rem;
+    --size-sm: .875rem;
+    --size-md: 1rem;
+    --size-lg: 1.25rem;
+    --size-xl: 1.75rem;
+    --leading-text: 1.45;
+    --leading-title: 1.2;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+
+    --round-badge: 4px;
+    --round-control: 8px;
+    --round-card: 12px;
+
+    --control-height: 2.5rem;
+    --touch-target: 44px;
+
+    --dur-fast: 120ms;
+    --dur: 200ms;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --dur-fast: 0ms;
+        --dur: 0ms;
+    }
+}

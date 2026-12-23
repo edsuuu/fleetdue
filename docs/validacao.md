@@ -1,0 +1,105 @@
+# locadora: validação
+
+QA de 23/12/2026, em macOS ARM64 com PHP 8.4.20, Node 24.15.0, Playwright 1.66.1 e axe 4.14.1, seguindo o README a partir de um clone limpo. Os critérios completos estão em [`objetivo.md`](objetivo.md).
+
+**Resultado: 28 de 28 passaram.** Os 3 defeitos leves encontrados foram corrigidos (abaixo). O que ficou sem teste está no fim.
+
+Esta é a terceira conferência do mesmo dia, refeita do zero sobre o commit `49b634f`: clone limpo, README seguido passo a passo, E2E, `conferir-repo.sh` e um roteiro à parte no navegador.
+
+## Como repetir
+
+```bash
+composer setup
+PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium   # uma vez, fica em node_modules
+npm run e2e                                                  # porta 4200 livre; precisa de ffmpeg
+php artisan test
+```
+
+O E2E sobe o próprio `locadora:servir` com banco e `storage` temporários e apaga tudo no fim. Roda sem janela e regrava `site/midia/`.
+
+## Prova da tarefa
+
+| O que rodou | Onde | Resultado |
+|---|---|---|
+| `npm run e2e` | clone limpo | `6 passed (4.3m)` |
+| `EXIGIR_MIDIA=1 bash bin/conferir-repo.sh` | cópia de `bin/preparar-publicacao.sh` | `524 passed (5464 assertions)` e `APROVADO` |
+| o mesmo comando | esta pasta | `REPROVADO`, só no último passo, pelo histórico (D2); os passos anteriores passaram |
+
+## Fora do E2E
+
+Conferido no navegador com o servidor do README, na porta 4201, por um roteiro que não usa os testes do projeto:
+
+- As 7 contagens de "Hoje" bateram com o SQL nas três leituras: no início, com carro na rua e depois da devolução. A linha do tempo em tabela tinha 8 linhas, e o banco, 8 ocupações.
+- Duas abas reservando o mesmo carro ao mesmo tempo: uma criou, a outra recebeu "Veículo indisponível". Clique duplo em "Reservar" criou uma locação só.
+- Reserva encostada na anterior aceita; um minuto antes, recusada. Três gravações direto pelo `sqlite3` deram `vehicle_period_conflict`. No fim, 0 sobreposições.
+- Atendente fez retirada e devolução em 375 px, com fotos JPEG, PNG e WebP. Quilometragem menor que a do cadastro ou a da saída foi recusada com o motivo.
+- Devolução em menos de um dia com 2 oitavos a menos: R$ 260,00 + R$ 110,00 = R$ 370,00, igual à soma das linhas. O contrato reaberto manteve o fim combinado.
+- Diária do Econômico mudada para R$ 1.234,56: as locações existentes não mudaram, e a busca nova já usou o valor (1 dia e 3 horas = R$ 1.851,84).
+- Reserva cancelada pela ficha: o mesmo período foi aceito em seguida.
+- Multa foi de pendente a repassada e a quitada, e aparece no JSON exportado do cliente.
+- Nome de cliente com 176 caracteres e um `<img onerror>` dentro: sem rolagem lateral em 375 px, e o script não rodou.
+- 12 telas que o E2E não percorre por teclado, mais a confirmação de senha: Tab alcançou todos os controles, com foco visível.
+- 17 telas abertas em 375, 768 e 1440 px, claro e escuro: nenhuma com rolagem lateral. Nas imagens olhadas, uma amostra de cada largura e tema, não há texto cortado nem sobreposição.
+- Valores de produção do README no `.env`: `DemoSeeder` recusado, senha fraca recusada em `locadora:criar-gerente`, cookies com `secure`, depuração fora do ar. O proxy HTTPS foi só simulado pelo cabeçalho.
+- Ctrl+C no `locadora:servir` encerra também o PHP filho.
+
+## Critérios
+
+| Nº | Critério | Estado | Comando | Saída observada |
+|---|---|---|---|---|
+| 1 | Clone limpo mais os três comandos do README chegam à tela "Hoje"; o README explica celular e produção | passou | `composer setup`, `db:seed --class=DemoSeeder`, `locadora:servir` num clone local; `bin/conferir-repo.sh`; `php artisan test tests/Feature/Setup/ServeLimitsTest.php` | setup e seed com código 0, login chegou em `/hoje`; 3 testes. Servidor usado nas portas 4200, 4201 e 4203, não na 8000. Clone do GitHub não testado (repositório não publicado) |
+| 2 | Nenhum caminho grava duas locações sobrepostas no mesmo veículo | passou | `php artisan test tests/Feature/Scheduling` | 41 testes, com 8 processos e 1 vencedor. E2E: segunda reserva recusada; ao fim de `regras.spec.js`, 0 sobreposições no banco |
+| 3 | Período semiaberto: uma começa no minuto em que a outra termina | passou | `php artisan test tests/Feature/Scheduling/NoOverlapTest.php` | 20 testes |
+| 4 | Manutenção ocupa a agenda como uma locação | passou | `php artisan test tests/Feature/Scheduling tests/Feature/Maintenance`; `npm run e2e` | 41 + 28 testes. E2E: manutenção sobre reserva recusada; em data livre, carro fora da busca |
+| 5 | No máximo uma locação em aberto por veículo; retirar carro que não voltou é recusado | passou | `php artisan test tests/Feature/Pickup`; `npm run e2e` | 22 testes. E2E: "carro ainda não voltou (locação nº 9)" |
+| 6 | A busca lista só os livres no período inteiro; atrasado fica fora de qualquer período | passou | `php artisan test tests/Feature/Scheduling/OverdueTest.php tests/Feature/Availability`; `npm run e2e` | 5 + 20 testes. E2E: daqui a 30 dias, 6 de 7 carros, sem o atrasado |
+| 7 | Linha do tempo de 14 dias bate com o banco | passou | `php artisan test tests/Feature/Availability/TimelineTest.php` | 7 testes. Print `site/midia/01-hoje.png` |
+| 8 | Criar, mudar período, trocar veículo e cancelar, liberando na hora | passou | `php artisan test tests/Feature/Scheduling/RentalServiceTest.php tests/Feature/Rentals`; `npm run e2e` | 13 + 26 testes. E2E: período alterado, carro trocado e reserva cancelada pela ficha |
+| 9 | Todo valor é inteiro em centavos, sem float | passou | `php artisan test tests/Unit/Domain/MoneyTest.php tests/Unit/ArchTest.php` | 32 + 3 testes |
+| 10 | O estimado segue a regra do fechamento | passou | `php artisan test tests/Unit/Domain/RentalPricingTest.php` | 24 testes |
+| 11 | Mudar a tarifa não muda locação já criada | passou | `php artisan test tests/Feature/Fleet/RateSnapshotTest.php` | 1 teste. No navegador, tarifa trocada e valores das locações intactos |
+| 12 | Retirada exige CNH válida, fim futuro, km, combustível, checklist e 4 fotos | passou | `php artisan test tests/Feature/Pickup`; `npm run e2e` | 22 testes. E2E: com 3 fotos, "Envie ao menos 4 fotos do carro."; CNH vencida recusada com o motivo |
+| 13 | Foto de até 8 MB, regravada sem EXIF, em pé, até 1600 px, fora de public; erro claro acima do limite | passou | `php artisan test tests/Feature/Inspections tests/Feature/Setup/ServeLimitsTest.php`; `npm run e2e` | 21 + 3 testes. E2E: 4 JPEG 4000x3000 (3,7; 4,6; 5,5; 7,9 MB) viram 1200x1600 e 1600x1200 sem EXIF; 8,25 MB aceita; 8,7 MB "A foto passa de 8 MB."; 10,9 MB "A foto não foi enviada..." |
+| 14 | Contrato em página própria, imprime em A4 com os dados e a cláusula | passou | `php artisan test tests/Feature/Contract`; `npm run e2e` | 5 testes. PDF 595 x 842 pt, 2 folhas com 4 fotos, conferido na imagem. Impressão em papel não testada |
+| 15 | Devolução exige km e um minuto; fechamento soma as linhas da tabela | passou | `php artisan test tests/Unit/Domain/RentalPricingTest.php tests/Feature/Return`; `npm run e2e` | 24 + 42 testes. E2E: 2 diárias, 3 horas extras, 220 km, 3 oitavos e avaria = R$ 999,00; devolução no mesmo minuto recusada |
+| 16 | O período termina na devolução, km atualizado, fim combinado preservado | passou | `php artisan test tests/Feature/Return`; `npm run e2e` | 42 testes. E2E: `ends_at` antes do combinado, km do carro atualizado, contrato reaberto com o mesmo período |
+| 17 | Atraso que alcança reserva ou manutenção exige decisão para cada uma | passou | `php artisan test tests/Feature/Return/LateReturnTest.php`; `npm run e2e` | 12 testes. E2E: sem decisão nada é gravado; com a troca de carro, fecha |
+| 18 | Multa aponta locação e cliente pela placa e hora | passou | `php artisan test tests/Feature/Fines`; `npm run e2e` | 29 testes. E2E: durante o atraso, ligada à locação em aberto; dentro do contrato, ligada; fora, "Sem locação no momento" |
+| 19 | Manutenção agendada, remarcada, concluída, cancelada; alerta de revisão | passou | `php artisan test tests/Feature/Maintenance`; `npm run e2e` | 28 testes. E2E: "A manutenção ainda não começou: cancele ou remarque." |
+| 20 | "Hoje" com contagens iguais às do banco | passou | `php artisan test tests/Feature/Today`; `npm run e2e` | 6 testes. No navegador, as 7 contagens comparadas com SQL em três momentos |
+| 21 | CPF e CNH cifrados, busca por CPF exato, repetido recusado | passou | `php artisan test tests/Feature/Privacy/EncryptionTest.php`; `npm run e2e` | 16 testes. E2E: coluna cifrada, 1 resultado na busca, repetido recusado |
+| 22 | CPF mascarado, acesso registrado, nada em log, auditoria ou URL | passou | `php artisan test tests/Feature/Privacy/ExposureTest.php`; `npm run e2e` | 5 testes. E2E: lista mascarada, canal `lgpd` com registro, CPF e CNH em nenhum log nem URL |
+| 23 | Exportar, anonimizar com recusa motivada, comando por tempo | passou | `php artisan test tests/Feature/Privacy/DataSubjectTest.php`; `npm run e2e` | 20 testes. E2E: JSON baixado, recusa "locação nº 13 em aberto", depois anonimizado sem sobra em `customers` e `audits`. `locadora:anonimizar-inativos` no clone: 0 anonimizados, sem erro |
+| 24 | Visitante só vê o login; atendente não abre o que é do gerente | passou | `php artisan test tests/Feature/Rates/AccessTest.php tests/Feature/Users/AccessTest.php`; `npm run e2e` | 11 + 18 testes. E2E: 16 rotas vão para `/login`, `/register` 404, atendente recebe 403 em tarifas, usuários e logs |
+| 25 | Teclado com foco visível, AA, movimento reduzido, axe sem grave, retirada e devolução em 375 px | passou | `php artisan test tests/Unit/DesignTokensTest.php`; `npm run e2e` | 28 testes. axe sem `serious` nem `critical` em 20 telas (1440 e 375 px, claro e escuro) e nos estados do roteiro; 0 s de animação com `reduce`; Tab alcança tudo em 6 telas no E2E e em outras 12 à parte, e faz uma reserva |
+| 26 | Nenhuma requisição fora do próprio servidor | passou | `npm run e2e` | cerca de 1.490 requisições em `regras.spec.js` e 246 no roteiro, 0 externas, inclusive no visualizador de logs |
+| 27 | Arquivos de comunidade, CI e comandos do CI passando | passou | `bash bin/conferir-repo.sh` | APROVADO na cópia de publicação (`composer check`: análise, estilo, 524 testes); nesta pasta reprova pelo histórico (D2). CI no GitHub não testado |
+| 28 | `site/index.html` sem build, com prints e vídeo reais, sem link quebrado | passou | `EXIGIR_MIDIA=1 bash bin/conferir-repo.sh`; página aberta por `file://` | 8 imagens e vídeo carregam em 375, 768 e 1440 px, claro e escuro, sem rolagem lateral. Vídeo de 61,6 s, 1280x800, conferido quadro a quadro por amostra. Links para o GitHub não testados (repositório não publicado) |
+
+## Defeitos corrigidos depois da conferência
+
+### D1. A página prometia "uma página" de contrato e o PDF sai em duas folhas (leve)
+
+A página do projeto agora diz "para imprimir em A4, rubricar e assinar", e cada folha leva rubricas e "Página X de Y" no rodapé. Conferido com `npx playwright test` (`6 passed`) e na imagem do PDF de 2 folhas, guardado em `docs/evidencias/t6-contrato-a4.pdf`.
+
+### D2. O histórico do Git tem caminho de máquina (bloqueia a publicação)
+
+54 commits trazem o caminho pessoal em versões antigas de `docs/plano.md` e `docs/arquitetura.md`. `bin/conferir-repo.sh` só olhava a árvore atual; agora confere o histórico e reprova. O que se publica é a cópia de um commit só feita por `bin/preparar-publicacao.sh`. Passos em [`decisoes.md`](decisoes.md), "Depende do dono".
+
+### D3. "Recusado" saía sem a cor de erro na página do projeto (leve)
+
+A página usava `notice-error`, classe que não existe; agora usa `notice-danger`, como o sistema. Conferido em 1440 e 375 px, claro e escuro.
+
+## Observações
+
+- Carro devolvido às 04:55:06 só entra numa busca que comece às 04:56. A devolução guarda os segundos, e o campo de data não. Dura menos de um minuto.
+- A quilometragem aparece como `10.000` em Frota e Hoje, e como `10000` na vistoria, na ficha e no contrato.
+- Em 375 px os prints de tela larga da página ficam pequenos; tocar neles abre a imagem inteira.
+
+## Não testado
+
+- Celular físico, câmera real, HEIC, e a vistoria pela rede local (`--host=0.0.0.0`).
+- Safari, Firefox, leitor de tela e impressão em papel.
+- PHP 8.5, Windows e Linux.
+- Produção: PHP-FPM, proxy HTTPS, `TRUSTED_PROXIES` e domínio real.
+- CI, GitHub Pages e clone pela URL do GitHub: o repositório não foi publicado.

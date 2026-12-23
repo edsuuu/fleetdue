@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>locadora: checklist de testes</title>
+<style>
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 1rem; }
+li { margin-bottom: .9rem; }
+small { display: block; opacity: .8; overflow-wrap: anywhere; }
+input { width: 1.1rem; height: 1.1rem; vertical-align: -.2rem; }
+</style>
+</head>
+<body>
+<h1>locadora: checklist de testes</h1>
+<p>Os 28 critérios de aceite, para marcar à mão. Comandos e defeitos em <a href="validacao.md">validacao.md</a>. As marcas somem ao recarregar.</p>
+<h2>Instalação</h2>
+<ol>
+<li value="1"><label><input type="checkbox"> Clone limpo mais os três comandos do README chegam à tela &quot;Hoje&quot;; o README explica celular e produção</label><small>QA: passou. setup e seed com código 0, login chegou em <code>/hoje</code>; 3 testes. Servidor usado na porta 4200, não na 8000. Clone do GitHub não testado (repositório não publicado)</small></li>
+</ol>
+<h2>Agenda</h2>
+<ol>
+<li value="2"><label><input type="checkbox"> Nenhum caminho grava duas locações sobrepostas no mesmo veículo</label><small>QA: passou. 41 testes, com 8 processos e 1 vencedor. E2E: segunda reserva recusada; ao fim de <code>regras.spec.js</code>, 0 sobreposições no banco</small></li>
+<li value="3"><label><input type="checkbox"> Período semiaberto: uma começa no minuto em que a outra termina</label><small>QA: passou. 20 testes</small></li>
+<li value="4"><label><input type="checkbox"> Manutenção ocupa a agenda como uma locação</label><small>QA: passou. 41 + 28 testes. E2E: manutenção sobre reserva recusada; em data livre, carro fora da busca</small></li>
+<li value="5"><label><input type="checkbox"> No máximo uma locação em aberto por veículo; retirar carro que não voltou é recusado</label><small>QA: passou. 22 testes. E2E: &quot;carro ainda não voltou (locação nº 9)&quot;</small></li>
+</ol>
+<h2>Disponibilidade e reserva</h2>
+<ol>
+<li value="6"><label><input type="checkbox"> A busca lista só os livres no período inteiro; atrasado fica fora de qualquer período</label><small>QA: passou. 5 + 20 testes. E2E: daqui a 30 dias, 6 de 7 carros, sem o atrasado</small></li>
+<li value="7"><label><input type="checkbox"> Linha do tempo de 14 dias bate com o banco</label><small>QA: passou. 7 testes. Print <code>site/midia/01-hoje.png</code></small></li>
+<li value="8"><label><input type="checkbox"> Criar, mudar período, trocar veículo e cancelar, liberando na hora</label><small>QA: passou. 13 + 26 testes. E2E: período alterado, carro trocado e reserva cancelada pela ficha</small></li>
+</ol>
+<h2>Dinheiro</h2>
+<ol>
+<li value="9"><label><input type="checkbox"> Todo valor é inteiro em centavos, sem float</label><small>QA: passou. 32 + 3 testes</small></li>
+<li value="10"><label><input type="checkbox"> O estimado segue a regra do fechamento</label><small>QA: passou. 24 testes</small></li>
+<li value="11"><label><input type="checkbox"> Mudar a tarifa não muda locação já criada</label><small>QA: passou. 1 teste. Não repetido no navegador</small></li>
+</ol>
+<h2>Retirada e contrato</h2>
+<ol>
+<li value="12"><label><input type="checkbox"> Retirada exige CNH válida, fim futuro, km, combustível, checklist e 4 fotos</label><small>QA: passou. 22 testes. E2E: com 3 fotos, &quot;Envie ao menos 4 fotos do carro.&quot;; CNH vencida recusada com o motivo</small></li>
+<li value="13"><label><input type="checkbox"> Foto de até 8 MB, regravada sem EXIF, em pé, até 1600 px, fora de public; erro claro acima do limite</label><small>QA: passou. 21 + 3 testes. E2E: 4 JPEG 4000x3000 (3,7; 4,6; 5,5; 7,9 MB) viram 1200x1600 e 1600x1200 sem EXIF; 8,25 MB aceita; 8,7 MB &quot;A foto passa de 8 MB.&quot;; 10,9 MB &quot;A foto não foi enviada...&quot;</small></li>
+<li value="14"><label><input type="checkbox"> Contrato em página própria, imprime em A4 com os dados e a cláusula</label><small>QA: passou. 5 testes. PDF 595 x 842 pt, 2 folhas com 4 fotos, conferido na imagem. Impressão em papel não testada</small></li>
+</ol>
+<h2>Devolução</h2>
+<ol>
+<li value="15"><label><input type="checkbox"> Devolução exige km e um minuto; fechamento soma as linhas da tabela</label><small>QA: passou. 24 + 42 testes. E2E: 2 diárias, 3 horas extras, 220 km, 3 oitavos e avaria = R$ 999,00; devolução no mesmo minuto recusada</small></li>
+<li value="16"><label><input type="checkbox"> O período termina na devolução, km atualizado, fim combinado preservado</label><small>QA: passou. 42 testes. E2E: <code>ends_at</code> antes do combinado, km do carro atualizado, contrato reaberto com o mesmo período</small></li>
+<li value="17"><label><input type="checkbox"> Atraso que alcança reserva ou manutenção exige decisão para cada uma</label><small>QA: passou. 12 testes. E2E: sem decisão nada é gravado; com a troca de carro, fecha</small></li>
+</ol>
+<h2>Multas e manutenção</h2>
+<ol>
+<li value="18"><label><input type="checkbox"> Multa aponta locação e cliente pela placa e hora</label><small>QA: passou. 29 testes. E2E: durante o atraso, ligada à locação em aberto; dentro do contrato, ligada; fora, &quot;Sem locação no momento&quot;</small></li>
+<li value="19"><label><input type="checkbox"> Manutenção agendada, remarcada, concluída, cancelada; alerta de revisão</label><small>QA: passou. 28 testes. E2E: &quot;A manutenção ainda não começou: cancele ou remarque.&quot;</small></li>
+</ol>
+<h2>Painel</h2>
+<ol>
+<li value="20"><label><input type="checkbox"> &quot;Hoje&quot; com contagens iguais às do banco</label><small>QA: passou. 6 testes. E2E: 6 das 7 contagens comparadas com SQL; &quot;Devoluções hoje&quot; só no teste Pest</small></li>
+</ol>
+<h2>Dados pessoais</h2>
+<ol>
+<li value="21"><label><input type="checkbox"> CPF e CNH cifrados, busca por CPF exato, repetido recusado</label><small>QA: passou. 16 testes. E2E: coluna cifrada, 1 resultado na busca, repetido recusado</small></li>
+<li value="22"><label><input type="checkbox"> CPF mascarado, acesso registrado, nada em log, auditoria ou URL</label><small>QA: passou. 5 testes. E2E: lista mascarada, canal <code>lgpd</code> com registro, CPF e CNH em nenhum log nem URL</small></li>
+<li value="23"><label><input type="checkbox"> Exportar, anonimizar com recusa motivada, comando por tempo</label><small>QA: passou. 20 testes. E2E: JSON baixado, recusa &quot;locação nº 13 em aberto&quot;, depois anonimizado sem sobra em <code>customers</code> e <code>audits</code>. <code>locadora:anonimizar-inativos</code> no clone: 0 anonimizados, sem erro</small></li>
+</ol>
+<h2>Acesso</h2>
+<ol>
+<li value="24"><label><input type="checkbox"> Visitante só vê o login; atendente não abre o que é do gerente</label><small>QA: passou. 11 + 18 testes. E2E: 16 rotas vão para <code>/login</code>, <code>/register</code> 404, atendente recebe 403 em tarifas, usuários e logs</small></li>
+</ol>
+<h2>Tela</h2>
+<ol>
+<li value="25"><label><input type="checkbox"> Teclado com foco visível, AA, movimento reduzido, axe sem grave, retirada e devolução em 375 px</label><small>QA: passou. 28 testes. axe sem <code>serious</code> nem <code>critical</code> em 20 telas (1440 e 375 px, claro e escuro) e nos estados do roteiro; 0 s de animação com <code>reduce</code>; Tab alcança tudo em 6 telas e faz uma reserva. As outras telas não foram percorridas por teclado</small></li>
+<li value="26"><label><input type="checkbox"> Nenhuma requisição fora do próprio servidor</label><small>QA: passou. 1490 requisições em <code>regras.spec.js</code> e 246 no roteiro, 0 externas, inclusive no visualizador de logs</small></li>
+</ol>
+<h2>Repositório e página</h2>
+<ol>
+<li value="27"><label><input type="checkbox"> Arquivos de comunidade, CI e comandos do CI passando</label><small>QA: passou. APROVADO num clone limpo (<code>composer check</code>: análise, estilo, 524 testes). CI no GitHub não testado</small></li>
+<li value="28"><label><input type="checkbox"> <code>site/index.html</code> sem build, com prints e vídeo reais, sem link quebrado</label><small>QA: passou. 8 imagens e vídeo carregam em 375, 768 e 1440 px, claro e escuro, sem rolagem lateral. Links para o GitHub não testados (repositório não publicado)</small></li>
+</ol>
+</body>
+</html>

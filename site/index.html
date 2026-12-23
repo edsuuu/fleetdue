@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Sistema de código aberto para locadora de veículos pequena: reserva sem sobreposição, vistoria com foto, contrato e fechamento.">
+<title>locadora: da reserva à devolução</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+    <span class="plate marca"><span class="plate-band" aria-hidden="true">LOCADORA</span><span class="plate-chars">MIT</span></span>
+    <nav aria-label="Página">
+        <a class="link" href="#telas">Telas</a>
+        <a class="link" href="#instalar">Instalar</a>
+        <a class="link" href="https://github.com/edsuuu/locadora">Código</a>
+    </nav>
+</header>
+
+<main id="conteudo" tabindex="-1">
+    <section class="abre" aria-labelledby="h-abre">
+        <h1 id="h-abre">O carro tem um só <em>lugar na agenda</em></h1>
+        <p class="chamada">Sistema de código aberto para locadora pequena, da reserva à devolução. O banco recusa duas ocupações do mesmo carro no mesmo horário. Tente:</p>
+
+        <div class="quadro">
+            <fieldset class="pedidos">
+                <legend>Novo pedido no balcão</legend>
+                <label><input type="radio" name="pedido" id="p-cruza" checked> Mobi, de 08 a 10</label>
+                <label><input type="radio" name="pedido" id="p-encosta"> Mobi, de 11 a 13</label>
+                <label><input type="radio" name="pedido" id="p-atraso"> Compass, de 15 a 17</label>
+            </fieldset>
+
+            <div class="respostas" aria-live="polite">
+                <p class="notice notice-danger r-cruza"><strong>Recusado.</strong> Veículo indisponível: ocupado por locação nº 12 de 07/01/2027 09:00 a 11/01/2027 09:00.</p>
+                <p class="notice notice-success r-encosta"><strong>Reservado.</strong> Um carro pode sair às 09:00 do mesmo dia em que o anterior volta às 09:00.</p>
+                <p class="notice notice-danger r-atraso"><strong>Recusado.</strong> Veículo indisponível: carro ainda não voltou (locação nº 9, prevista para 05/01/2027 18:00). Nem para daqui a dez dias.</p>
+            </div>
+
+            <div class="timeline" style="--hours: 336; --days: 14" role="group" aria-label="Exemplo de linha do tempo, de 04 a 17 de janeiro">
+                <ul class="timeline-legend" aria-label="Legenda">
+                    <li><span class="status status-reserved">R · Reservada</span></li>
+                    <li><span class="status status-open">N · Na rua</span></li>
+                    <li><span class="status status-late">A · Atrasada</span></li>
+                    <li><span class="status status-maintenance timeline-hatch">M · Manutenção</span></li>
+                    <li class="soft"><span class="timeline-now-key" aria-hidden="true"></span>agora</li>
+                </ul>
+                <div class="timeline-row timeline-head" aria-hidden="true">
+                    <span class="timeline-label soft">Veículo</span>
+                    <div class="timeline-track">
+                        <span class="timeline-day"><span class="timeline-weekday">seg</span><span>04</span></span>
+                        <span class="timeline-day"><span class="timeline-weekday">ter</span><span>05</span></span>
+                        <span class="timeline-day is-today"><span class="timeline-weekday">qua</span><span>06</span></span>
+                        <span class="timeline-day"><span class="timeline-weekday">qui</span><span>07</span></span>
+                        <span class="timeline-day"><span class="timeline-weekday">sex</span><span>08</span></span>
+                        <span class="timeline-day is-weekend"><span class="timeline-weekday">sáb</span><span>09</span></span>
+                        <span class="timeline-day is-weekend"><span class="timeline-weekday">dom</span><span>10</span></span>
+                        <span class="timeline-day"><span class="timeline-weekday">seg</span><span>11</span></span>
+                        <span class="timeline-day"><span class="timeline-weekday">ter</span><span>12</span></span>
+                        <span class="timeline-day"><span class="timeline-weekday">qua</span><span>13</span></span>
+                        <span class="timeline-day"><span class="timeline-weekday">qui</span><span>14</span></span>
+                        <span class="timeline-day"><span class="timeline-weekday">sex</span><span>15</span></span>
+                        <span class="timeline-day is-weekend"><span class="timeline-weekday">sáb</span><span>16</span></span>
+                        <span class="timeline-day is-weekend"><span class="timeline-weekday">dom</span><span>17</span></span>
+                    </div>
+                </div>
+                <ul class="timeline-rows">
+                    <li class="timeline-row">
+                        <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC1D23</span></span><span class="timeline-name">Fiat Mobi</span></span>
+                        <div class="timeline-track">
+                            <span class="timeline-now" style="--at: 58" aria-hidden="true"></span>
+                            <span class="timeline-bar status-reserved" style="grid-column: 82 / 178"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Reservada</span><span class="timeline-who">07 a 11</span></span></span>
+                            <span class="timeline-bar pedido recusado g-cruza" style="grid-column: 106 / 154"><span class="timeline-code" aria-hidden="true">×</span><span class="timeline-text"><span>Recusado</span></span></span>
+                            <span class="timeline-bar pedido status-reserved g-encosta" style="grid-column: 178 / 226"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Nova</span></span></span>
+                        </div>
+                    </li>
+                    <li class="timeline-row">
+                        <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">DEF4G56</span></span><span class="timeline-name">Jeep Compass</span></span>
+                        <div class="timeline-track">
+                            <span class="timeline-now" style="--at: 58" aria-hidden="true"></span>
+                            <span class="timeline-bar status-late" style="grid-column: 10 / 337"><span class="timeline-code" aria-hidden="true">A</span><span class="timeline-text"><span>Atrasada</span><span class="timeline-who">era para voltar em 05</span></span></span>
+                            <span class="timeline-bar pedido recusado g-atraso" style="grid-column: 274 / 322"><span class="timeline-code" aria-hidden="true">×</span><span class="timeline-text"><span>Recusado</span></span></span>
+                        </div>
+                    </li>
+                    <li class="timeline-row">
+                        <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">GHI7J89</span></span><span class="timeline-name">Hyundai HB20</span></span>
+                        <div class="timeline-track">
+                            <span class="timeline-now" style="--at: 58" aria-hidden="true"></span>
+                            <span class="timeline-bar status-open" style="grid-column: 10 / 106"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text"><span>Na rua</span></span></span>
+                            <span class="timeline-bar status-maintenance" style="grid-column: 130 / 178"><span class="timeline-code" aria-hidden="true">M</span><span class="timeline-text"><span>Oficina</span></span></span>
+                            <span class="timeline-bar status-reserved" style="grid-column: 226 / 298"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Reservada</span></span></span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="telas" id="telas" aria-labelledby="h-telas">
+        <h2 id="h-telas">Do balcão ao pátio</h2>
+        <ol>
+            <li class="larga">
+                <h3>O dia</h3>
+                <p>Retiradas, devoluções, atrasos, oficina, revisões e multas pendentes.</p>
+                <a href="midia/01-hoje.png"><img src="midia/01-hoje.png" alt="Tela Hoje, com os números do dia e a linha do tempo da frota" loading="lazy" onerror="this.parentNode.hidden=true"></a>
+            </li>
+            <li class="maior">
+                <h3>Quem está livre</h3>
+                <p>Carros disponíveis no período inteiro, com o valor estimado.</p>
+                <a href="midia/02-disponibilidade.png"><img src="midia/02-disponibilidade.png" alt="Busca de disponibilidade por período e categoria" loading="lazy" onerror="this.parentNode.hidden=true"></a>
+            </li>
+            <li class="menor">
+                <h3>Reserva</h3>
+                <p>O preço combinado fica copiado na locação, mesmo que a tarifa mude.</p>
+                <a href="midia/03-reserva.png"><img src="midia/03-reserva.png" alt="Ficha de uma reserva" loading="lazy" onerror="this.parentNode.hidden=true"></a>
+            </li>
+            <li class="menor">
+                <h3>Vistoria no celular</h3>
+                <p>Quilometragem, combustível, itens e fotos, sem a localização do GPS.</p>
+                <a href="midia/04-vistoria.png"><img class="celular" src="midia/04-vistoria.png" alt="Vistoria de retirada numa tela de celular" loading="lazy" onerror="this.parentNode.hidden=true"></a>
+            </li>
+            <li class="maior">
+                <h3>Contrato</h3>
+                <p>Dados, vistoria com fotos e condições, para imprimir em A4, rubricar e assinar.</p>
+                <a href="midia/05-contrato.png"><img src="midia/05-contrato.png" alt="Contrato de locação pronto para imprimir" loading="lazy" onerror="this.parentNode.hidden=true"></a>
+            </li>
+            <li class="larga">
+                <h3>Devolução</h3>
+                <p>Se o atraso alcançou a reserva seguinte, o fechamento só sai depois de resolvê-la.</p>
+                <a href="midia/06-devolucao.png"><img src="midia/06-devolucao.png" alt="Tela de devolução com a prévia do valor" loading="lazy" onerror="this.parentNode.hidden=true"></a>
+            </li>
+            <li class="menor">
+                <h3>Multa que chega depois</h3>
+                <p>Placa, data e hora apontam o contrato e o cliente.</p>
+                <a href="midia/07-multas.png"><img src="midia/07-multas.png" alt="Lista de multas ligadas às locações" loading="lazy" onerror="this.parentNode.hidden=true"></a>
+            </li>
+            <li class="maior">
+                <h3>Dados do cliente</h3>
+                <p>CPF mascarado na lista; abrir o dado completo fica registrado.</p>
+                <a href="midia/08-clientes.png"><img src="midia/08-clientes.png" alt="Lista de clientes com CPF mascarado" loading="lazy" onerror="this.parentNode.hidden=true"></a>
+            </li>
+        </ol>
+        <figure>
+            <video controls preload="metadata" playsinline poster="midia/01-hoje.png" aria-label="Vídeo do sistema, da reserva à devolução">
+                <source src="midia/roteiro.mp4" type="video/mp4" onerror="this.closest('figure').hidden=true">
+            </video>
+            <figcaption class="soft">Da reserva à devolução, gravado no sistema rodando com dados inventados.</figcaption>
+        </figure>
+    </section>
+
+    <section class="conta" aria-labelledby="h-conta">
+        <div>
+            <h2 id="h-conta">A conta aparece antes de fechar</h2>
+            <p>Devolução com 2 dias e 3 horas, 350 km, três oitavos de tanque a menos e um para-choque riscado. Diária de R$ 120,00, 100 km por dia, R$ 1,50 por km excedente e R$ 40,00 por oitavo.</p>
+        </div>
+        <ul class="receipt card">
+            <li><span class="receipt-what">Diárias<span class="soft">2 × R$ 120,00</span></span><span class="money">R$ 240,00</span></li>
+            <li><span class="receipt-what">Horas extras<span class="soft">3 × R$ 20,00</span></span><span class="money">R$ 60,00</span></li>
+            <li><span class="receipt-what">Quilômetros excedentes<span class="soft">150 × R$ 1,50</span></span><span class="money">R$ 225,00</span></li>
+            <li><span class="receipt-what">Combustível faltante<span class="soft">3 × R$ 40,00</span></span><span class="money">R$ 120,00</span></li>
+            <li><span class="receipt-what">Para-choque riscado<span class="soft">avaria</span></span><span class="money">R$ 150,00</span></li>
+            <li class="receipt-total"><strong>Total</strong><strong class="money">R$ 795,00</strong></li>
+        </ul>
+    </section>
+
+    <section class="instalar" id="instalar" aria-labelledby="h-instalar">
+        <h2 id="h-instalar">No computador da locadora</h2>
+        <p>PHP 8.4, Composer 2 e Node 22. O banco é um arquivo; nada mais para instalar.</p>
+        <pre tabindex="0"><code>git clone https://github.com/edsuuu/locadora.git
+cd locadora
+composer setup
+php artisan db:seed --class=DemoSeeder
+php artisan locadora:servir</code></pre>
+        <p><a class="link" href="https://github.com/edsuuu/locadora#readme">Passo a passo, celular e produção</a></p>
+    </section>
+</main>
+
+<footer class="rodape">
+    <a class="link" href="https://github.com/edsuuu/locadora#limites-conhecidos">Limites conhecidos</a>
+    <a class="link" href="https://github.com/edsuuu/locadora/blob/main/LICENSE">Licença MIT</a>
+    <a class="link" href="https://github.com/edsuuu/locadora/blob/main/CONTRIBUTING.md">Contribuir</a>
+    <a class="link" href="design-system.html">Design system</a>
+</footer>
+</body>
+</html>

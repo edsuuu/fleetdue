@@ -1,0 +1,24 @@
+name: Defeito
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Não cole CPF, CNH, nome, telefone ou foto de cliente de verdade. Falha de segurança vai pelo relato privado, na aba Security.
+  - type: textarea
+    attributes:
+      label: Passos para repetir
+      description: De preferência com os dados de demonstração
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: O que aconteceu e o que você esperava
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Ambiente
+      description: Commit, versão do PHP, sistema e navegador
+    validations:
+      required: true

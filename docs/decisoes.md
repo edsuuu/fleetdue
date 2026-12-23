@@ -1,0 +1,415 @@
+# locadora: decisões tomadas sem consulta
+
+Registro do planejamento de 22/12/2026. Motivos técnicos estão em `arquitetura.md`.
+
+## Produto
+
+- "Da reserva à devolução" foi lido como ferramenta de balcão, usada por atendente e gerente. Portal do cliente fica fora da v1.
+- Uma instalação é uma locadora com uma unidade.
+- Reserva e contrato são a mesma locação em estados diferentes.
+- "Multas" cobre duas coisas: multa de trânsito, ligada ao contrato pela data da infração, e o que se cobra na devolução (hora extra, km, combustível, avaria).
+- Devolução cobra o tempo usado, antecipada ou atrasada. Não há multa fixa por atraso.
+- Hora extra: tolerância de 60 minutos; depois, cada hora iniciada custa 1/6 da diária e a sexta vira diária. Os dois números são configuráveis.
+- Sem recebimentos: o sistema calcula o devido e não registra pagamento.
+- CNH validada por formato (11 dígitos), sem dígito verificador.
+- Retenção padrão de 5 anos para anonimizar cliente inativo. É padrão configurável, não parecer jurídico.
+- Licença MIT (SaaS, regra do programa).
+
+## Conflitos entre regras
+
+- `style-edsu` pede perguntar antes de criar migration e antes de teste unitário. O programa roda sem aprovação humana e cada critério precisa de comando de prova. Ficou assim: o esquema inteiro está em `arquitetura.md`, e fora dele só com registro aqui; os testes do plano são a prova dos critérios.
+- `style-edsu` pede commit só com autorização na hora e sempre em branch. O programa manda commits locais pequenos a cada tarefa. O planejamento não criou repositório nem commitou. As tarefas commitam localmente, uma linha, sem coautoria de IA e sem push; a branch `main` local fica para o dono decidir antes de publicar.
+- `style-edsu` pede um HTML com o checklist de testes. Entra em T9 como `docs/checklist-testes.html`.
+
+## Template
+
+- Aproveitado como base por cópia. Mudanças: SQLite no lugar de MySQL, versões sem `*`, `npm` no lugar de `pnpm`, seed de administrador com senha fixa removido, cadastro público e verificação de e-mail desligados, papéis `Gerente` e `Atendente`, `tmpDir` do PHPStan dentro do projeto, `composer check` sem comando que altera arquivo.
+- O `.env` do template não foi lido nem copiado.
+
+## Verificado no planejamento
+
+- Ambiente: PHP 8.4.20 com `pdo_sqlite`, `gd`, `exif` e `intl`; Composer 2.9.7; Node 24.15.0; npm 11.12.1; `ffmpeg` instalado; Docker parado; sem `psql` nem `mysql`.
+- Versões (Packagist e npm, 22/12/2026): Laravel 13.49.0, Livewire 4.4.13, Fortify 1.45.0, spatie/laravel-permission 8.6.5 (a série 7 parou em 7.4.2), owen-it/laravel-auditing 14.0.8, Pest 5.5.0 e 4.7.8, Tailwind 4.3.5, Vite 8.4.5, `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1.
+- Resolução: `composer update --dry-run` com o `composer.json` do template e as versões acima resolveu 162 pacotes com Pest 4.7.8 e PHPUnit 12.5.33. Com Pest 5.5 também resolve (PHPUnit 13.4.7). Nada foi instalado.
+- Protótipo descartável da regra central (PDO, SQLite 3.54.1, 8 processos): resultado em `arquitetura.md`, seção "A regra central". Comando: `php -d zend.assertions=1 proto.php <arquivo.sqlite>`.
+- Contraste dos tokens calculado por script (fórmula WCAG 2.x); valores na tabela de tokens.
+- Archivo e IBM Plex Mono existem no Bunny Fonts (resposta 200 com `@font-face`).
+
+## Não testado no planejamento
+
+- Gatilhos, `transaction_mode` IMMEDIATE e casts cifrados por dentro do Laravel 13.
+- Livewire 4 com envio de foto pela câmera do celular.
+- Se o plugin de fontes do Vite serve as fontes localmente em tempo de execução.
+- Testes do template em Laravel 13.49 e spatie 8.
+- Playwright headless gravando vídeo nesta máquina.
+- Impressão do contrato em impressora real.
+
+## Revisão do plano (22/12/2026)
+
+O plano foi reprovado com 11 pontos. Todos procedem e foram corrigidos em `objetivo.md`, `arquitetura.md` e `plano.md`. Nenhum ponto foi rejeitado. Em quatro deles a correção sugerida foi trocada por outra, com o motivo abaixo.
+
+### Pontos e o que mudou
+
+| Ponto | Mudança |
+|---|---|
+| Anonimizar deixava dados em `audits` | Todo campo pessoal de `Customer` fora da auditoria; teste com `audit.console` ligado procura os dados em `customers` e `audits` (T1, T4; critérios 22 e 23) |
+| Foto falha no PHP padrão | `php artisan locadora:servir` sobe com os limites; uma foto por requisição; aviso na tela; fotos de tamanho real no E2E (T1, T6, T8, T9; critérios 1 e 13) |
+| Carro atrasado aparece como livre | Ocupação vencida em `VehicleSchedule`, conferida dentro da transação (T1, T3, T5, T6; critério 6) |
+| Multa durante atraso fica sem locação | Locação `open` cobre de `starts_at` em diante (T3; critério 18) |
+| Período contratado some na devolução | Coluna `contracted_ends_at` e transição de estado pelo Eloquent, auditada (T1, T6, T7; critério 16) |
+| Anonimizar com multa pendente; `fines` nascia em T3 | `fines` e `Fine` em T1; `CustomerPrivacy::blockers` na tela e no comando (T1, T4; critério 23) |
+| Atraso sobre manutenção sem saída | A devolução lista toda ocupação atingida; manutenção é adiada para a devolução ou cancelada (T3, T7; critério 17) |
+| `CHECK (starts_at < ends_at)` com erro bruto | Três recusas com mensagem, um teste cada (T3, T6, T7; critérios 12, 15 e 19) |
+| Fotos dentro da transação | GD antes da transação; dentro dela só as linhas (T6, T7) |
+| README não leva ao celular nem à produção | Seções "Vistoria pelo celular" e "Produção"; `.env.example` sem depuração (T1, T8; critério 1) |
+| Prova do critério 24 dependia de tarefa paralela | Acesso a tarifas testado em `tests/Feature/Rates/AccessTest.php`, de T3 (critério 24) |
+
+### Correções sugeridas que não foram adotadas
+
+- **Apagar as linhas de `audits` do cliente ao anonimizar, ou esvaziar `old_values` e `new_values`.** Ficou a alternativa menor do próprio revisor: nenhum campo pessoal de `Customer` entra na auditoria. Motivo: o que nunca é gravado não precisa ser limpo, e não existe o caminho em que a limpeza é esquecida ou falha no meio. Custo aceito: a trilha do cliente diz quem alterou e quando, sem o valor de antes e de depois.
+- **Script do Composer com `php -d ... artisan serve` e `post_max_size=130M`.** `artisan serve` sobe um processo filho com `php_binary()` e não repassa `-d` (lido em `ServeCommand::serverCommand`, Laravel 13.8.0). Ficou um comando próprio, `locadora:servir`, que estende o `serve` e acrescenta os três `-d`; mantém `--host` e `--port`. Como cada foto sobe numa requisição própria, `post_max_size` é 12M, não 130M.
+- **Duas colunas, `contracted_starts_at` e `contracted_ends_at`.** Ficou só `contracted_ends_at`. O início do contrato é o momento da retirada, que é o `starts_at`, e ele não muda depois dela. Uma segunda coluna guardaria o mesmo valor.
+- **Manter o `UPDATE ... WHERE status = ?` e registrar a transição na auditoria à parte.** A transição passou a ser gravada pelo modelo Eloquent, dentro da transação `IMMEDIATE` e depois de reler o estado. A auditoria registra sozinha o `status`, o `starts_at` e o `ends_at` de antes e de depois. Sai o `UPDATE ... WHERE status = ?` pelo query builder, que era a causa do problema.
+
+### Decisões novas
+
+- Ocupação vencida bloqueia o veículo para qualquer período, mesmo distante. Motivo: a volta é desconhecida. Consequência: sem prorrogação de contrato em aberto na v1; entrou em "Fora da v1" e nos limites conhecidos.
+- A regra da ocupação vencida fica no serviço, não no gatilho: depende de "agora" no fuso da locadora.
+- As decisões sobre ocupações atingidas pelo atraso são aplicadas na mesma transação do fechamento. Em passos separados, a manutenção remarcada para "agora" ficaria segundos dentro do período que o fechamento grava, e a regra da ocupação vencida impediria remarcar no mesmo veículo antes de fechar.
+- Reserva retirada depois do fim previsto pede novo fim na tela de retirada, em vez de ser cancelada e refeita.
+- Manutenção concluída depois do fim previsto mantém `ends_at`; `completed_at` guarda o momento real. Concluir não estica o período e não pode conflitar com reserva.
+- Cancelar manutenção apaga a linha pelo modelo; o histórico fica na auditoria.
+- `.env.example` sai com `APP_DEBUG=false` e `DEBUGBAR_ENABLED=false`. Quem instala para usar não fica exposto na rede local; quem desenvolve liga.
+- `SESSION_SECURE_COOKIE` fica sem valor no `.env.example`: o cookie é `secure` quando a requisição é HTTPS, e o uso por HTTP na rede local continua funcionando.
+- Novo item de configuração `max_photo_megapixels` (50), que antes era número solto no texto.
+- `DemoSeeder` ganha uma locação em aberto vencida (em T7), para o painel e para o roteiro E2E.
+- T7 passou de sonnet para opus: o fechamento agora aplica as decisões do atraso e fecha numa transação só, que é o segundo ponto mais delicado depois da agenda. Continuam 9 tarefas.
+
+### Verificado na revisão
+
+- PHP 8.4.20 desta máquina: `upload_max_filesize` 2M, `post_max_size` 8M, `memory_limit` 128M.
+- Servidor embutido em `127.0.0.1:4209`, com roteador que usa `getcwd()` como o do Laravel. Sem ajuste: arquivo de 3 MB e de 8,3 MB voltaram com erro 1 (`UPLOAD_ERR_INI_SIZE`). Com `php -d upload_max_filesize=10M -d post_max_size=12M -d memory_limit=512M -S ...`: os dois chegaram inteiros, erro 0.
+- `ServeCommand::serverCommand` (Laravel 13.8.0, em outro projeto desta máquina) monta `[php_binary(), '-S', host:porta, server.php]`, sem repassar opções do processo pai.
+- Livewire 4.3.0: `uploadMultiple` faz `formData.append("files[]", ...)` para todos os arquivos num só POST; `upload` manda um.
+- owen-it/laravel-auditing 14.0.3: a auditoria nasce de `static::observe(AuditableObserver::class)`, ou seja, de evento do modelo; `audit.console` é `false` por padrão e `isAuditingEnabled()` devolve falso em console sem ele.
+- GD 2.3.3 (libgd do sistema), decodificar + reduzir para 1600 px + girar + regravar, com JPEG de ruído, mais pesado que foto real: 12 MP (14 MB) em 0,17 s e 94 MB de memória residente; 48 MP (56 MB) em 0,58 s e 242 MB. Doze fotos de 48 MP dariam cerca de 7 s, acima do `busy_timeout` de 5 s: por isso o GD sai da transação. Nesta build a memória do GD não conta no `memory_limit` (o pico visto pelo PHP foi 2 MB).
+
+### Não testado na revisão
+
+- `locadora:servir` estendendo `ServeCommand` no Laravel 13.49. T1 prova com `ServeLimitsTest`.
+- Lista `#[Locked]` de envios do Livewire recebendo uma foto por vez.
+- `memory_limit` de 512M em PHP com GD embutido, onde a memória da imagem conta no limite.
+- PHP-FPM, proxy HTTPS e `TRUSTED_PROXIES` com a URL assinada de envio do Livewire.
+- As versões lidas (Laravel 13.8.0, Livewire 4.3.0, auditing 14.0.3) são as instaladas em outro projeto desta máquina, não as fixadas no plano (13.49.0, 4.4.13, 14.0.8).
+
+
+## T1
+
+### Segurança do template
+
+- Três telas do template gravavam por componente Livewire próprio e pulavam o Fortify. O login não tinha limite de tentativas e ignorava a verificação em duas etapas; a redefinição de senha trocava a senha de qualquer e-mail sem conferir o token. Login, segunda etapa e redefinição agora são formulários comuns que postam nas rotas do Fortify. Os componentes saíram.
+- `User` deixava o hash da senha e os segredos da segunda etapa entrarem em `audits`. Entraram em `$auditExclude`.
+- Saíram a exclusão da própria conta (quebraria `rentals.created_by` e deixaria a locadora sem gerente), o cadastro público e a verificação de e-mail, com a coluna `email_verified_at`.
+- O disco privado não serve mais arquivo por URL (`serve` desligado) e avisa quando a gravação falha (`throw` ligado).
+- O visualizador de logs lista só os logs do projeto. O template também listava os do Homebrew e do sistema.
+
+### Banco e agenda
+
+- `rentals`, `maintenances` e `rate_tiers` nascem em SQL cru, porque o Blueprint não escreve `CHECK`. Efeito: `Schema::table()->change()` nessas tabelas recria a tabela sem os `CHECK` e os gatilhos. Coluna nova não tem esse problema. O Larastan não lê SQL cru, então os três modelos declaram as colunas em `@property`.
+- Além do plano: `CHECK` nos estados e nos valores não negativos, e formato canônico também em `contracted_ends_at` e `completed_at`.
+- A regra da ocupação vencida ficou nos escopos `occupying` de `Rental` e `Maintenance`, usados por `VehicleSchedule::conflicts`. A busca de T5 pode usar os mesmos escopos com `whereDoesntHave`, sem uma consulta por veículo.
+- `VehicleSchedule::write` registra no canal `operacao` qualquer outra falha do banco e devolve `OperationRefusedException` com texto para a tela. As telas só tratam as duas exceções do projeto.
+- Trocar o veículo mantém a tarifa copiada, mesmo quando a categoria muda. O preço combinado não muda depois; se o cliente quer outra categoria pelo preço dela, cancela e reserva de novo.
+- `reserve` recusa veículo inativo, cliente anonimizado e categoria sem tarifa de 1 dia. A tela recusa início antes de hoje e fim que já passou.
+- `RentalStatus` e `FineStatus` são enums em `app/Domain`, com o texto da tela.
+
+### Correções da revisão de T1
+
+- `VehicleSchedule::write` captura `PDOException`, não só `QueryException`: o `BEGIN IMMEDIATE` do Laravel roda por `PDO::exec` e lança a exceção pura quando o banco fica preso além do `busy_timeout`.
+- A sessão saiu do SQLite para arquivo (`SESSION_DRIVER=file`). Com ela no mesmo banco, a mensagem "tente de novo" ainda virava erro 500 na hora de gravar a sessão, no fim da requisição. A tabela `sessions` continua na migração para quem precisar do driver `database`.
+- O cache continua no banco. Entrar no sistema com o banco preso por mais de 5 s ainda pode dar erro, porque o limite de tentativas grava no cache.
+- E-mail de usuário só é aceito em minúsculas, no perfil e em `locadora:criar-gerente`. O Fortify converte o que a pessoa digita no login, e o SQLite diferencia maiúsculas. Não há conversão automática no modelo: sem a regra na validação, a checagem de e-mail repetido compararia o texto errado e o banco recusaria depois, com erro 500. O pedido de redefinição converte para minúsculas antes de procurar.
+
+### Configuração
+
+- `TRUSTED_PROXIES` é lido em `config/trustedproxy.php`, que o Laravel já consulta, e não em `bootstrap/app.php`: `env()` fora de `config/` devolve nulo com `config:cache`.
+- Dependências do template que saíram por falta de uso: `laravel/sail`, `laravel/pail`, `laravel/pao`, `lucascudo/laravel-pt-br-localization` (os textos já estão em `lang/`), `autoprefixer`, `concurrently` e binários de Linux fixados à mão. Saíram também a tabela `jobs` e o script `composer dev`.
+- `composer setup` só gera `APP_KEY` quando o `.env` não tem uma. Rodar de novo com a chave trocada tornaria CPF e CNH ilegíveis.
+- PHPStan no nível máximo cobre `app`, `bootstrap/app.php`, `config`, `database`, `public` e `routes`. `tests` ficou de fora: o `$this` do Pest é resolvido em execução e o nível máximo acusava centenas de falsos positivos. Pint e Rector cobrem os testes.
+- Regras do Rector desligadas: as que trocam `if`/`throw` por `throw_if` (levaria o framework para `app/Domain`), as que renomeiam `$exception` e as que trocam a assinatura do comando por atributo. A configuração do template usava métodos e regras que não existem no Rector 2.9.4.
+
+### Para as próximas tarefas
+
+- As telas de `settings` e `auth` ainda usam o visual e parte dos textos em inglês do template. Ficam com T2.
+- `.github/workflows` ainda é o do template. Fica com T8.
+
+## T2
+
+### Visual
+
+- Os tokens usam `light-dark()` e `color-scheme`: cada cor é declarada uma vez para os dois temas. O tema escolhido vai em `data-theme` no `<html>`; sem ele vale o do sistema. O build do Tailwind traduz `light-dark()` para variáveis, e foi esse build que foi aberto no navegador.
+- Os componentes são CSS puro em `site/components.css`, usado pelo app e por `site/design-system.html`. O plano citava só `tokens.css` e `app.css`; com as classes num arquivo só, o design system não tem como divergir do app. O Tailwind fica para arranjo na Blade, e a paleta padrão dele foi removida.
+- Tokens além da tabela da arquitetura: `on-signal`, `on-danger`, os quatro da placa (igual nos dois temas, por ser um objeto físico) e `scrim`. Todos os pares de texto entraram no teste de contraste.
+- Fontes em `site/fonts`, só o subconjunto latino, que cobre o português. O plugin de fontes do Bunny saiu do `vite.config.js`: o build deixou de buscar fonte na rede.
+- A tabela vira blocos pela largura dela (menos de 832 px), não pela da janela. Em 768 px as oito colunas esmagavam o nome e cortavam o estado.
+- `x-timeline` e a grade de fotos ficam com T5 e T6, como no plano.
+
+### Menu e telas
+
+- O menu tem três grupos (Balcão, Pátio, Gerência). Cada item só aparece se a rota existe; Tarifas e Usuários, só para quem tem a permissão. A lista está em `App\View\Components\Sidebar`: T3, T4 e T5 não precisam editar o menu, basta usar os nomes de rota da arquitetura.
+- O leiaute padrão virou o de entrada (cartão centralizado). O leiaute com barra no topo, sem uso, saiu.
+- Os textos das telas do template passaram a português direto na Blade. Duas mensagens do Fortify sobre código de duas etapas só podem ser traduzidas em `lang/pt_BR.json`, que ganhou essas duas linhas, apesar de o plano pedir para não editar `lang/`.
+- Páginas de erro (403, 404, 419, 429, 500, 503) usam o visual do app, por `resources/views/errors/minimal.blade.php`.
+- Falha de rede ou erro 500 num pedido do Livewire mostra um aviso fixo na tela, em vez de nada ou da página de erro crua num quadro.
+
+### Defeitos do template corrigidos no caminho
+
+- O tema escolhido se perdia ao navegar sem recarregar, porque o `wire:navigate` troca os atributos do `<html>`.
+- A aba marcada em Configurações sumia depois de qualquer pedido do Livewire.
+- No celular, o menu fechado continuava alcançável pelo Tab.
+- O botão de mostrar senha não era alcançável pelo teclado.
+- O quadro de duas etapas não prendia o foco; agora é o `<dialog>` nativo.
+
+### Como as telas foram conferidas
+
+Chrome sem janela, dirigido por script temporário fora do repositório, contra `locadora:servir` em `127.0.0.1:4200` com banco temporário de demonstração: 375, 768 e 1440 px, claro e escuro, com axe-core 4.14.1. O roteiro E2E versionado continua sendo de T9.
+
+### Branco neutro no lugar do creme
+
+- Pedido do dono ("Padrão de design", linha `locadora`): placa azul e amarelo de sinalização sobre branco neutro. No tema claro, `paper` passou de `#f4f3ef` para `#f7f7f7`, `line` de `#d8dad5` para `#dadada` e `closed-bg` de `#e6e7e3` para `#e7e7e7`. Os três são cinza puro, e `DesignTokensTest` cobra isso.
+- `paper` não virou `#ffffff` para o cartão e a tabela continuarem separados do fundo sem depender só da borda.
+- O tema escuro não mudou.
+
+
+## T3
+
+### Regras que o plano não fechava
+
+- Sem permissão nova para a frota: o critério 24 restringe tarifas, não veículos, e T1 não definiu gate de frota. Atendente cadastra, edita e desativa veículo.
+- Carro com reserva ou locação em aberto não é desativado: a reserva ficaria sem carro. A tela lista as locações a cancelar ou a trocar de veículo. Manutenção marcada não impede.
+- Categoria não é apagada. Nome errado se corrige editando.
+- Multa com locação vai de pendente a repassada e a quitada. Sem locação não há a quem repassar, e a locadora quita direto. Nenhum estado volta.
+- Multa pendente pode ser excluída, para desfazer erro de digitação; o registro fica na auditoria. Sem isso, um lançamento errado travaria a anonimização do cliente.
+- Manutenção concluída não é remarcada nem cancelada, para o custo não sumir. A quilometragem informada não pode ser menor que a do carro, e passa a ser a dele.
+- Concluir não muda a próxima revisão: o alerta só sai quando ela é atualizada em Frota, e a tela de manutenções avisa.
+- Agendar aceita início no passado (carro que já está na oficina), desde que o fim ainda não tenha passado.
+
+### Código
+
+- Tarifas, frota e multas gravam por `VehicleSchedule::write`: mesma transação IMMEDIATE, mesmo log e mesma mensagem quando o banco falha.
+- A permissão de tarifas é conferida no `boot()` do componente, que roda em todo pedido, e não ação por ação. A rota também leva `can:manage-rates`.
+- Além dos arquivos do plano: `app/Rules/MoneyRule.php`, `resources/views/components/dialog.blade.php` e, no teste de T2, o caso do menu, que supunha não existir rota de frota.
+- `Fine` declara as colunas em `@property`: o Larastan lia `status` e as datas como texto.
+
+### Para as próximas tarefas
+
+- T5: `Vehicle::query()->serviceDue()` é a lista de revisões vencidas do painel.
+- T7: `MaintenanceService::reschedule` chama `ensureFree`, que enxerga como ocupada a locação atrasada que está sendo fechada. O fechamento vai precisar passar essa exceção.
+
+### Como as telas foram conferidas
+
+Chrome sem janela, por script temporário fora do repositório, contra `locadora:servir` em `127.0.0.1:4200` com banco temporário de demonstração: cadastro, edição, conflito, conclusão, repasse e exclusão pela tela, abrir e fechar o quadro pelo teclado, e prints em 375, 768 e 1440 px, claro e escuro, em `docs/evidencias/design/t3-*`. Sem requisição externa nem erro no console. axe-core não foi rodado nestas telas.
+
+### Correções da revisão
+
+- Quadro de edição de veículo e de categoria: se o registro mudou depois de aberto, nada é gravado e a tela pede para abrir de novo. A comparação é pelos valores lidos, não pelo `updated_at`, que só tem precisão de um segundo. Gravar só os campos alterados ainda deixaria um km digitado sobre valor velho desfazer o da oficina.
+- Frota, multas e manutenções: se a página atual esvazia, a tela volta para a última que existe.
+- Remarcar manutenção continua gravando o período que está no quadro, mesmo que outra pessoa tenha remarcado no meio: os dois campos estão à vista e são o que a pessoa decidiu gravar.
+
+## T4
+
+### Fora do plano, com motivo
+
+- Coluna `users.deactivated_at`, que não estava na tabela de dados da arquitetura: sem ela não há como desativar uma conta sem apagar a pessoa do histórico.
+- Conta desativada é escondida num lugar só, o provedor de usuários (`active-users`). Isso cobre login, sessão aberta, "lembrar de mim" e redefinição de senha. Quem tem duas etapas ligada e é desativado ainda vê o pedido do código, mas não entra.
+- `authenticateSessions()` ligado: trocar ou redefinir a senha derruba as outras sessões da conta.
+- `phpunit.xml` com `memory_limit` de 512M: a suíte roda num processo só e estourava os 128 MB padrão.
+- `site/components.css`: o rótulo da tabela em blocos deixou de encolher. Um e-mail longo quebrava "E-mail" em três linhas.
+- Além dos arquivos do plano: a migração acima, `config/auth.php`, `AppServiceProvider`, `bootstrap/app.php` e `#[SensitiveParameter]` nas funções que recebem CPF, para ele não aparecer em pilha de erro.
+- Rota `customers.create` (`/clientes/novo`). Cadastro e ficha são o mesmo componente.
+
+### Cliente e LGPD
+
+- O atendente cadastra, edita e abre a ficha, com registro em `lgpd`. Só exportar e anonimizar pedem o gerente.
+- CPF é obrigatório; o resto pode ficar para antes da retirada.
+- Busca só com número e pontuação é tratada como CPF e compara `cpf_hash`. CPF pela metade não acha ninguém.
+- O registro em `lgpd` é gravado antes de entregar ou apagar. Se não der para registrar, a operação não acontece.
+- "Sem locação há N anos": nenhuma locação, nem cancelada, terminando depois do corte, e cadastro sem alteração desde então. Na dúvida o comando guarda, porque apagar não tem volta.
+- O comando reconfere essa regra cliente a cliente, na mesma transação que apaga. A lista é lida em lotes, e quem foi atualizado ou alugou durante a execução é pulado.
+- O comando roda sem auditoria de modelo (padrão do pacote no terminal); quem registra é o canal `lgpd`, com `origin: comando`.
+- A exportação sai com chaves em português, porque quem lê é o titular. Vistorias e fotos entram quando T6 as criar.
+
+### Usuários
+
+- O gerente cria, desativa, reativa e redefine a senha dos outros. A própria senha se troca em Configurações, que pede a atual. Ninguém desativa a própria conta.
+- Trocar o papel de uma conta ficou de fora: desativa e cria outra.
+
+### Como as telas foram conferidas
+
+Chrome sem janela, por script temporário fora do repositório, contra `locadora:servir` em `127.0.0.1:4205` com banco temporário: vazio, lista paginada, busca sem resultado, ficha, erro de campo, recusa por multa pendente, ficha anonimizada e usuários, em 375, 768 e 1440 px (claro e escuro nas telas principais), em `docs/evidencias/design/t4-*`. Sem rolagem horizontal, erro no console nem requisição externa. A troca da própria senha manteve a sessão. axe-core, leitor de tela, Safari, Firefox e celular físico não foram testados.
+
+### Limites conhecidos
+
+- Anonimizar limpa as linhas do banco. Cópias de segurança antigas e páginas ainda não reaproveitadas do arquivo SQLite podem guardar o valor anterior.
+- Multa que chega depois de o cliente ser anonimizado aponta a locação, mas não identifica mais o condutor. O prazo padrão de 5 anos cobre isso; a anonimização manual logo após a devolução, não.
+
+## T5
+
+### Painel "Hoje"
+
+- As quatro listas de locação não se repetem: retiradas são as reservas que começam hoje (com "horário já passou" quando é o caso), não retiradas as que começaram antes de hoje, devoluções as locações na rua que voltam até o fim do dia e atrasadas as que já passaram do fim.
+- Em manutenção: não concluída e já iniciada. Revisões vencidas usam a mesma consulta da frota. Multas pendentes saem por vencimento.
+- A linha do tempo aparece no painel com 8 veículos por página, logo abaixo dos números, porque ela é a imagem principal do produto. Em Disponibilidade são 20 por página.
+
+### Linha do tempo
+
+- CSS grid com uma coluna por hora, renderizado no servidor, sem biblioteca. Barras que se cruzam (atrasado em cima da reserva seguinte) vão para uma segunda faixa.
+- Ocupação vencida vai até o fim da janela: "Atrasada" para locação, "Oficina atrasada" para manutenção.
+- O estado nunca depende só da cor: barra larga mostra o nome do estado, estreita mostra a inicial, e a legenda explica. O nome do cliente só entra quando cabe inteiro.
+- O nome acessível da barra começa pelo texto visível (WCAG 2.5.3). "Ver em tabela" é um `details` nativo com os mesmos dados e os períodos livres.
+- Carro inativo só aparece se ainda tiver ocupação na janela.
+
+### Disponibilidade e ficha
+
+- O plano manda a busca usar `VehicleSchedule::conflicts`. Chamar isso carro a carro seria uma consulta por veículo, então `VehicleSchedule::available` faz uma só, com os mesmos escopos `occupying` de `conflicts`. Um teste compara as duas numa carga aleatória.
+- O botão "Reservar" abre "Nova reserva" com veículo e período preenchidos pelo endereço; o serviço confere tudo de novo ao gravar.
+- Alterar período confere, dentro da transação de escrita, se outra pessoa mudou o período desde que o quadro abriu.
+- O início pode continuar no passado se não for alterado, para estender uma reserva cujo cliente ainda não chegou.
+- A troca oferece só os livres no período inteiro, primeiro os da mesma categoria, e não muda o valor combinado.
+- `config/fortify.php` ficou como estava (`/`): a raiz redireciona para `/hoje`, então o login chega lá sem um segundo endereço para manter.
+- `DemoSeeder` ganhou uma retirada para hoje.
+
+### Como as telas foram conferidas
+
+Chrome sem janela, por script temporário fora do repositório, contra `locadora:servir` em `127.0.0.1:4206` com banco temporário: painel vazio e cheio, frota paginada, busca, atalho para reservar, ficha, conflito, erro de data, alteração, troca, cancelamento, teclado até a barra e até as listas, movimento reduzido, em 375, 768 e 1440 px (claro e escuro em Hoje, Disponibilidade, ficha e design system). axe-core 4.14.1 sem violação em Hoje, Disponibilidade, ficha, lista de locações e design system. Sem rolagem horizontal, erro no console nem requisição externa no app. Os prints estão em `docs/evidencias/design/t5-*`.
+
+Não testados: Safari, Firefox, leitor de tela de verdade, celular físico e zoom de 200%.
+
+### Limites conhecidos
+
+- Em 375 px cada dia tem cerca de 20 px: a linha do tempo mostra a forma da ocupação e a inicial; o detalhe está na ficha, ao tocar na barra, e em "Ver em tabela". Barras de poucas horas ficam menores que o alvo de toque de 44 px.
+- A linha do tempo não atualiza sozinha; recarregar a página traz o estado novo.
+
+## T6
+
+### Retirada
+
+- O fim novo só vale quando o previsto já passou. Fora disso, mudar o período continua sendo na ficha.
+- O valor previsto é recalculado na retirada (início passa a ser agora), com a tarifa copiada na reserva.
+- A CNH precisa de número e validade, e vale até o fim do próprio dia do vencimento.
+- A quilometragem não pode ser menor que a do veículo (ou a da vistoria de retirada, para a devolução).
+- A retirada confere período, CNH e ocupação antes de regravar as fotos, para não gastar GD numa recusa certa. A conferência que vale é a de dentro da transação.
+- Vistoria e fotos não entram em `audits`: não são editadas, e a locação auditada registra quem retirou e quando.
+- Itens do checklist: estepe, macaco e chave de roda, triângulo, documento e tapetes.
+
+### Fotos
+
+- Só a orientação EXIF de JPEG é lida. WebP e PNG com orientação no metadado saem como estão; celular fotografa em JPEG.
+- `Pickup\Form` sobrescreve `_uploadErrored` do Livewire só para trocar a mensagem e registrar no log.
+- Legenda de foto fica na grade da tela; no contrato o texto alternativo é "Foto N da vistoria", para não repetir a legenda ao leitor de tela.
+
+### Retenção
+
+- O comando apaga fotos e observações das vistorias de quem anonimiza, como manda o critério 23. A anonimização pela tela não apaga: são a prova de avaria dos contratos antigos.
+- Para essas fotos não ficarem para sempre, o mesmo comando apaga depois as de quem foi anonimizado pela tela, passado o mesmo prazo sem locação.
+- A exportação do titular lista vistorias e legendas, sem os arquivos das imagens.
+
+### Contrato
+
+- É uma página própria, sempre clara, impressa pelo navegador em A4. Sem biblioteca de PDF.
+- As cláusulas são um modelo sem revisão jurídica.
+- O contrato tem quantas folhas precisar. Com 4 fotos, o mínimo da retirada, dá duas; apertar tudo numa só deixaria a letra miúda e quebraria na quinta foto. Mudou o texto da página do projeto, que prometia uma, e cada folha ganhou rodapé com rubricas e "Página X de Y", por CSS (`@page contract`).
+
+### Arquivos além dos do plano
+
+- `ContractController`, `InspectionKind`, o trait `ListsFreeVehicles` (a troca de veículo agora é usada pela ficha e pela retirada), duas factories e o botão na ficha em `Rentals\Show`.
+- A grade de fotos e o checklist ficam em `site/components.css`, com exemplo no design system.
+
+### Como foi conferido
+
+Chrome sem janela, por script temporário fora do repositório, contra `locadora:servir` em `127.0.0.1:4207` com banco e `storage` temporários: retirada vazia, erros, envio de fotos de 5 a 8 MB, progresso, recusa de 9 MB pela aplicação e de 11 MB pelo PHP, contrato, PDF em A4, troca de carro e reserva atrasada, em 375, 768 e 1440 px. axe-core 4.14.1 sem violação e sem rolagem horizontal. Os prints estão em `docs/evidencias/design/t6-*` e o PDF em `docs/evidencias/t6-contrato-a4.pdf`; as fotos neles são desenhos ou ruído gerado.
+
+Não testados: celular físico e câmera real, HEIC, Safari, Firefox, leitor de tela, impressão em papel, PHP-FPM.
+
+## T7
+
+### Fechamento
+
+- `rental_charges` não entra em `audits`: a linha nasce uma vez, no fechamento, e não é editada. A transição da locação, com o fim de antes e o de depois, é auditada.
+- O km do carro passa a ser o da devolução.
+- Multas aparecem na ficha, fora do total: chegam semanas depois e têm acompanhamento próprio.
+- A tela mostra a prévia do valor com a mesma conta do fechamento. Vale o que `close` calcular na hora de gravar.
+
+### Atraso sobre outra ocupação
+
+- As reservas saem primeiro, depois as manutenções canceladas e por fim as adiadas.
+- Várias manutenções adiadas ficam em cadeia: a primeira começa na devolução e cada uma emenda na anterior, com a duração que tinha. Começar todas juntas criaria sobreposição entre elas.
+- Se a manutenção adiada bate numa reserva futura, a devolução inteira é recusada. O atendente cancela a manutenção ou resolve a reserva na ficha dela.
+- Decisão sobre ocupação que outra pessoa já resolveu é ignorada. Ocupação nova sem decisão recusa o fechamento e aparece na tela.
+- `VehicleSchedule::reachedBy` lista as atingidas, em vez de `conflicts`: `conflicts` também devolve a manutenção vencida e não concluída que terminou antes da retirada, e essa não impede a devolução.
+- Concluir manutenção com o carro na rua, no mesmo período, passa a ser recusado. Manutenção concluída não se adia nem se cancela, e o carro ficaria sem como ser devolvido.
+
+### Vistoria
+
+- O preenchimento da vistoria saiu de `Pickup\Form` para o trait `FillsInspection` e a Blade `livewire/inspections/fields`, usados pelas duas telas.
+- Quilometragem e combustível vão ao servidor ao sair do campo, por causa da prévia. O erro de um campo some quando ele é corrigido.
+- Até 20 avarias por devolução, cada uma com descrição e valor maior que zero.
+- A ficha mostra as duas vistorias lado a lado, com as fotos.
+
+### Privacidade e demonstração
+
+- A exportação do titular inclui os lançamentos de cada locação.
+- `ClosedRentalsSeeder` passa pelos serviços reais, com o relógio parado em cada data: três locações encerradas (uma ligada à multa de demonstração) e uma atrasada sobre a reserva seguinte. As vistorias dele não têm fotos.
+
+### Como foi conferido
+
+Chrome sem janela, por script temporário fora do repositório, em `127.0.0.1:4204`, com banco e `storage` temporários: devolução vazia, com erros e preenchida com quatro fotos de 3000 x 2250 e uma avaria; fechamento com troca da reserva; fechamento com reserva trocada e manutenção adiada; ficha antes e depois. Telas em 375, 768 e 1440 px, claro e escuro, sem rolagem horizontal, sem erro no console e sem requisição externa. O Tab chega a todos os controles. Prints em `docs/evidencias/design/t7-*`; as fotos neles são desenhos gerados.
+
+`locadora:servir` não repassa ao processo filho variáveis de ambiente do shell, como `LARAVEL_STORAGE_PATH`. Para usar um `storage` temporário, o servidor embutido do PHP foi chamado direto.
+
+Não testados: axe-core nestas telas, celular físico, câmera real, Safari, Firefox, leitor de tela.
+
+## T8
+
+### Página
+
+- A primeira dobra é a própria linha do tempo do produto, com as classes de `site/components.css`, e três pedidos de reserva que a pessoa escolhe: cruzado (recusado), encostado (aceito) e carro que não voltou (recusado). É rádio e CSS (`:has`), sem JavaScript. As mensagens de recusa são as do sistema.
+- Archivo continua como fonte de título: já é do projeto, OFL e está no repositório.
+- Enquanto T9 não grava a mídia, a imagem ou o vídeo ausente some (`onerror`) e o texto da seção fica. Sem JavaScript aparece o texto alternativo.
+- O valor de exemplo (R$ 795,00) é um dos casos de `RentalPricingTest`.
+
+### Repositório e CI
+
+- O CI roda `composer setup` e `composer check`; o `setup` já faz `npm ci` e `npm run build`. Ações fixadas por SHA. `lint.yml` e `tests.yml` do template saíram.
+- O Pages envia e publica em jobs separados, como pede o programa.
+- O código de conduta é um texto próprio e curto. Conduta e segurança usam o relato privado do GitHub, para não pôr e-mail em arquivo.
+- `bin/conferir-repo.sh` clona o que está commitado, e além do plano faz o login com a conta de demonstração e reprova caminho `/Users` em arquivo versionado.
+- Os caminhos de máquina em `docs/plano.md` e `docs/arquitetura.md` viraram caminhos relativos.
+
+### Depende do dono
+
+- Publicar em `edsuuu/locadora`, ligar o GitHub Pages (origem "GitHub Actions") e o relato privado de vulnerabilidade. Sem este último, o contato de `SECURITY.md` e `CODE_OF_CONDUCT.md` não existe.
+- **Não enviar esta `main`.** O histórico dela tem caminhos de máquina em versões antigas de `docs/plano.md` e `docs/arquitetura.md` e não foi reescrito, porque isso depende do dono. O que vai ao ar é uma cópia com um commit só:
+
+  ```bash
+  bash bin/preparar-publicacao.sh ../locadora-publicar
+  cd ../locadora-publicar && EXIGIR_MIDIA=1 bash bin/conferir-repo.sh
+  ```
+
+  Depois do `APROVADO`, o dono liga o remoto e faz o push de lá. O desenvolvimento segue nessa cópia.
+- `bin/conferir-repo.sh` confere também o histórico, por último. Nesta pasta ele termina em `REPROVADO` de propósito; na cópia, passa.
+
+### Como foi conferido
+
+`bash bin/conferir-repo.sh`. Página aberta em Chrome sem janela em 375, 768 e 1440 px, sem rolagem horizontal nem requisição externa; prints em `docs/evidencias/design/t8-*`. Não testados: CI e Pages no GitHub, Safari, Firefox, leitor de tela, vistoria pela rede local, PHP-FPM e proxy HTTPS.
+
+## T9
+
+### Roteiro E2E
+
+- Dois arquivos: `roteiro.spec.js` grava a história (prints e vídeo) e `regras.spec.js` confere o que não precisa aparecer no vídeo (recusas, acesso, teclado, temas, LGPD). Cada um sobe o próprio servidor com banco novo.
+- Hora extra depende de um dia inteiro de uso, e a tela não aceita reserva com início antes de hoje. `tests/e2e/preparar.php` retira um carro com o relógio 2 dias e 2 h 30 atrás, pelos mesmos serviços, como o `ClosedRentalsSeeder` faz. Só roda com `APP_ENV=e2e`.
+- O `php -S` não preenche `$_ENV`, então `LARAVEL_STORAGE_PATH` era ignorado pelo servidor e as fotos caíam no `storage` do projeto. O roteiro junta um `ini` temporário com `variables_order=EGPCS` por `PHP_INI_SCAN_DIR`.
+- Navegador: canal `chromium` sem janela com `--lang=pt-BR`; o headless-shell mostrava as datas no formato americano. Nele a janela não fica abaixo de 500 px, então o vídeo do celular é gravado largo e recortado em 375 px.
+- Fotos geradas no próprio navegador, sem dependência nova. A primeira leva a marca EXIF de rotação, para provar que o arquivo guardado fica em pé e sem EXIF.
+- O `log-viewer` entra na conferência de requisição externa, mas não no axe: é tela de pacote e não faz parte do roteiro.

@@ -1,0 +1,66 @@
+/* Só o arranjo da página. Cor, fonte e componentes vêm de tokens.css e components.css, os mesmos do app. */
+body { font-size: var(--size-md); }
+.topo, main > section, .rodape { width: min(76rem, 100% - 2 * var(--space-4)); margin-inline: auto; }
+.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); }
+.topo nav, .rodape { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.topo nav a, .rodape a { display: inline-block; padding-block: var(--space-3); }
+main > section + section { margin-top: calc(var(--space-7) * 2); }
+
+h1 { max-width: 22ch; margin: var(--space-3) 0 var(--space-4); font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.02; letter-spacing: -.025em; }
+h1 em { font-style: normal; box-shadow: inset 0 -.18em var(--color-signal); }
+h2 { margin: 0 0 var(--space-4); font-size: clamp(1.75rem, 3.5vw, 2.75rem); letter-spacing: -.015em; }
+h3 { margin: 0; font-size: var(--size-lg); }
+.chamada { max-width: 60ch; margin: 0 0 var(--space-4); }
+
+/* A demonstração funciona sem JavaScript: o rádio marcado escolhe o pedido que aparece. */
+.pedidos { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; margin: 0 0 var(--space-3); padding: 0; border: 0; }
+.pedidos legend { margin-bottom: var(--space-2); font-weight: 700; }
+.pedidos label { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-target); padding: var(--space-2) var(--space-4); border: 1px solid var(--color-field-border); border-radius: var(--round-control); background: var(--color-surface); cursor: pointer; }
+.pedidos label:has(:checked) { border-color: var(--color-plate); box-shadow: inset 0 0 0 1px var(--color-plate); }
+.pedidos input { accent-color: var(--color-plate); }
+.respostas { min-height: 4.5rem; margin-bottom: var(--space-3); }
+.respostas p { margin: 0; }
+.respostas p, .pedido { display: none !important; }
+.quadro:has(#p-cruza:checked) .r-cruza,
+.quadro:has(#p-encosta:checked) .r-encosta,
+.quadro:has(#p-atraso:checked) .r-atraso { display: block !important; }
+.quadro:has(#p-cruza:checked) .g-cruza,
+.quadro:has(#p-encosta:checked) .g-encosta,
+.quadro:has(#p-atraso:checked) .g-atraso { display: flex !important; }
+.pedido { animation: chega .45s var(--ease) both; }
+.pedido.status-reserved { border-width: 2px; }
+.recusado { border: 2px dashed var(--color-danger); color: var(--color-danger); animation-name: bate; animation-duration: .6s; }
+@keyframes chega { from { opacity: 0; translate: 0 -1.5rem; } }
+@keyframes bate {
+    0% { opacity: 0; translate: 0 -2rem; }
+    45% { opacity: 1; translate: 0 -2.1rem; }
+    65% { translate: 0 -.4rem; }
+    80% { translate: -.5rem 0; }
+    90% { translate: .3rem 0; }
+}
+
+.telas ol { display: grid; gap: var(--space-7) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.telas li { display: grid; align-content: start; gap: var(--space-2); min-width: 0; padding-top: var(--space-3); border-top: 2px solid var(--color-ink); }
+.telas p, .telas figure { margin: 0; }
+.telas img, .telas video { display: block; width: 100%; height: auto; border: 1px solid var(--color-line); border-radius: var(--round-card); background: var(--color-surface); }
+.telas a[hidden] { display: none; }
+.telas img.celular { max-width: 20rem; }
+.telas figure { margin-top: var(--space-7); }
+
+@media (max-width: 480px) {
+    .pedidos label { flex: 1 1 9rem; padding-inline: var(--space-2); font-size: var(--size-sm); }
+}
+
+.conta { display: grid; gap: var(--space-5); align-items: start; }
+.conta p { max-width: 48ch; }
+.conta .receipt { width: 100%; }
+pre { max-width: 44rem; white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--space-4); border: 1px solid var(--color-line); border-left: 6px solid var(--color-plate); border-radius: var(--round-control); background: var(--color-surface); font-family: var(--font-mono); font-size: var(--size-sm); }
+.rodape { margin-top: calc(var(--space-7) * 2); padding-block: var(--space-4); border-top: 1px solid var(--color-line); }
+
+@media (min-width: 900px) {
+    .telas ol { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .telas .larga { grid-column: 1 / -1; }
+    .telas .maior { grid-column: span 8; }
+    .telas .menor { grid-column: span 4; }
+    .conta { grid-template-columns: 5fr 6fr; gap: var(--space-7); }
+}

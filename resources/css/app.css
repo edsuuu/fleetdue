@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+@import '../../site/tokens.css';
+@import '../../site/components.css';
+@import './print.css';
+
+@source '../views';
+
+/* Os utilitários do Tailwind apontam para os tokens. A paleta padrão sai: cor só por token. */
+@theme reference inline {
+    --color-*: initial;
+    --color-paper: var(--color-paper);
+    --color-surface: var(--color-surface);
+    --color-ink: var(--color-ink);
+    --color-ink-soft: var(--color-ink-soft);
+    --color-line: var(--color-line);
+    --color-field-border: var(--color-field-border);
+    --color-plate: var(--color-plate);
+    --color-danger: var(--color-danger);
+
+    --font-sans: var(--font-ui);
+    --font-mono: var(--font-mono);
+
+    --text-xs: var(--size-xs);
+    --text-sm: var(--size-sm);
+    --text-base: var(--size-md);
+    --text-lg: var(--size-lg);
+    --text-xl: var(--size-xl);
+}

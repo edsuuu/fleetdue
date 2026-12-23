@@ -1,0 +1,44 @@
+/* Contrato na tela e impresso em A4. Só tokens, como o resto. */
+
+@layer components {
+    .contract-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); padding: var(--space-3); }
+    .contract { max-width: 210mm; margin: 0 auto var(--space-6); overflow-wrap: anywhere; padding: var(--space-4); border: 1px solid var(--color-line); background: var(--color-surface); }
+    .contract section { margin-top: var(--space-5); }
+    .contract h1 { margin: 0 0 var(--space-2); font-size: var(--size-xl); }
+    .contract h2 { margin: 0 0 var(--space-2); padding-bottom: var(--space-1); border-bottom: 2px solid var(--color-plate-band); font-size: var(--size-md); break-after: avoid; }
+    .contract p { margin: 0 0 var(--space-1); }
+    .contract-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: var(--space-3); }
+    .contract-number { font-size: var(--size-lg); font-weight: 500; white-space: nowrap; }
+    .contract-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-2); }
+    .contract-facts div { min-width: 0; overflow-wrap: anywhere; break-inside: avoid; }
+    .contract-facts dt { color: var(--color-ink-soft); font-size: var(--size-xs); font-weight: 700; }
+    .contract-facts dd { margin: 0; }
+    .contract-clauses ol { margin: 0; padding-left: var(--space-5); list-style: decimal; }
+    .contract-clauses li { margin-bottom: var(--space-1); }
+    .contract-signatures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--space-6); margin-top: var(--space-7); text-align: center; break-inside: avoid; }
+    .contract-signatures p { padding-top: var(--space-1); border-top: 1px solid var(--color-ink); overflow-wrap: anywhere; }
+
+    @media (min-width: 768px) {
+        .contract { padding: 12mm; }
+    }
+}
+
+@page { size: A4; margin: 14mm; }
+
+/* As assinaturas ficam na última folha; a rubrica prende as outras a elas. */
+@page contract {
+    margin-bottom: 18mm;
+
+    @bottom-left { content: "Rubricas: locadora ____________  locatário ____________"; font-family: var(--font-ui); font-size: 8pt; }
+    @bottom-right { content: "Página " counter(page) " de " counter(pages); font-family: var(--font-ui); font-size: 8pt; }
+}
+
+@media print {
+    html:has(.contract-page), .contract-page { background: var(--color-surface); }
+    .contract-page { page: contract; font-size: 10pt; }
+    .contract-actions, .contract-status, .toasts, .skip { display: none !important; }
+    .contract { max-width: none; margin: 0; padding: 0; border: 0; }
+    .contract .photo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+    .contract .photo-grid li, .contract-clauses li { break-inside: avoid; }
+    .contract-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
