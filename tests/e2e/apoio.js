@@ -1,5 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -7,6 +8,16 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 
 export const URL_BASE = 'http://127.0.0.1:4580';
+
+/** Só abre a conexão: o fetch do Node 24 lança setTypeOfService EINVAL, fora do catch, se o servidor cai no meio. */
+function portaOcupada() {
+    return new Promise((resolver) => {
+        const conexao = connect(4580, '127.0.0.1', () => {
+            conexao.destroy();
+            resolver(true);
+        }).on('error', () => resolver(false));
+    });
+}
 
 /** Sobe o fleetdue:servir com banco e storage temporários, que somem no fim. */
 export async function subirSistema() {
@@ -31,9 +42,7 @@ export async function subirSistema() {
     php('artisan', 'db:seed', '--class=DemoSeeder', '--force');
     php('tests/e2e/preparar.php');
 
-    const ocupado = await fetch(`${URL_BASE}/up`).then(() => true, () => false);
-
-    if (ocupado) {
+    if (await portaOcupada()) {
         rmSync(pasta, { recursive: true, force: true });
         throw new Error('A porta 4580 já está ocupada.');
     }
@@ -72,7 +81,7 @@ export async function subirSistema() {
         async derrubar() {
             matar();
             // O próximo arquivo sobe outro servidor na mesma porta: espera este soltar.
-            await expect.poll(() => fetch(`${URL_BASE}/up`).then(() => true, () => false), { timeout: 10_000 }).toBe(false);
+            await expect.poll(portaOcupada, { timeout: 10_000 }).toBe(false);
             rmSync(pasta, { recursive: true, force: true });
         },
     };
