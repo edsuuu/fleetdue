@@ -16,11 +16,14 @@ h3 { margin: 0; font-size: var(--size-lg); }
 .frota .board { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-radius: var(--round-card) var(--round-card) 0 0; }
 .frota .board-item { margin: 0; padding-block: var(--space-2); }
 .frota .proxima { grid-column: 1 / -1; }
+.frota .proxima .board-count { font-size: min(var(--size-xl), 7.5vw); white-space: nowrap; }
 .frota .timeline { border-top: 0; border-radius: 0 0 var(--round-card) var(--round-card); }
 .frota .timeline-bar { transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
 .frota .timeline-bar:hover { border-width: 1px; }
 .frota .duas-faixas { grid-template-rows: repeat(2, 2rem); }
-.frota .status-late { border-width: 2px; animation: estica .5s var(--ease); }
+/* Só estica quando o tempo passa da hora na frente da pessoa. Ao abrir, a barra já atrasada fica parada. */
+.frota .status-late { border-width: 2px; }
+.frota.anda .status-late { animation: estica .5s var(--ease); }
 .frota .agora { display: grid; font-size: var(--size-md); line-height: 1.2; white-space: nowrap; }
 .frota .agora .soft { font-size: var(--size-xs); }
 .frota [hidden], .btn[aria-pressed='true'] .toca, .btn[aria-pressed='false'] .para { display: none; }

@@ -119,5 +119,8 @@ botao.hidden = parado;
 if (parado) {
     mostrar(58);
 } else {
+    mostrar(8);
     passar(8, 58, 2200);
 }
+
+frota.classList.add('anda');

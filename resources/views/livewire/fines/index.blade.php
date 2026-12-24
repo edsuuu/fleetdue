@@ -5,7 +5,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="mb-4 max-w-xs">
+    <div class="mb-4 sm:max-w-xs">
         <x-forms.select wire:model.live="filter" label="Estado">
             <option value="">Todos</option>
             @foreach ($statuses as $status)

@@ -50,7 +50,7 @@
                 <legend class="field-label">Diárias por faixa de dias</legend>
 
                 @foreach ($tiers as $index => $tier)
-                    <div class="grid grid-cols-[1fr_1fr_auto] items-start gap-2" wire:key="tier-{{ $index }}">
+                    <div class="grid grid-cols-[5rem_minmax(0,1fr)_auto] items-start gap-1 sm:grid-cols-[1fr_1fr_auto] sm:gap-2" wire:key="tier-{{ $index }}">
                         <x-forms.input wire:model="tiers.{{ $index }}.min_days" label="A partir de" type="number" min="1" max="365" :readonly="$index === 0" />
                         <x-forms.input wire:model="tiers.{{ $index }}.daily" label="Diária (R$)" inputmode="decimal" />
 

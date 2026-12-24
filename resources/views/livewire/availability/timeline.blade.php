@@ -24,7 +24,7 @@
                     @forelse ($row['bars'] as $bar)
                         <tr wire:key="line-{{ $bar['key'] }}">
                             <td data-label="Veículo"><x-plate :value="$row['plate']" /></td>
-                            <td data-label="Ocupação"><a href="{{ $bar['url'] }}" wire:navigate class="link">{{ ucfirst($bar['what']) }}</a></td>
+                            <td data-label="Ocupação"><a href="{{ $bar['url'] }}" wire:navigate class="link whitespace-nowrap">{{ ucfirst($bar['what']) }}</a></td>
                             <td data-label="Cliente ou serviço">{{ $bar['who'] }}</td>
                             <td data-label="Início" class="mono whitespace-nowrap">{{ $bar['starts_at'] }}</td>
                             <td data-label="Fim" class="mono whitespace-nowrap">{{ $bar['ends_at'] }}</td>

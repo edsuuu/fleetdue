@@ -7,8 +7,8 @@
 
     <div x-show="open" x-cloak class="menu-panel">
         <div class="menu-who">
-            <strong class="truncate-text">{{ auth()->user()->name }}</strong>
-            <span class="soft truncate-text">{{ auth()->user()->email }}</span>
+            <strong>{{ auth()->user()->name }}</strong>
+            <span class="soft">{{ auth()->user()->email }}</span>
         </div>
 
         <a href="{{ route('profile.edit') }}" wire:navigate class="menu-item">

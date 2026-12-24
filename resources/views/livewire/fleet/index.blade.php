@@ -37,8 +37,8 @@
                     <td data-label="Categoria">{{ $vehicle['category'] }}</td>
                     <td data-label="Km" class="mono">{{ $vehicle['odometer'] }}</td>
                     <td data-label="Próxima revisão">
-                        <span class="grid justify-items-end gap-1">
-                            <span class="mono">{{ $vehicle['next_service'] }}</span>
+                        <span>
+                            <span class="mono block">{{ $vehicle['next_service'] }}</span>
                             @if ($vehicle['service_due'])
                                 <x-status state="late">Revisão vencida</x-status>
                             @endif

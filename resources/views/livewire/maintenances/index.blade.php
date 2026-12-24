@@ -12,17 +12,19 @@
 
             <ul class="m-0 grid list-none gap-2 p-0">
                 @foreach ($serviceDue as $vehicle)
-                    <li class="flex flex-wrap items-center gap-3" wire:key="due-{{ $vehicle['id'] }}">
+                    <li class="vehicle" wire:key="due-{{ $vehicle['id'] }}">
                         <x-plate :value="$vehicle['plate']" />
-                        <span>{{ $vehicle['name'] }}</span>
-                        <span class="mono soft">{{ $vehicle['odometer'] }} km, revisão em {{ $vehicle['next_service'] }} km</span>
+                        <span class="grid">
+                            <span>{{ $vehicle['name'] }}</span>
+                            <span class="soft"><span class="mono">{{ $vehicle['odometer'] }}&nbsp;km</span>, revisão em <span class="mono">{{ $vehicle['next_service'] }}&nbsp;km</span></span>
+                        </span>
                     </li>
                 @endforeach
             </ul>
         </section>
     @endif
 
-    <div class="mb-4 max-w-xs">
+    <div class="mb-4 sm:max-w-xs">
         <x-forms.select wire:model.live="show" label="Mostrar">
             <option value="">Em aberto</option>
             <option value="done">Concluídas</option>

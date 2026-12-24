@@ -16,7 +16,7 @@
     section > h2 { margin: 0 0 var(--space-4); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-field-border); font-size: var(--size-lg); }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
     .grid2 { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
-    .stack { display: grid; gap: var(--space-4); }
+    .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
     .swatches { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); margin: 0; padding: 0; list-style: none; }
     .swatch { overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--round-control); background: var(--color-surface); }
     .swatch i { display: block; height: 3.5rem; border-bottom: 1px solid var(--color-line); }
@@ -24,7 +24,7 @@
     .box { display: inline-grid; place-items: center; background: var(--color-reserved-bg); color: var(--color-reserved); font-size: var(--size-xs); }
     pre { margin: var(--space-3) 0 0; padding: var(--space-3); overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--round-control); background: var(--color-surface); font-family: var(--font-mono); font-size: var(--size-xs); }
     details { margin-top: var(--space-3); }
-    summary { cursor: pointer; font-weight: 500; }
+    summary { padding-block: var(--space-1); cursor: pointer; font-weight: 500; }
     .demo-move { display: inline-block; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-field-border); border-radius: var(--round-control); background: var(--color-surface); }
     .demo-move.play { animation: rise var(--dur) var(--ease); }
     .demo-move.play.slow { animation-duration: var(--dur-fast); }
@@ -54,7 +54,7 @@
         <h2 id="h-marca">Marca</h2>
         <div class="grid2">
             <div class="card stack">
-                <div><span class="sign" style="font-size: 3.5rem"><span>fleet</span><span class="sign-due">due</span></span></div>
+                <div><span class="sign" style="font-size: clamp(2.5rem, 14vw, 3.5rem)"><span>fleet</span><span class="sign-due">due</span></span></div>
                 <p class="soft" style="margin:0">Placa de estrada em duas cores. Azul para a frota, amarelo para o que tem hora de voltar. Sempre em minúsculas.</p>
             </div>
             <div class="card stack">
@@ -82,7 +82,7 @@
                 <div style="font-size: var(--size-md)">Archivo 400, 16 px, corpo no celular. Ação, devolução, avaria.</div>
                 <div style="font-size: var(--size-sm)">Archivo 400, 14 px, corpo no desktop.</div>
                 <div style="font-size: var(--size-xs); font-weight: 500">Archivo 500, 12 px, rótulos de coluna.</div>
-                <div class="mono">IBM Plex Mono: ABC1D23 · 10/01/2027 10:00 · R$ 1.234,56</div>
+                <div class="mono">IBM Plex Mono: ABC1D23 · 10/01/2027 10:00 · R$&nbsp;1.234,56</div>
             </div>
             <div class="card stack">
                 <div class="row" aria-label="Espaços de 4 a 48 px">
@@ -111,6 +111,10 @@
                 <div class="row">
                     <span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC1D23</span></span>
                     <span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC-1234</span></span>
+                </div>
+                <div class="vehicle">
+                    <span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">DEF4G56</span></span>
+                    <span>Furgão de exemplo com nome comprido, teto alto e baú refrigerado</span>
                 </div>
                 <div class="row">
                     <span class="status status-reserved">Reservada</span>
