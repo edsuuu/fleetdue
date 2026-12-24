@@ -45,16 +45,22 @@ Conferida em 23/12/2026, depois da troca de nome, em macOS, sem janela. Cada cas
 
 | O que rodou | Resultado |
 |---|---|
-| `npx playwright test telas --project=chromium` | `70 passed (3.8m)` |
-| `npx playwright test telas --project=firefox` | `70 passed (4.3m)` |
-| `npx playwright test telas --project=webkit` | `69 passed`, 1 reprovado: o exemplo de campo cortado do autoteste, que no WebKit cabia por causa da letra padrão menor. Exemplo corrigido e repetido: passou |
-| `npx playwright test telas -g "site \|quebrada"`, com a mídia regravada | `18 passed (1.6m)`, 6 por motor |
-| `npx playwright test regras roteiro` | `6 passed (2.4m)`, só no Chromium |
-| `composer check` | `524 passed (5464 assertions)` |
+| `npx playwright test telas --workers=2`, rodada completa em 24/12/2026, depois de todas as correções | `219 passed (12.6m)`, saída 0: 73 em cada motor, nenhum reprovado, repetido ou pulado |
+| `npx playwright test regras roteiro`, com prints e vídeo regravados | `6 passed (4.6m)`, só no Chromium. Rodou antes da correção do nome do carro nos diálogos de manutenção e não foi repetido |
+| `composer check` | `530 passed (5474 assertions)`, saída 0; phpstan, pint e rector sem erro |
+| O caso do movimento com o CSS anterior à correção | reprovou nos três motores, com a etiqueta da legenda na lista |
 | Cópia do projeto com três defeitos no CSS: nome sobre a placa, frase cortada e link de 12 px | os 3 casos rodados reprovaram, cada um pelo defeito certo |
 | `E2E_PUBLICADA=1 npx playwright test telas -g "site "` | 5 de 5 reprovaram: a página no ar ainda é a versão anterior, com link de 17 px e design system rolando para o lado em 320 px |
 
-São 70 casos por motor: 55 telas e estados com dados cheios, 9 telas com o sistema vazio, 5 da página e do design system e 1 autoteste da medida. As imagens de 320, 375, 768 e 1440 px, nos dois temas, foram olhadas em folhas; as páginas longas, em trechos. Parte delas está em `docs/evidencias/design/`.
+São 73 casos por motor: 57 telas e estados com dados cheios, 9 telas com o sistema vazio, 5 da página e do design system, 1 do movimento da etiqueta "Atrasada" e 1 autoteste da medida. As imagens de 320, 375, 768 e 1440 px, nos dois temas, foram olhadas em folhas; as páginas longas, em trechos. Parte delas está em `docs/evidencias/design/`.
+
+A revisão independente achou o que segue. Os dois primeiros reprovaram antes da correção:
+
+- A etiqueta "Atrasada" da legenda animava ao abrir a página, e a barra sumia e voltava de uma vez. O caso novo confere quem se mexe na abertura e mede o corte da barra em quatro instantes.
+- "T-Cross" quebrava no hífen em Hoje, Disponibilidade e na ficha da reserva. A medida passou a cobrar marca e modelo, e os dados do teste têm 25 carros com esse nome. Remarcar e concluir manutenção também mostravam o nome solto; lá a cobrança é em `MaintenanceScreenTest.php`, porque a quebra só aparece em algumas larguras.
+- Faltavam dois estados de `/settings/security`: "Confirme o código" e a verificação ligada, com os códigos abertos. Os dois passam, sem mudança na tela.
+
+A medida ganhou duas exceções: nome de cliente que desceu para a linha escondida da barra, e movimento em diálogo fechado. No segundo caso o WebKit devolve o estilo antigo enquanto o diálogo está fechado; reaberto, ele vem sem movimento.
 
 O que as telas mostraram e foi corrigido está em [`decisoes.md`](decisoes.md), na seção "Telas em três motores".
 
