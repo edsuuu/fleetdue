@@ -10,7 +10,7 @@ Coisas reais que faltam. Antes de começar, abra uma issue para combinar o desen
 | Trocar o papel de um usuário sem desativar a conta | `app/Livewire/Users`, `tests/Feature/Users` | pequeno |
 | Linha do tempo que se atualiza sozinha | `app/Livewire/Availability/Timeline.php` | pequeno |
 | Alvo de toque de 44 px para barras curtas da linha do tempo no celular | `site/components.css`, `resources/views/components/timeline.blade.php` | médio |
-| Conferir as telas com leitor de tela, Safari, Firefox e zoom de 200% e corrigir o que aparecer | `resources/views` | médio |
+| Conferir as telas com leitor de tela, no Safari de um iPhone e com zoom de 200%, e corrigir o que aparecer | `resources/views` | médio |
 | Prorrogar contrato em aberto sem permitir sobreposição | `app/Services/RentalService.php`, `VehicleSchedule` | grande |
 | Extras da locação (cadeirinha, condutor adicional, proteções) | `app/Domain/RentalPricing.php` | grande |
 | Tarifa por temporada ou fim de semana | `app/Domain/RateSnapshot.php` | grande |

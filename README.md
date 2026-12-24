@@ -132,7 +132,7 @@ São três coisas, e as três são necessárias:
 - Não há prorrogação de contrato em aberto. Carro que passa do fim previsto fica como atrasado e fora de qualquer reserva até a devolução.
 - O texto do contrato e a cláusula de privacidade são modelo, sem revisão jurídica. O sistema ajuda a cumprir a LGPD; não substitui o encarregado.
 - Foto HEIC não é aceita. A orientação da foto só é corrigida em JPEG.
-- Vistoria não testada em celular físico nem com câmera real. Telas não testadas em Safari, Firefox e leitor de tela.
+- Vistoria não testada em celular físico nem com câmera real. Telas testadas em Chromium, Firefox e WebKit, de 320 a 1920 px; não testadas no Safari de verdade nem com leitor de tela.
 - PHP-FPM, proxy HTTPS e `TRUSTED_PROXIES` estão descritos acima e não foram testados.
 - Impressão do contrato conferida em PDF pelo Chromium, não em papel. O rodapé com rubricas e número da página depende de `@page` com caixas de margem; em navegador sem esse recurso ele não sai.
 - Anonimizar limpa o banco atual, não as cópias de segurança antigas.
@@ -142,6 +142,7 @@ São três coisas, e as três são necessárias:
 
 ```bash
 composer check                   # análise estática, estilo e testes
+npx playwright install && npm run e2e  # telas em três motores, regras e roteiro; precisa de ffmpeg
 bash bin/conferir-repo.sh        # clone limpo, instalação, testes, servidor, login e histórico
 ```
 

@@ -7,20 +7,26 @@ import { DatabaseSync } from 'node:sqlite';
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 
-export const URL_BASE = 'http://127.0.0.1:4580';
+// Cada worker do Playwright sobe o próprio servidor, na porta seguinte.
+export const PORTA = Number(process.env.E2E_PORTA ?? 4580) + Number(process.env.TEST_PARALLEL_INDEX ?? 0);
+export const URL_BASE = `http://127.0.0.1:${PORTA}`;
 
 /** Só abre a conexão: o fetch do Node 24 lança setTypeOfService EINVAL, fora do catch, se o servidor cai no meio. */
-function portaOcupada() {
+function portaOcupada(porta) {
     return new Promise((resolver) => {
-        const conexao = connect(4580, '127.0.0.1', () => {
+        const conexao = connect(porta, '127.0.0.1', () => {
             conexao.destroy();
             resolver(true);
         }).on('error', () => resolver(false));
     });
 }
 
-/** Sobe o fleetdue:servir com banco e storage temporários, que somem no fim. */
-export async function subirSistema() {
+/**
+ * Sobe o fleetdue:servir com banco e storage temporários, que somem no fim. Os dados são os do roteiro,
+ * "telas" (listas cheias e textos longos) ou "vazio" (só a conta do gerente).
+ */
+export async function subirSistema({ porta = PORTA, dados = 'roteiro' } = {}) {
+    const url = `http://127.0.0.1:${porta}`;
     const pasta = mkdtempSync(join(existsSync('/private/tmp') ? '/private/tmp' : tmpdir(), 'fleetdue-'));
     const storage = join(pasta, 'storage');
 
@@ -39,16 +45,22 @@ export async function subirSistema() {
     const php = (...args) => execFileSync('php', args, { env, stdio: 'pipe' });
 
     php('artisan', 'migrate', '--force');
-    php('artisan', 'db:seed', '--class=DemoSeeder', '--force');
-    php('tests/e2e/preparar.php');
 
-    if (await portaOcupada()) {
+    if (dados === 'vazio') {
+        php('artisan', 'db:seed', '--class=RolesSeeder', '--force');
+        php('artisan', 'tinker', '--execute', "App\\Models\\User::factory()->create(['name' => 'Gerente', 'email' => 'gerente@example.com', 'password' => 'demonstracao'])->assignRole('Gerente');");
+    } else {
+        php('artisan', 'db:seed', '--class=DemoSeeder', '--force');
+        php('tests/e2e/preparar.php', dados);
+    }
+
+    if (await portaOcupada(porta)) {
         rmSync(pasta, { recursive: true, force: true });
-        throw new Error('A porta 4580 já está ocupada.');
+        throw new Error(`A porta ${porta} já está ocupada.`);
     }
 
     // detached: o PHP sobe num processo filho, e o grupo inteiro é encerrado no fim.
-    const servidor = spawn('php', ['artisan', 'fleetdue:servir', '--host=127.0.0.1', '--port=4580', '--tries=0', '--no-reload'], { env, detached: true, stdio: 'ignore' });
+    const servidor = spawn('php', ['artisan', 'fleetdue:servir', '--host=127.0.0.1', `--port=${porta}`, '--tries=0', '--no-reload'], { env, detached: true, stdio: 'ignore' });
     const matar = () => {
         try {
             process.kill(-servidor.pid, 'SIGTERM');
@@ -58,9 +70,10 @@ export async function subirSistema() {
     };
     process.once('exit', matar);
 
-    await expect.poll(() => fetch(`${URL_BASE}/up`).then((resposta) => resposta.status, () => 0), { timeout: 20_000 }).toBe(200);
+    await expect.poll(() => fetch(`${url}/up`).then((resposta) => resposta.status, () => 0), { timeout: 20_000 }).toBe(200);
 
     return {
+        url,
         pasta,
         storage,
         consultar(sql, ...valores) {
@@ -81,7 +94,7 @@ export async function subirSistema() {
         async derrubar() {
             matar();
             // O próximo arquivo sobe outro servidor na mesma porta: espera este soltar.
-            await expect.poll(portaOcupada, { timeout: 10_000 }).toBe(false);
+            await expect.poll(() => portaOcupada(porta), { timeout: 10_000 }).toBe(false);
             rmSync(pasta, { recursive: true, force: true });
         },
     };

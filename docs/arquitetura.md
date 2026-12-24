@@ -18,7 +18,7 @@ Versões conferidas em 22/12/2026 (Packagist, npm) e resolvidas juntas com `comp
 | Pest / PHPUnit | 4.7.8 / 12.5.33 | mesma série do template |
 | Larastan / Pint / Rector | 3.16.0 / 1.33.0 / 2.9.4 | PHPStan no nível máximo |
 | SQLite | 3.54 (embutido no PHP) | WAL, índice parcial, gatilhos |
-| Playwright / axe | `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1 | só no roteiro E2E (T9) |
+| Playwright / axe | `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1 | roteiro gravado, regras e telas em `tests/e2e` |
 
 Base: cópia de `../template-laravel` (do dono, MIT), sem `.git`, `.env`, `.idea`, `composer.lock`, `pnpm-lock.yaml`, `create-project.sh` e `README.md`.
 

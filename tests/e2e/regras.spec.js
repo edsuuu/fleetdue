@@ -1,12 +1,12 @@
-/* O que o roteiro gravado não mostra: recusas, limites de foto, acesso, teclado, temas, 375 px e LGPD. */
+/* O que o roteiro gravado não mostra: recusas, limites de foto, acesso, teclado e LGPD. As telas estão em telas.spec.js. */
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { URL_BASE, auditar, campoData, cpfValido, entrar, enviarFotos, gerarFoto, graves, preencherVistoria, semRolagemLateral, subirSistema, vigiar } from './apoio.js';
+import { URL_BASE, campoData, cpfValido, entrar, enviarFotos, gerarFoto, preencherVistoria, subirSistema, vigiar } from './apoio.js';
 
 test.describe.configure({ mode: 'serial' });
 
-const registro = { pedidos: [], externos: [], errosDePagina: [], axe: [] };
+const registro = { pedidos: [], externos: [], errosDePagina: [] };
 let sistema;
 
 test.beforeAll(async () => {
@@ -15,7 +15,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
     mkdirSync('test-results', { recursive: true });
-    writeFileSync('test-results/evidencias-regras.json', JSON.stringify({ pedidos: registro.pedidos.length, externos: registro.externos, errosDePagina: registro.errosDePagina, axe: registro.axe }, null, 2));
+    writeFileSync('test-results/evidencias-regras.json', JSON.stringify({ pedidos: registro.pedidos.length, externos: registro.externos, errosDePagina: registro.errosDePagina }, null, 2));
     await sistema?.derrubar();
 });
 
@@ -63,51 +63,10 @@ test('visitante e atendente não passam da porta', async ({ browser }) => {
     await atendente.contexto.close();
 });
 
-test('telas: axe nos dois temas, 375 px sem rolagem lateral e nada externo', async ({ browser }) => {
-    const visitante = await abrir(browser);
-
-    for (const esquema of ['light', 'dark']) {
-        await visitante.pagina.emulateMedia({ colorScheme: esquema });
-
-        for (const rota of ['/login', '/forgot-password']) {
-            await visitante.pagina.goto(rota);
-            await auditar(visitante.pagina, `${rota} (${esquema})`, registro);
-        }
-    }
-
-    await visitante.contexto.close();
-
+test('o visualizador de logs abre para o gerente e não chama ninguém de fora', async ({ browser }) => {
+    // É tela do pacote opcodesio/log-viewer: fica fora de telas.spec.js, que mede as nossas.
     const { contexto, pagina } = await abrir(browser);
     await entrar(pagina);
-    const id = (sql) => sistema.consultar(sql)[0].id;
-    const reservada = id("select id from rentals where status = 'reserved' order by id");
-    const encerrada = id("select id from rentals where status = 'closed' order by id");
-    const atrasada = id("select id from rentals where status = 'open' and ends_at <= datetime('now', 'localtime')");
-    const rotas = ['/hoje', '/disponibilidade', '/locacoes', '/locacoes/nova', `/locacoes/${reservada}`, `/locacoes/${reservada}/retirada`, `/locacoes/${atrasada}/devolucao`, `/locacoes/${encerrada}`, `/locacoes/${encerrada}/contrato`, '/clientes', '/clientes/novo', '/clientes/1', '/frota', '/manutencoes', '/multas', '/tarifas', '/usuarios', '/settings/profile', '/settings/security', '/settings/appearance'];
-    const rolam = [];
-
-    for (const [largura, esquema] of [[1440, 'light'], [1440, 'dark'], [375, 'light'], [375, 'dark']]) {
-        await pagina.setViewportSize({ width: largura, height: 900 });
-        await pagina.emulateMedia({ colorScheme: esquema });
-
-        for (const rota of rotas) {
-            const resposta = await pagina.goto(rota);
-            await pagina.waitForLoadState('networkidle');
-            const status = resposta.status();
-            await auditar(pagina, `${rota} ${largura} (${esquema})${status === 200 ? '' : ` status ${status}`}`, registro);
-
-            if (!(await semRolagemLateral(pagina))) {
-                rolam.push(`${rota} ${largura} ${esquema}`);
-            }
-        }
-    }
-
-    console.log(`axe: ${rotas.length} telas em 1440 e 375 px, claro e escuro`);
-    console.log(`rolagem lateral: ${rolam.length === 0 ? 'nenhuma' : rolam.join(', ')}`);
-    expect.soft(rolam).toEqual([]);
-
-    // O visualizador de logs é do pacote opcodesio/log-viewer: fica fora do axe, mas não pode chamar ninguém de fora.
-    await pagina.setViewportSize({ width: 1280, height: 800 });
     expect((await pagina.goto('/log-viewer')).status()).toBe(200);
     await pagina.waitForLoadState('networkidle');
     await pagina.waitForTimeout(1500);
@@ -465,10 +424,9 @@ test('cliente, CNH vencida, limites de foto, um minuto, manutenção e LGPD', as
     await contexto.close();
 });
 
-test('nada externo, sem erro de script e sem violação grave no axe', () => {
+test('nada externo e sem erro de script', () => {
     console.log(`requisições: ${registro.pedidos.length}, externas: ${registro.externos.length}, erros de script: ${registro.errosDePagina.length}`);
     expect(registro.externos).toEqual([]);
     expect(registro.errosDePagina).toEqual([]);
-    expect(graves(registro)).toEqual([]);
     expect(registro.pedidos.every((url) => url.startsWith(URL_BASE))).toBe(true);
 });
