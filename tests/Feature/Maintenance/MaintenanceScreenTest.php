@@ -23,6 +23,15 @@ test('visitante vai para o login', function (string $route): void {
     $this->get(route($route))->assertRedirect(route('login'));
 })->with(['fleet.index', 'maintenances.index', 'fines.index']);
 
+test('modelo com hífen não quebra no assunto de remarcar e concluir', function (): void {
+    $this->vehicle->update(['brand' => 'Volkswagen', 'model' => 'T-Cross']);
+    $maintenance = Maintenance::factory()->for($this->vehicle)->create(['kind' => 'Revisão']);
+
+    $html = Livewire::test(Index::class)->call('edit', $maintenance->id)->html();
+
+    expect(preg_match_all('~<p class="soft">\s*Revisão, Volkswagen <span class="whitespace-nowrap">T-Cross</span>~u', $html))->toBe(2);
+});
+
 test('agenda, remarca, conclui e lista pela tela', function (): void {
     $component = Livewire::test(Index::class)
         ->call('create')

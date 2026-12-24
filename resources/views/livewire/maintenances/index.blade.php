@@ -97,7 +97,7 @@
 
                 <x-forms.textarea wire:model="description" label="Descrição (opcional)" rows="3" maxlength="500"></x-forms.textarea>
             @else
-                <p class="soft">{{ $subject }}</p>
+                <p class="soft"><x-vehicle-name :value="$subject" /></p>
             @endif
 
             <x-forms.input wire:model="starts_at" label="Início" type="datetime-local" />
@@ -112,7 +112,7 @@
 
     <x-dialog id="titulo-concluir" title="Concluir manutenção" when="$wire.dialog === 'complete'">
         <form wire:submit="complete" class="grid gap-4" novalidate>
-            <p class="soft">{{ $subject }}</p>
+            <p class="soft"><x-vehicle-name :value="$subject" /></p>
 
             <x-forms.input wire:model="cost" label="Custo (R$)" inputmode="decimal" autofocus />
             <x-forms.input wire:model="odometer_km" label="Quilometragem na saída da oficina" type="number" min="0" />
