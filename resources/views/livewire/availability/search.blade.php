@@ -29,7 +29,7 @@
                 <x-table label="Carros livres" :columns="['Veículo', 'Placa', 'Categoria', 'Valor estimado', 'Ação']">
                     @foreach ($results as $result)
                         <tr wire:key="free-{{ $result['id'] }}">
-                            <td data-label="Veículo">{{ $result['name'] }}</td>
+                            <td data-label="Veículo"><x-vehicle-name :value="$result['name']" /></td>
                             <td data-label="Placa"><x-plate :value="$result['plate']" /></td>
                             <td data-label="Categoria">{{ $result['category'] }}</td>
                             <td data-label="Valor estimado">

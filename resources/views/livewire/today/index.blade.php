@@ -31,7 +31,7 @@
                                 <a href="{{ $row['url'] }}" wire:navigate class="agenda-row">
                                     <x-plate :value="$row['plate']" />
                                     <span class="agenda-text">
-                                        <strong>{{ $row['title'] }}</strong>
+                                        <strong><x-vehicle-name :value="$row['title']" /></strong>
                                         <span class="soft">{{ $row['detail'] }}</span>
                                         @if (! is_null($row['note']))
                                             <span class="agenda-note">{{ $row['note'] }}</span>

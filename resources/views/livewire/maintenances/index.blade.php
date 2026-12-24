@@ -15,7 +15,7 @@
                     <li class="vehicle" wire:key="due-{{ $vehicle['id'] }}">
                         <x-plate :value="$vehicle['plate']" />
                         <span class="grid">
-                            <span>{{ $vehicle['name'] }}</span>
+                            <span><x-vehicle-name :value="$vehicle['name']" /></span>
                             <span class="soft"><span class="mono">{{ $vehicle['odometer'] }}&nbsp;km</span>, revisão em <span class="mono">{{ $vehicle['next_service'] }}&nbsp;km</span></span>
                         </span>
                     </li>
@@ -42,7 +42,7 @@
             @foreach ($maintenances as $maintenance)
                 <tr wire:key="maintenance-{{ $maintenance['id'] }}">
                     <td data-label="Placa"><x-plate :value="$maintenance['plate']" /></td>
-                    <td data-label="Veículo">{{ $maintenance['vehicle'] }}</td>
+                    <td data-label="Veículo"><x-vehicle-name :value="$maintenance['vehicle']" /></td>
                     <td data-label="Serviço">
                         <span class="grid">
                             <strong>{{ $maintenance['kind'] }}</strong>

@@ -49,7 +49,7 @@
                 <h2>Veículo</h2>
                 <dl class="contract-facts">
                     <div><dt>Placa</dt><dd class="mono">{{ $vehicle['plate'] }}</dd></div>
-                    <div><dt>Modelo</dt><dd>{{ $vehicle['name'] }}</dd></div>
+                    <div><dt>Modelo</dt><dd><x-vehicle-name :value="$vehicle['name']" /></dd></div>
                     <div><dt>Ano e cor</dt><dd>{{ $vehicle['year'] }}, {{ $vehicle['color'] }}</dd></div>
                     <div><dt>Categoria</dt><dd>{{ $vehicle['category'] }}</dd></div>
                 </dl>

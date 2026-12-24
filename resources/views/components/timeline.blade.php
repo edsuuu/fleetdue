@@ -29,7 +29,7 @@
             <li class="timeline-row" wire:key="timeline-{{ $row['vehicle_id'] }}">
                 <span class="timeline-label">
                     <x-plate :value="$row['plate']" />
-                    <span class="timeline-name">{{ $row['name'] }}@if ($row['inactive']) <span class="soft">(inativo)</span>@endif</span>
+                    <span class="timeline-name"><x-vehicle-name :value="$row['name']" />@if ($row['inactive']) <span class="soft">(inativo)</span>@endif</span>
                 </span>
                 <div class="timeline-track">
                     <span class="timeline-now" style="--at: {{ $now }}" aria-hidden="true"></span>

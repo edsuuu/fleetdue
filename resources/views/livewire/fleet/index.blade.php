@@ -30,7 +30,7 @@
                     <td data-label="Placa"><x-plate :value="$vehicle['plate']" /></td>
                     <td data-label="Veículo">
                         <span class="grid">
-                            <strong>{{ $vehicle['name'] }}</strong>
+                            <strong><x-vehicle-name :value="$vehicle['name']" /></strong>
                             <span class="soft">{{ $vehicle['detail'] }}</span>
                         </span>
                     </td>

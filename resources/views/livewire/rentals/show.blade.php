@@ -30,7 +30,7 @@
         </div>
         <div>
             <dt>Veículo</dt>
-            <dd class="vehicle"><x-plate :value="$rental['plate']" /> <span>{{ $rental['vehicle'] }}, {{ $rental['category'] }}</span></dd>
+            <dd class="vehicle"><x-plate :value="$rental['plate']" /> <span><x-vehicle-name :value="$rental['vehicle'].', '.$rental['category']" /></span></dd>
         </div>
         <div>
             <dt>Início</dt>
