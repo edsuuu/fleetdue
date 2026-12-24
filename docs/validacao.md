@@ -10,8 +10,9 @@ Esta é a terceira conferência do mesmo dia, refeita do zero sobre o commit `49
 
 ```bash
 composer setup
-PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium   # uma vez, fica em node_modules
-npm run e2e                                                  # porta 4580 livre; precisa de ffmpeg
+npx playwright install    # uma vez: Chromium, Firefox e WebKit
+npx playwright test telas # só as telas, nos três motores
+npm run e2e               # telas, regras e roteiro; portas 4580, 4581, 4584 e 4585 livres; precisa de ffmpeg
 php artisan test
 ```
 
@@ -37,6 +38,25 @@ Conferida em 23/12/2026, depois da validação acima, com o nome, a marca e a p�
 | Prints e quadros do vídeo de `site/midia` | nenhum mostra o nome ou a marca anterior |
 
 `git grep -i` do nome antigo ainda acha a palavra "locadora", só como a empresa que aluga carros. A lista está em [`decisoes.md`](decisoes.md), na seção "Nome novo".
+
+## Telas em três motores
+
+Conferida em 23/12/2026, depois da troca de nome, em macOS, sem janela. Cada caso abre uma tela ou estado e mede em 320, 375, 768, 1024, 1440 e 1920 px, nos dois temas, com e sem movimento reduzido: 24 medidas. O axe roda em 375 e 1440 px.
+
+| O que rodou | Resultado |
+|---|---|
+| `npx playwright test telas --project=chromium` | `70 passed (3.8m)` |
+| `npx playwright test telas --project=firefox` | `70 passed (4.3m)` |
+| `npx playwright test telas --project=webkit` | `69 passed`, 1 reprovado: o exemplo de campo cortado do autoteste, que no WebKit cabia por causa da letra padrão menor. Exemplo corrigido e repetido: passou |
+| `npx playwright test telas -g "site \|quebrada"`, com a mídia regravada | `18 passed (1.6m)`, 6 por motor |
+| `npx playwright test regras roteiro` | `6 passed (2.4m)`, só no Chromium |
+| `composer check` | `524 passed (5464 assertions)` |
+| Cópia do projeto com três defeitos no CSS: nome sobre a placa, frase cortada e link de 12 px | os 3 casos rodados reprovaram, cada um pelo defeito certo |
+| `E2E_PUBLICADA=1 npx playwright test telas -g "site "` | 5 de 5 reprovaram: a página no ar ainda é a versão anterior, com link de 17 px e design system rolando para o lado em 320 px |
+
+São 70 casos por motor: 55 telas e estados com dados cheios, 9 telas com o sistema vazio, 5 da página e do design system e 1 autoteste da medida. As imagens de 320, 375, 768 e 1440 px, nos dois temas, foram olhadas em folhas; as páginas longas, em trechos. Parte delas está em `docs/evidencias/design/`.
+
+O que as telas mostraram e foi corrigido está em [`decisoes.md`](decisoes.md), na seção "Telas em três motores".
 
 ## Fora do E2E
 
@@ -112,7 +132,8 @@ A página usava `notice-error`, classe que não existe; agora usa `notice-danger
 ## Não testado
 
 - Celular físico, câmera real, HEIC, e a vistoria pela rede local (`--host=0.0.0.0`).
-- Safari, Firefox, leitor de tela e impressão em papel.
+- Safari de verdade (o teste usa o motor WebKit do Playwright), leitor de tela, zoom de 200% e impressão em papel.
+- O job `telas` do CI, no Linux: escrito e ainda não executado.
 - PHP 8.5, Windows e Linux.
 - Produção: PHP-FPM, proxy HTTPS, `TRUSTED_PROXIES` e domínio real.
-- CI, GitHub Pages e clone pela URL do GitHub: o repositório não foi publicado.
+- CI e clone pela URL do GitHub.

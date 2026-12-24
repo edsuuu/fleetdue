@@ -442,3 +442,30 @@ Os prints das tarefas T2 a T8 mostravam a marca anterior e saíram. Os novos est
 ### E2E no Node 24
 
 O `fetch` do Node 24 lança `setTypeOfService EINVAL` fora do `catch` quando o servidor cai no meio da conexão, e isso reprovava um teste às vezes, ao derrubar o servidor. A espera pela porta livre agora abre só um socket.
+
+## Telas em três motores
+
+Pedido do dono em 23/12/2026: todo projeto web responsivo e testado no Playwright, inclusive a página do GitHub.
+
+- `tests/e2e/telas.spec.js` abre cada tela e estado em Chromium, Firefox e WebKit. Uma abertura vale para três larguras (com toque: 320, 375 e 768 px; com mouse: 1024, 1440 e 1920 px), e cada largura é medida nos dois temas, com e sem `prefers-reduced-motion`. O axe roda em 375 e 1440 px.
+- A conferência antiga de axe e 375 px em `regras.spec.js` saiu: a nova cobre as mesmas telas. O visualizador de logs ficou lá, porque é tela de pacote.
+- `preparar.php telas` completa o banco com frota cheia, nome longo, valor de sete dígitos, reservas de uma hora e contas em cada estado. O roteiro gravado continua com os dados curtos.
+- `npm run e2e` roda tudo. O CI roda só `telas`, em um job para os três motores, porque preparar o projeto custa mais do que trocar de navegador. O roteiro grava vídeo e fica fora do CI.
+- Navegadores no cache padrão do Playwright, não mais em `node_modules`. `E2E_PORTA` muda a porta (padrão 4580); com dois processos são usadas também a seguinte e as duas a partir de +4.
+- No macOS o Firefox não abre se não puder criar pastas em `~/Library`. O teste dá a ele uma casa em `test-results/firefox`.
+- `E2E_PUBLICADA=1` troca os arquivos de `site/` pela página que está no ar.
+
+### Exceções da medida
+
+- Nome do cliente ou serviço cortado dentro da barra da linha do tempo: o texto inteiro está no rótulo da barra e em "Ver em tabela".
+- Barra de poucas horas com menos de 24 px: a mesma ação está em "Ver em tabela". Alargar a barra mostraria um período errado.
+- Botão de ver a senha dentro do campo e link no meio de frase: ficam fora da regra de sobreposição e de alvo.
+- Palavra com mais de 20 letras, e-mail e endereço podem quebrar no meio.
+- Com diálogo, menu ou aviso aberto, só ele é cobrado; o que está atrás não recebe toque.
+
+### O que mudou no desenho
+
+- `select` com seta própria: com a aparência nativa o WebKit ignora a altura e a lista ficava com 22 px.
+- Placa e nome do carro em duas colunas (`.vehicle`): o nome comprido quebra na coluna dele, não embaixo da placa.
+- Na página, a barra "Atrasada" só estica quando a hora passa na frente de quem olha. Ao abrir, ela já está no lugar.
+- Link com área de toque maior, sem mudar o texto. Recibo desce o valor quando ele não cabe ao lado. Contagens de "Hoje" em quatro colunas no tablet.
