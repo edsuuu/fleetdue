@@ -21,13 +21,13 @@ h3 { margin: 0; font-size: var(--size-lg); }
 .frota .timeline-bar { transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
 .frota .timeline-bar:hover { border-width: 1px; }
 .frota .duas-faixas { grid-template-rows: repeat(2, 2rem); }
-/* Só estica quando o tempo passa da hora na frente da pessoa. Ao abrir, a barra já atrasada fica parada. */
+/* Só a barra estica, na hora em que o carro passa do combinado. A etiqueta da legenda não se mexe. */
 .frota .status-late { border-width: 2px; }
-.frota.anda .status-late { animation: estica .5s var(--ease); }
+.frota.anda .timeline-bar.status-late { animation: estica .5s var(--ease); }
 .frota .agora { display: grid; font-size: var(--size-md); line-height: 1.2; white-space: nowrap; }
 .frota .agora .soft { font-size: var(--size-xs); }
 .frota [hidden], .btn[aria-pressed='true'] .toca, .btn[aria-pressed='false'] .para { display: none; }
-@keyframes estica { from { clip-path: inset(0 90% 0 0); } }
+@keyframes estica { from { clip-path: inset(0 90% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 @media (pointer: coarse) {
     .frota .duas-faixas { grid-template-rows: repeat(2, var(--touch-target)); }
