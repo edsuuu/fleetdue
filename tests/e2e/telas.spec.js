@@ -7,6 +7,7 @@
  * Uso: npx playwright test telas            E2E_PRINTS=pasta guarda as imagens (só no Chromium)
  *      E2E_PUBLICADA=1 npx playwright test telas -g site    confere a página que está no ar
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
@@ -133,10 +134,13 @@ async function medir() {
             const trecho = `"${no.data.trim().replace(/\s+/g, ' ').slice(0, 40)}" em ${nome(pai).split(' ')[0]}`;
             let rolado = false;
 
+            // O nome que não coube na barra da agenda desce para uma linha que não aparece.
+            const cortado = pai.closest('.timeline-who') && cortes.some(({ caixa }) => miolo.top >= caixa.bottom - 2);
+
             for (const { dono, caixa, estilo } of cortes) {
                 const rola = (eixo) => ['auto', 'scroll'].includes(eixo);
 
-                if (r.left < caixa.left - 1 || miolo.right > caixa.right + 1) {
+                if (!cortado && (r.left < caixa.left - 1 || miolo.right > caixa.right + 1)) {
                     problemas.add(`texto cortado na largura: ${trecho}`);
                 }
 
@@ -152,11 +156,9 @@ async function medir() {
                 }
             }
 
-            if (r.left < -1 || miolo.right > largura + 1) {
+            if (!cortado && (r.left < -1 || miolo.right > largura + 1)) {
                 problemas.add(`texto fora da tela: ${trecho}, ${px(r.left)} a ${px(r.right)}`);
             }
-
-            const cortado = pai.closest('.timeline-who') && cortes.some(({ caixa }) => miolo.top >= caixa.bottom - 2);
 
             if (!cortado) {
                 textos.push({ no, pai, ...miolo, trecho, camada: camada(pai), rolado });
@@ -165,8 +167,11 @@ async function medir() {
 
         if (linhas.length > 1) {
             for (const { 0: palavra, index } of no.data.matchAll(/\S+/g)) {
-                // Exceção: e-mail, endereço e palavra com mais de 20 letras não têm onde quebrar.
-                if (palavra.length > 20 || /[@/\\:-]/.test(palavra)) {
+                // Exceção: e-mail, endereço e palavra com mais de 20 letras não têm onde quebrar, e palavra
+                // comum pode quebrar no hífen. Marca e modelo de carro, não.
+                const carro = /^(T-Cross|Mercedes-Benz)/.test(palavra);
+
+                if (palavra.length > 20 || (!carro && /[@/\\:-]/.test(palavra))) {
                     continue;
                 }
 
@@ -263,7 +268,8 @@ async function medir() {
     }
 
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        for (const elemento of document.querySelectorAll('*')) {
+        // Só o que está na tela: em diálogo fechado o WebKit devolve o estilo de antes da troca de preferência.
+        for (const elemento of [...document.querySelectorAll('*')].filter((e) => e.checkVisibility())) {
             for (const pseudo of [null, '::before', '::after']) {
                 const estilo = getComputedStyle(elemento, pseudo);
 
@@ -286,6 +292,26 @@ const assentar = (pagina) => pagina.evaluate(async () => {
     await Promise.all(document.getAnimations().filter((a) => a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})));
 });
 
+/** Responde o endereço da página publicada com os arquivos de site/. */
+const servirPagina = (contexto) => contexto.route(`${SITE}**`, (pedido) => {
+    const arquivo = join('site', new URL(pedido.request().url()).pathname.replace('/fleetdue/', '') || 'index.html');
+    const trecho = pedido.request().headers().range?.match(/^bytes=(\d+)-(\d*)$/);
+
+    if (!existsSync(arquivo)) {
+        return pedido.fulfill({ status: 404 });
+    }
+
+    if (!trecho) {
+        return pedido.fulfill({ path: arquivo });
+    }
+
+    // O navegador pede o vídeo em pedaços, como o GitHub Pages responde.
+    const bytes = readFileSync(arquivo);
+    const fim = trecho[2] === '' ? bytes.length - 1 : Number(trecho[2]);
+
+    return pedido.fulfill({ status: 206, contentType: 'video/mp4', headers: { 'accept-ranges': 'bytes', 'content-range': `bytes ${trecho[1]}-${fim}/${bytes.length}` }, body: bytes.subarray(Number(trecho[1]), fim + 1) });
+});
+
 /** Abre a tela uma vez por tipo de aparelho e mede em todas as larguras, temas e preferências de movimento. */
 async function conferir({ browser, browserName, sistema, sessoes }, { nome, rota, conta = 'gerente@example.com', preparar, semScript = false, recarregar = false, status = 200 }) {
     const problemas = new Map();
@@ -303,24 +329,7 @@ async function conferir({ browser, browserName, sistema, sessoes }, { nome, rota
         }
 
         if (!sistema && !process.env.E2E_PUBLICADA) {
-            await contexto.route(`${SITE}**`, (pedido) => {
-                const arquivo = join('site', new URL(pedido.request().url()).pathname.replace('/fleetdue/', '') || 'index.html');
-                const trecho = pedido.request().headers().range?.match(/^bytes=(\d+)-(\d*)$/);
-
-                if (!existsSync(arquivo)) {
-                    return pedido.fulfill({ status: 404 });
-                }
-
-                if (!trecho) {
-                    return pedido.fulfill({ path: arquivo });
-                }
-
-                // O navegador pede o vídeo em pedaços, como o GitHub Pages responde.
-                const bytes = readFileSync(arquivo);
-                const fim = trecho[2] === '' ? bytes.length - 1 : Number(trecho[2]);
-
-                return pedido.fulfill({ status: 206, contentType: 'video/mp4', headers: { 'accept-ranges': 'bytes', 'content-range': `bytes ${trecho[1]}-${fim}/${bytes.length}` }, body: bytes.subarray(Number(trecho[1]), fim + 1) });
-            });
+            await servirPagina(contexto);
         }
 
         if (semScript) {
@@ -419,7 +428,20 @@ const confirmarSenha = async (pagina) => {
         await pagina.getByLabel(/senha/i).first().fill('demonstracao');
         await pagina.locator('form button[type=submit]').first().click();
         await pagina.waitForURL('**/settings/security');
+        // Antes de o Livewire ligar os botões, o clique se perde.
+        await pagina.waitForLoadState('networkidle');
     }
+};
+
+/** Abre o diálogo da verificação e vai até "Confirme o código". Devolve a chave do aplicativo autenticador. */
+const pedirCodigo = async (pagina) => {
+    const dialogo = pagina.getByRole('dialog');
+    await clicar('Ligar verificação')(pagina);
+    const chave = await dialogo.getByLabel('Ou digite a chave no aplicativo').inputValue();
+    await dialogo.getByRole('button', { name: 'Continuar' }).click();
+    await expect(dialogo.getByRole('heading', { name: 'Confirme o código' })).toBeVisible();
+
+    return chave;
 };
 
 const TELAS = [
@@ -591,6 +613,30 @@ const TELAS = [
             await expect(pagina.getByRole('dialog').locator('.qr svg')).toBeVisible();
         },
     },
+    {
+        nome: 'seguranca-confirmar-codigo', rota: '/settings/security', async preparar(pagina) {
+            await confirmarSenha(pagina);
+            await pedirCodigo(pagina);
+        },
+    },
+    {
+        // Conta só deste caso: ligada a verificação, a entrada dela passa a pedir o código.
+        nome: 'seguranca-codigos-de-recuperacao', rota: '/settings/security', conta: 'verificacao@example.com', async preparar(pagina) {
+            await confirmarSenha(pagina);
+
+            // O segundo aparelho encontra a verificação já ligada.
+            if (await pagina.getByRole('button', { name: 'Ligar verificação', exact: true }).isVisible()) {
+                const chave = await pedirCodigo(pagina);
+                await pagina.getByLabel('Código de 6 dígitos').fill(execFileSync('php', ['-r', 'require "vendor/autoload.php"; echo (new PragmaRX\\Google2FA\\Google2FA)->getCurrentOtp($argv[1]);', chave]).toString());
+                await clicar('Confirmar')(pagina);
+            }
+
+            await expect(pagina.getByRole('button', { name: 'Desligar verificação' })).toBeVisible();
+            await clicar('Ver códigos')(pagina);
+            await expect(pagina.locator('.codes li').first()).toBeVisible();
+            await expect(pagina.getByRole('button', { name: 'Gerar novos' })).toBeVisible();
+        },
+    },
 ];
 
 for (const tela of TELAS) {
@@ -614,6 +660,50 @@ for (const pagina of PAGINAS) {
     test(`site ${pagina.nome}`, async ({ browser, browserName }) => conferir({ browser, browserName }, { ...pagina, conta: null, recarregar: true }));
 }
 
+test('site movimento da etiqueta Atrasada', async ({ page }) => {
+    await page.addInitScript(() => {
+        window.animadas = [];
+        document.addEventListener('animationstart', ({ animationName, target }) => animationName === 'estica' && window.animadas.push(target.className));
+    });
+
+    if (!process.env.E2E_PUBLICADA) {
+        await servirPagina(page.context());
+    }
+
+    await page.goto(SITE);
+    await expect(page.locator('#agora')).toHaveText('qua 06/01 10:00');
+
+    // Na abertura o tempo anda até quarta e só o carro que passa da hora se mexe, uma vez. A legenda fica parada.
+    expect(await page.evaluate(() => window.animadas)).toEqual(['timeline-bar status-late']);
+    expect(await page.locator('.timeline-legend .status-late').evaluateAll((etiquetas) => etiquetas.flatMap((etiqueta) => etiqueta.getAnimations()).length)).toBe(0);
+
+    // A barra cresce aos poucos: no meio do caminho o corte está entre o começo e o fim.
+    const corte = await page.evaluate(() => {
+        const regua = document.getElementById('hora');
+
+        for (const hora of [41, 42]) {
+            regua.value = hora;
+            regua.dispatchEvent(new Event('input'));
+            document.body.getBoundingClientRect();
+        }
+
+        const barra = document.querySelector('.timeline-bar.status-late');
+        const [movimento] = barra.getAnimations().filter(({ animationName }) => animationName === 'estica');
+        movimento.pause();
+
+        return [0, 100, 250, 400].map((instante) => {
+            movimento.currentTime = instante;
+
+            return Number(getComputedStyle(barra).clipPath.match(/([\d.]+)%/)?.[1] ?? 0);
+        });
+    });
+    expect(corte[0]).toBe(90);
+    expect(corte[1]).toBeLessThan(corte[0]);
+    expect(corte[2]).toBeLessThan(corte[1]);
+    expect(corte[3]).toBeLessThan(corte[2]);
+    expect(corte[3]).toBeGreaterThan(0);
+});
+
 test('a medida reprova página quebrada de propósito', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     const reprova = async (corpo, esperado) => {
@@ -626,6 +716,7 @@ test('a medida reprova página quebrada de propósito', async ({ page }) => {
     await reprova('<p style="width:60px;overflow:hidden;white-space:nowrap">Oficina atrasada</p>', /texto cortado na largura/);
     await reprova('<p style="height:20px;overflow:hidden">Uma frase<br>e a segunda linha</p>', /texto cortado na altura/);
     await reprova('<p style="width:60px;overflow-wrap:anywhere">Manutenção</p>', /palavra partida/);
+    await reprova('<p style="width:110px">Volkswagen T-Cross</p>', /palavra partida/);
     await reprova('<p>Fiat Mobi</p><p style="margin-top:-38px">ABC1D23</p>', /textos sobrepostos/);
     await reprova('<p>Fiat Mobi</p><button style="position:absolute;top:10px;left:20px;height:30px">ok</button>', /texto sob outra peça/);
     await reprova('<button style="height:30px">um</button><button style="height:30px;margin-left:-20px">dois</button>', /peças sobrepostas/);

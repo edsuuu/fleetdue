@@ -460,12 +460,13 @@ Pedido do dono em 23/12/2026: todo projeto web responsivo e testado no Playwrigh
 - Nome do cliente ou serviço cortado dentro da barra da linha do tempo: o texto inteiro está no rótulo da barra e em "Ver em tabela".
 - Barra de poucas horas com menos de 24 px: a mesma ação está em "Ver em tabela". Alargar a barra mostraria um período errado.
 - Botão de ver a senha dentro do campo e link no meio de frase: ficam fora da regra de sobreposição e de alvo.
-- Palavra com mais de 20 letras, e-mail e endereço podem quebrar no meio.
+- Palavra com mais de 20 letras, e-mail e endereço podem quebrar no meio, e palavra comum pode quebrar no hífen. Marca e modelo de carro, não.
 - Com diálogo, menu ou aviso aberto, só ele é cobrado; o que está atrás não recebe toque.
 
 ### O que mudou no desenho
 
 - `select` com seta própria: com a aparência nativa o WebKit ignora a altura e a lista ficava com 22 px.
 - Placa e nome do carro em duas colunas (`.vehicle`): o nome comprido quebra na coluna dele, não embaixo da placa.
-- Na página, a barra "Atrasada" só estica quando a hora passa na frente de quem olha. Ao abrir, ela já está no lugar.
+- Na página, só a barra do carro estica, uma vez, quando a hora passa do combinado. Isso acontece também na abertura, porque o tempo anda sozinho de segunda até quarta às 10:00. A etiqueta "Atrasada" da legenda não se mexe. Antes a regra pegava as duas, e o corte sumia de uma vez em vez de abrir aos poucos.
+- Marca e modelo com hífen não quebram no meio ("T-Cross", "Mercedes-Benz"). O componente `x-vehicle-name` prende a palavra de até 13 letras. O hífen continua o comum, e não o caractere que não quebra: assim a busca do navegador e o texto copiado seguem funcionando.
 - Link com área de toque maior, sem mudar o texto. Recibo desce o valor quando ele não cabe ao lado. Contagens de "Hoje" em quatro colunas no tablet.

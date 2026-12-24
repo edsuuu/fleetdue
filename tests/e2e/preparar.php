@@ -70,12 +70,13 @@ $person = Customer::factory()->create([
 ]);
 Customer::factory()->count(30)->create();
 User::factory()->withTwoFactor()->create(['name' => 'Conta com Duas Etapas', 'email' => 'duas-etapas@example.com', 'password' => 'demonstracao'])->assignRole('Atendente');
+User::factory()->create(['name' => 'Conta que Liga as Duas Etapas', 'email' => 'verificacao@example.com', 'password' => 'demonstracao'])->assignRole('Atendente');
 User::factory()->create(['name' => $person->name, 'email' => $person->email, 'deactivated_at' => now()])->assignRole('Atendente');
 
 $category = Category::factory()->create(['name' => 'Utilitário de carga com baú refrigerado e plataforma', 'extra_km_cents' => 123_456, 'fuel_eighth_cents' => 1_234_567]);
 $category->rateTiers()->where('min_days', 1)->update(['daily_cents' => 123_456_789]);
 $van = Vehicle::factory()->for($category)->create(['brand' => 'Mercedes-Benz', 'model' => 'Sprinter Furgão 417 CDI Extra Longo Teto Alto', 'color' => 'Branco polar perolizado', 'odometer_km' => 1_234_567, 'next_service_km' => 1_234_000]);
-$fleet = Vehicle::factory()->count(24)->for($category)->sequence(fn ($sequence): array => ['model' => 'Argo '.$sequence->index])->create();
+$fleet = Vehicle::factory()->count(24)->for($category)->sequence(fn ($sequence): array => ['brand' => 'Volkswagen', 'model' => 'T-Cross '.$sequence->index])->create();
 $fleet[0]->update(['active' => false]);
 
 // Na rua, com fotos, legenda e observação longas.
