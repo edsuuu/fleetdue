@@ -716,7 +716,8 @@ test('a medida reprova página quebrada de propósito', async ({ page }) => {
     await reprova('<p style="width:60px;overflow:hidden;white-space:nowrap">Oficina atrasada</p>', /texto cortado na largura/);
     await reprova('<p style="height:20px;overflow:hidden">Uma frase<br>e a segunda linha</p>', /texto cortado na altura/);
     await reprova('<p style="width:60px;overflow-wrap:anywhere">Manutenção</p>', /palavra partida/);
-    await reprova('<p style="width:110px">Volkswagen T-Cross</p>', /palavra partida/);
+    // min-content parte no hífen em qualquer fonte; largura em px dependia da letra de cada sistema.
+    await reprova('<p style="width:min-content">T-Cross</p>', /palavra partida/);
     await reprova('<p>Fiat Mobi</p><p style="margin-top:-38px">ABC1D23</p>', /textos sobrepostos/);
     await reprova('<p>Fiat Mobi</p><button style="position:absolute;top:10px;left:20px;height:30px">ok</button>', /texto sob outra peça/);
     await reprova('<button style="height:30px">um</button><button style="height:30px;margin-left:-20px">dois</button>', /peças sobrepostas/);
