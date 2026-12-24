@@ -50,7 +50,8 @@ Conferida em 23/12/2026, depois da troca de nome, em macOS, sem janela. Cada cas
 | `composer check` | `530 passed (5474 assertions)`, saída 0; phpstan, pint e rector sem erro |
 | O caso do movimento com o CSS anterior à correção | reprovou nos três motores, com a etiqueta da legenda na lista |
 | Cópia do projeto com três defeitos no CSS: nome sobre a placa, frase cortada e link de 12 px | os 3 casos rodados reprovaram, cada um pelo defeito certo |
-| `E2E_PUBLICADA=1 npx playwright test telas -g "site "` | 5 de 5 reprovaram: a página no ar ainda é a versão anterior, com link de 17 px e design system rolando para o lado em 320 px |
+| `E2E_PUBLICADA=1 npx playwright test telas -g "site "` | `18 passed (1.4m)` em 24/12/2026, contra a página publicada: 6 em cada motor. Antes do envio, a versão anterior reprovava nos 5 casos que havia |
+| Job `telas` do CI, em Ubuntu, 24/12/2026 | `219 passed (13.1m)`. A primeira execução deu 217 de 219: o autoteste tinha um exemplo que só quebrava a palavra com a letra do Mac, e foi trocado por um que independe da fonte |
 
 São 73 casos por motor: 57 telas e estados com dados cheios, 9 telas com o sistema vazio, 5 da página e do design system, 1 do movimento da etiqueta "Atrasada" e 1 autoteste da medida. As imagens de 320, 375, 768 e 1440 px, nos dois temas, foram olhadas em folhas; as páginas longas, em trechos. Parte delas está em `docs/evidencias/design/`.
 
@@ -139,7 +140,6 @@ A página usava `notice-error`, classe que não existe; agora usa `notice-danger
 
 - Celular físico, câmera real, HEIC, e a vistoria pela rede local (`--host=0.0.0.0`).
 - Safari de verdade (o teste usa o motor WebKit do Playwright), leitor de tela, zoom de 200% e impressão em papel.
-- O job `telas` do CI, no Linux: escrito e ainda não executado.
-- PHP 8.5, Windows e Linux.
+- Windows. No Linux e no PHP 8.5, só o que o CI roda: `composer check` e `telas`.
 - Produção: PHP-FPM, proxy HTTPS, `TRUSTED_PROXIES` e domínio real.
-- CI e clone pela URL do GitHub.
+- Clone pela URL do GitHub.
