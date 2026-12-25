@@ -470,3 +470,16 @@ Pedido do dono em 23/12/2026: todo projeto web responsivo e testado no Playwrigh
 - Na página, só a barra do carro estica, uma vez, quando a hora passa do combinado. Isso acontece também na abertura, porque o tempo anda sozinho de segunda até quarta às 10:00. A etiqueta "Atrasada" da legenda não se mexe. Antes a regra pegava as duas, e o corte sumia de uma vez em vez de abrir aos poucos.
 - Marca e modelo com hífen não quebram no meio ("T-Cross", "Mercedes-Benz"). O componente `x-vehicle-name` prende a palavra de até 13 letras. O hífen continua o comum, e não o caractere que não quebra: assim a busca do navegador e o texto copiado seguem funcionando.
 - Link com área de toque maior, sem mudar o texto. Recibo desce o valor quando ele não cabe ao lado. Contagens de "Hoje" em quatro colunas no tablet.
+
+## Painel novo
+
+Pedido do dono em 24/12/2026: cada projeto com desenho próprio. O plano está em `docs/plano.md`.
+
+### Plano
+
+- O plano do produto, já cumprido, passou a se chamar `docs/plano-produto.md`. `docs/plano.md` é o do painel novo.
+- Ficam os sete contadores que já existem, e não os cinco da ficha: cada um é um número com teste.
+- A conta da pessoa (configurações e sair) entra no menu de cadastros: sem barra lateral não há outro lugar.
+- A locação tocada abre na rota dela, com a faixa do carro em cima, em vez de virar estado do painel.
+- No painel, a régua da hora só marca o que vence até a hora escolhida. O estado gravado e os contadores não mudam.
+- Nenhuma migration, tabela ou regra de negócio muda.

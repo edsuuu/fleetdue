@@ -1,288 +1,287 @@
-# fleetdue: plano de implementação
+# fleetdue: plano do painel novo
 
-> Para quem executa: use `superpowers:subagent-driven-development` ou `superpowers:executing-plans`, tarefa por tarefa, com teste primeiro. Leia antes `docs/objetivo.md` e `docs/arquitetura.md`: este plano parte deles e não repete o que está lá.
+Escrito em 25/12/2026. O plano do produto, já cumprido, está em `docs/plano-produto.md`.
 
-**Objetivo:** a locadora controla da reserva à devolução, com a garantia de que um veículo nunca tem duas ocupações no mesmo período.
+## Objetivo
 
-**Arquitetura:** domínio puro (`app/Domain`) cercado por serviços com transação (`app/Services`) e telas Livewire finas. A regra central mora em gatilhos do SQLite; `VehicleSchedule::write` é a única porta de escrita na agenda e também recusa veículo com ocupação vencida (carro que não voltou).
+O dono pediu em 24/12/2026: "Cada projeto precisa ter um design, system design diferente, eu vi alguns com o mesmo design só muda a cor, revisa todos e corrija". O painel do fleetdue tem a mesma casca de outros três projetos: barra lateral de links, título, botão à direita e lista com borda.
 
-**Stack:** PHP 8.4, Laravel 13.49.0, Livewire 4.4.13, Fortify 1.45.0, spatie/laravel-permission 8.6.5, owen-it/laravel-auditing 14.0.8, Tailwind 4.3.5, Vite 8.4.5, SQLite 3.54. Teste: Pest 4.7.8, Larastan 3.16.0, Pint 1.33.0, Rector 2.9.4. E2E: `@playwright/test` 1.66.1 e `@axe-core/playwright` 4.14.1.
+O painel passa a ser a linha do tempo da frota. Em cima, carros nas linhas e dias nas colunas. Embaixo, o detalhe do que foi tocado. O menu é a faixa de contadores do balcão. A página do projeto muda pouco: letra, título pequeno, linha de borda a borda e roteiro próprio.
 
-**Skills:** `ponytail`, `clean-code`, `clean-architecture`, `system-design`, `style-edsu`, `laravel-best-practices`. Nas telas e na página, `front-end-design-system`.
+Não muda: regra de negócio, tabela, migration, rota, permissão e texto de erro das regras. Nenhuma migration nova.
 
-## Regras globais
+## Regras para quem executa
 
-- Comando pesado (`composer install`, `composer check`, `npm ci`, `npm run build`, E2E) roda como `python3 ../programa/bin/vez pesado 3 <comando>`. Servidor não usa `vez`.
-- Portas só de 4200 a 4209 em `127.0.0.1`: `php artisan fleetdue:servir --host=127.0.0.1 --port=4200` (nunca `php artisan serve` puro, que sobe sem os limites de envio); Vite em desenvolvimento com `--port 4201 --strictPort`. As provas usam `npm run build`, não o servidor do Vite. Encerre só o que você iniciou.
-- Temporários só em `mktemp -d /private/tmp/fleetdue-XXXXXX`. PHPStan usa `storage/phpstan`, não `/tmp`.
-- Nenhuma dependência além da stack. `composer.json` sem `*`; `composer.lock` e `package-lock.json` versionados.
-- Dinheiro é `int` em centavos. Data de período passa por `Period`. Toda escrita em `rentals` e `maintenances` passa por `VehicleSchedule::write`.
-- Escrita em modelo auditado é sempre pelo Eloquent, inclusive mudança de estado: `UPDATE` pelo query builder não gera auditoria. `DB::table` só em teste.
-- Teste que confere a tabela `audits` liga `config(['audit.console' => true])` e confere que existe ao menos uma linha do registro testado. O padrão do pacote em console é não auditar, e o teste passaria sem provar nada.
-- Teste que depende de "agora" usa `travelTo`.
-- Tabela ou coluna nova só as listadas em `docs/arquitetura.md`. Fora disso, registre em `docs/decisoes.md` antes.
-- Estilo `style-edsu`: `declare(strict_types=1)`, classes `final`, retorno cedo, sem abreviação, `Log::channel(...)`, rota de tela com `Route::view()`, `mount()` primeiro e `render()` por último, sem `@php` na Blade, classe condicional com `@class`.
-- Texto de tela nova direto em português na Blade. Não edite `lang/`.
-- Testes rodam com `.env.testing`. Dado pessoal de teste é sempre gerado.
-- Cada tarefa registra o que decidiu em `docs/decisoes.md`, numa seção `## T<n>` acrescentada ao final.
-- Commits locais, pequenos, uma linha (`feat: ...`, `fix: ...`), sem coautoria de IA, sem push.
-- Simplificação consciente leva comentário `ponytail:` com o teto e a saída.
+- Branch `work/design`. Confira `git remote -v` e `git branch --show-current` antes de cada push. Só essa branch, sem force. Nada de PR, merge ou deploy.
+- Comando pesado passa pela fila: `python3 ../programa/bin/vez pesado 1 <comando>`. Vale para `composer check`, `npm ci`, `npm run build` e `php artisan test`.
+- Navegador não abre no Mac. Tela se prova no GitHub Actions: `gh run watch <id> -R edsuuu/fleetdue -i 30`, depois `gh run download <id> -R edsuuu/fleetdue -D <pasta temporária>` e as fotos lidas uma a uma.
+- Temporário só em `mktemp -d /private/tmp/fleetdue-XXXXXX`, apagado pelo caminho por extenso no fim.
+- Código, classes e nomes em inglês. Texto de tela, comentário e documento em português. Nenhuma dependência nova.
+- Commit pequeno, uma linha, `tipo: descrição`, sem coautor.
+- Arquivo, foto e commit sem chave, senha, e-mail, nome de pessoa ou caminho de máquina. Os dados das fotos são os de `tests/e2e/preparar.php`, todos gerados.
+- Cada etapa registra o que decidiu em `docs/decisoes.md`, na seção `## Painel novo`.
 - O que não foi executado é escrito como não testado.
-- Em tarefa paralela (T3 e T4), falha de estilo ou análise em arquivo da outra tarefa não é sua: confira com `git status` e rode a prova de novo no fim.
 
-## Fluxo
+## Defeitos achados
 
-T1 fio completo → T2 identidade → (T3 frota, tarifas, manutenção, multas ∥ T4 clientes, LGPD, usuários) → T5 painel, disponibilidade, reserva → T6 retirada, vistoria, contrato → T7 devolução e fechamento → T8 repositório e página → T9 QA.
+Lidos no código e nas fotos de `docs/evidencias/design/`. Nada foi executado nesta etapa.
 
-Resultado esperado no fim: os 28 critérios de `docs/objetivo.md` com comando e saída em `docs/validacao.md`, e `site/` com prints e vídeo do produto.
+| Nº | Defeito | Onde |
+|---|---|---|
+| D1 | Casca repetida: barra lateral de 240 px com três grupos de links, gaveta no celular | `resources/views/layouts/app.blade.php:33-57`, `resources/views/components/sidebar.blade.php`, `app/View/Components/Sidebar.php`, `site/components.css:201-221` |
+| D2 | Toda tela abre com título, botão à direita e lista com borda | `resources/views/components/page-header.blade.php`, usado em 16 telas |
+| D3 | Conteúdo preso a 1280 px e encostado à esquerda: em 1920 sobra um terço da tela vazio | `site/components.css:203` |
+| D4 | Listas do dia em colunas de 22rem: em 1440 a terceira coluna fica vazia e "Multas pendentes" desce sozinha | `site/components.css:294`, foto `hoje-1440-claro.jpg` |
+| D5 | Texto de 14 px a partir de 768 px e 12 px em selo, cabeçalho de tabela e rótulo de ficha (11 regras). A ficha pede 16 px | `site/components.css:20`, `site/tokens.css:55-56` |
+| D6 | Archivo e IBM Plex Mono, que outros projetos usam | `site/tokens.css:7-11` e `52-53`, `site/fonts/` |
+| D7 | Linha do tempo dentro de caixa com canto de 12 px | `site/components.css:322` |
+| D8 | No celular os 14 dias se espremem em 300 px e as barras viram uma letra | `site/components.css:335`, foto `hoje-375-claro.jpg` |
+| D9 | "Atrasada" é vermelho-claro. A ficha pede amarelo de sinalização com contorno de 2 px, porque o amarelo dá 1,72 contra o fundo claro | `site/tokens.css:44-45`, `site/components.css:130` e `355` |
+| D10 | Botão e campo com 40 px; os 44 px só entram com `pointer: coarse` | `site/tokens.css:75`, `site/components.css:91` |
+| D11 | O teste de telas aceita alvo de 24 px também no toque | `tests/e2e/telas.spec.js:257` |
+| D12 | O teste não abre 1280 x 800 e não fotografa 1024, 1280 nem 1920 | `tests/e2e/telas.spec.js:17-22` |
+| D13 | O CI só roda na `main` e em PR e não guarda foto: nesta branch não há prova de tela | `.github/workflows/ci.yml:3-6` e `36-56` |
+| D14 | Sombra em menu, diálogo, aviso e gaveta. A ficha pede borda de 1,5 px e nenhuma sombra | `site/tokens.css:50`, `site/components.css:184`, `210`, `234`, `259` |
+| D15 | Página: título de até 128 px com sublinhado amarelo e subtítulos de até 80 px | `site/estilo.css:9-11` |
+| D16 | Página: mesmo roteiro de outro projeto (regra de conflito, ciclo, galeria de oito telas, instalar) | `site/index.html`, seções `pedido-duplo`, `telas`, `conta`, `instalar` |
+| D17 | Design system documenta "Menu lateral" e "Cabeçalho de página" | `site/design-system.html:254-325` |
+| D18 | O teste exige cinza puro nos neutros; os valores da ficha (`#F8F9FA`, `#C9CED4`) são neutros frios e reprovam | `tests/Unit/DesignTokensTest.php:92-96` |
 
-## Cenários que o pedido não cita e o plano cobre
+Testes presos à casca antiga, que mudam junto: `tests/Feature/LayoutTest.php:31-63` (classe `nav-item`), `tests/Feature/Today/PanelTest.php:85-86` (`href="#lista-..."`), `tests/Feature/Contract/ContractTest.php:81` (`class="sidebar`), `tests/e2e/telas.spec.js:234` e `480-497` (gaveta) e `tests/e2e/roteiro.spec.js:116`, `348` e `360` (links do menu).
 
-| Cenário | Onde |
+## Desenho
+
+### Painel em 1440
+
+```
+| [fleet|due]  1 Retiradas  1 Devoluções  [1 Atrasadas]  [1 Não retiradas]  2 Oficina  [2 Revisões]  13 Multas   [Nova reserva] [Cadastros v] |
+| agora: qui 24/12 10:00  ====[||]========================================================================================================= |
+| Frota       [qui 24] sex 25  sáb 26  dom 27  seg 28  ter 29  qua 30  qui 31  sex 01  sáb 02  dom 03  seg 04  ter 05  qua 06               |
+| HRV0K34 Onix   [N]                                  [ Reservada ]                                                                        |
+| EEA3F46 Compass [ ATRASADA, era para 23/12 ============================================================================================ ] |
+| ...8 carros, 40 px cada                                                                    Anterior  página 1 de 4  Próxima  Ver em tabela |
+|------------------------------------------------------------------------------------------------------------------------------------------|
+| Atrasadas  1                                                                                                                              |
+| EEA3F46  Sr. Augusto Velasques Torres   Era para voltar em 23/12 10:00                                                                    |
+```
+
+- **Sem barra lateral e sem cabeçalho de página.** A primeira faixa é o menu: a marca leva ao painel, os sete contadores filtram, "Nova reserva" é o botão e "Cadastros" abre o menu.
+- **Metade de cima.** Linha do tempo de borda a borda, sem caixa. Em tela com 1024 px ou mais de largura e 720 px ou mais de altura ela fica presa no alto enquanto a metade de baixo rola com a página. Não há rolagem interna.
+- **Metade de baixo.** O detalhe do que foi tocado: a lista do contador, o carro ou a locação. Tabela só aqui.
+- **Contador.** É um link para `/hoje?lista=<chave>`. Marca `aria-current`, restringe a linha do tempo aos carros da lista e mostra a lista embaixo. Sem contador escolhido, embaixo ficam as listas com alerta que não estão vazias; se todas estiverem vazias, a de retiradas.
+- **Carro.** A placa na linha do tempo leva a `/hoje?carro=<id>`: a linha do tempo fica só com ele e embaixo aparecem as ocupações dele em tabela, com o link para a frota.
+- **Locação.** A barra continua levando a `/locacoes/{id}`. Essa tela mostra em cima a faixa do carro (cabeçalho de dias e uma linha) e embaixo a ficha. Retirada e devolução seguem o mesmo arranjo.
+- **Régua da hora.** `input type="range"` de 0 a 335, passo de 1 h. Setas andam 1 h; Page Up e Page Down, 24 h. O valor é lido em palavras (`aria-valuetext`: "sex 25/12 14:00: 2 saem, 1 volta até lá"). Mover a régua desloca a linha "agora" e marca em amarelo o que vence até a hora escolhida. O estado gravado não muda e os contadores continuam os de hoje. Sem JavaScript a régua não aparece e a linha fica em "agora".
+
+### Para onde vai cada item do menu antigo
+
+| Item | Novo lugar |
 |---|---|
-| Dois atendentes reservam o mesmo carro no mesmo segundo | T1, gatilho e teste com 8 processos |
-| Caminho esquecido grava direto no banco | T1, gatilho vale para qualquer `INSERT` ou `UPDATE` |
-| Data em formato diferente fura a comparação de texto | T1, `CHECK` de formato canônico |
-| Transação que lê e depois escreve falha com "database is locked" | T1, `transaction_mode` IMMEDIATE |
-| Clique duplo em "confirmar" | T1, transição com `WHERE status = ?` |
-| Manutenção marcada em cima de reserva | T1 e T3 |
-| Tarifa muda depois da reserva | T3, cópia na locação |
-| Senha fixa do seed do template | T1, sai; entra `fleetdue:criar-gerente` |
-| CPF em log, auditoria ou URL | T4 |
-| Troca de `APP_KEY` quebra a busca por CPF | T4, documentado como limite |
-| Cliente pede para apagar os dados com contrato em aberto | T4, recusa com motivo |
-| Carro reservado ainda não voltou | T6, troca de veículo na retirada |
-| Foto com GPS no EXIF, deitada, gigante ou falsa | T6 |
-| Banco falha depois de gravar as fotos | T6, arquivos apagados |
-| Devolução atrasada em cima da reserva ou da manutenção seguinte | T7, resolver cada ocupação atingida antes de fechar |
-| Carro atrasado na rua aparece como livre e é prometido a outro cliente | T1 (serviço) e T5 (busca), ocupação vencida |
-| Manutenção que passou do fim sem ser concluída | T1 e T3, mesma regra |
-| Multa de infração ocorrida durante o atraso, com a locação ainda aberta | T3 |
-| Período combinado some quando a devolução muda `ends_at` | T1 (coluna `contracted_ends_at`), T6 e T7 |
-| Dado pessoal antigo sobrevive à anonimização dentro de `audits` | T1 (`$auditExclude`) e T4 (teste com auditoria ligada) |
-| Cliente com multa pendente pede exclusão | T4, recusa na tela e no comando |
-| PHP padrão recusa foto acima de 2 MB e POST acima de 8 MB | T1 (`fleetdue:servir`), T6 (uma foto por requisição, aviso) e T9 (fotos em tamanho real) |
-| Tratamento de foto dentro da transação trava os outros atendentes | T6, GD antes da transação |
-| Reserva retirada depois do fim, devolução no mesmo minuto, manutenção concluída antes do início | T6, T7 e T3, recusa com mensagem em vez de erro do `CHECK` |
-| Atendente tenta abrir a vistoria no celular e não conecta | T8, seção do README |
-| Devolução antes do previsto | T7, cobra o tempo usado e libera o carro |
-| Multa chega de data sem locação | T3 |
-| Reserva nunca retirada | T5, lista "não retiradas" |
-| Página pedindo fonte a terceiro | T2 e T9 |
+| Hoje | A marca, no começo da faixa |
+| Disponibilidade | Link "Buscar carro livre" no cabeçalho da linha do tempo. A rota `/disponibilidade` fica |
+| Nova reserva | Botão na faixa |
+| Locações | Link "Todas as locações" no pé da metade de baixo |
+| Frota | Cabeçalho da coluna de placas ("Frota") e a placa de cada carro |
+| Manutenções, Multas | Contadores; cada lista termina com o link para a tela completa |
+| Clientes, Tarifas, Usuários | Menu "Cadastros". Tarifas e Usuários só para quem tem permissão, como hoje |
+| Configurações, Sair | No mesmo menu, abaixo de um fio, com o nome da pessoa |
 
-## Foco de revisão
+Decisão: a ficha fala em cinco contadores e menu de três itens. Ficam os sete contadores que já existem, porque cada um é um número verdadeiro com teste, e a conta da pessoa entra no menu, porque não há outro lugar sem barra lateral.
 
-1. Sobreposição por qualquer caminho: `tests/Feature/Scheduling` (T1).
-2. Centavo perdido em hora extra ou faixa: tabela de `RentalPricingTest` (T1).
-3. Dado pessoal vazando: `tests/Feature/Privacy` (T4).
-4. Foto pública ou com EXIF: `tests/Feature/Inspections` (T6).
-5. Ação restrita chamada direto por atendente: `tests/Feature/Rates/AccessTest.php` (T3) e `tests/Feature/Users/AccessTest.php` (T4).
-6. Carro que não voltou sendo oferecido: `tests/Feature/Scheduling/OverdueTest.php` (T1).
-7. Foto de celular de verdade passando pelo servidor do README: `tests/Feature/Setup/ServeLimitsTest.php` (T1) e roteiro E2E (T9).
+### Painel em 375
 
----
+- Faixa: marca, "Nova reserva" e "Cadastros" numa linha. Os contadores vêm em duas colunas, número e nome na mesma linha, 44 px cada.
+- Linha do tempo: a coluna das placas fica presa à esquerda com 96 px e os dias rolam de lado dentro da área da linha, com 64 px por dia. A área tem `role="region"`, nome acessível e `tabindex="0"`. A página em volta não rola de lado. Linha de carro de 48 px.
+- A régua fica presa no alto da área.
+- Nas telas de dentro (ficha, vistoria, cadastros) os contadores viram um link só, "Balcão", com o total em alerta.
 
-## T1. Fio de ponta a ponta
+### Telas de cadastro
 
-**Papel:** dev-back · **Modelo:** opus · **Effort:** high · **Depende:** nada
+Clientes, frota, tarifas, usuários, manutenções, multas, busca, configurações: mesma faixa no alto e conteúdo em largura inteira, sem linha do tempo. O título vira uma linha de 28 px com a ação ao lado, sem o fio de `page-header`. Tabela ocupa a largura da janela; formulário longo em duas colunas a partir de 1024 px.
 
-**Arquivos:**
-- Base: copie o template com `rsync -a --exclude .git --exclude .idea --exclude .env --exclude .DS_Store --exclude composer.lock --exclude pnpm-lock.yaml --exclude create-project.sh --exclude README.md --exclude database/database.sqlite ../template-laravel/ ../fleetdue/`. O template é somente leitura.
-- Ajustar: `composer.json` (versões da stack, sem `*`, `check` = `phpstan` + `lint:check` + `test`), `package.json` (`npm`, sem `packageManager`), `.env.example` (SQLite, `APP_TIMEZONE`, `APP_DEBUG=false`, `DEBUGBAR_ENABLED=false`, sem `SESSION_SECURE_COOKIE`), `.env.testing`, `.gitignore`, `phpstan.neon` (`tmpDir: storage/phpstan`, 2 processos), `config/app.php`, `config/database.php`, `config/fortify.php` (sem cadastro e sem verificação de e-mail), `config/logging.php` (canais `operacao` e `lgpd`), `app/Providers/AppServiceProvider.php` (gates), `bootstrap/app.php` (`trustProxies` lendo `TRUSTED_PROXIES`), `app/Models/User.php`, `tests/Pest.php`, `tests/TestCase.php` (`withoutVite`), testes do template que dependiam de cadastro. Migration de permissões republicada da versão instalada.
-- Criar: `config/fleetdue.php`; migrations de `categories`, `rate_tiers`, `vehicles`, `customers`, `rentals` (com `contracted_ends_at`), `maintenances` e `fines`, com gatilhos, índice parcial e `CHECK`; `app/Domain/{Money,Period,Cpf,Plate,RateSnapshot,RentalPricing}.php`; `app/Models/{Category,RateTier,Vehicle,Customer,Rental,Maintenance,Fine}.php` e factories; `app/Services/{VehicleSchedule,RentalService}.php`; `app/Exceptions/{VehicleUnavailableException,OperationRefusedException}.php`; `app/Console/Commands/{CreateManager,Serve}.php`; `database/seeders/{RolesSeeder,DemoSeeder}.php` (o `DemoSeeder` também chama as classes de `database/seeders/Demo/`); `routes/web.php` (carrega `routes/areas/*.php`), `routes/areas/rentals.php`; `app/Livewire/Rentals/{Index,Create}.php` com as Blades; `README.md` mínimo.
-- Testes: `tests/Unit/Domain/{Money,Period,Cpf,Plate,RentalPricing}Test.php`, `tests/Unit/ArchTest.php`, `tests/Feature/Scheduling/{NoOverlapTest,ConcurrencyTest,RentalServiceTest,OverdueTest}.php`, `tests/Support/reserve-worker.php`, `tests/Feature/Rentals/ReserveTest.php`, `tests/Feature/Setup/ServeLimitsTest.php`.
-- Crie o repositório Git e inclua `docs/` do planejamento no primeiro commit.
+### Página do projeto
 
-**Resultado:** clone → `composer setup` → `php artisan db:seed --class=DemoSeeder` → `php artisan fleetdue:servir` → login → "Nova reserva" (cliente, veículo, início, fim) → a reserva aparece em "Locações" com valor estimado. Segunda reserva no mesmo veículo e período é recusada com a mensagem do conflito. `RentalService` já tem `reserve`, `reschedule`, `swapVehicle` e `cancel`. `Customer` já cifra CPF e CNH, mantém `cpf_hash` e deixa todo campo pessoal fora da auditoria. `VehicleSchedule::conflicts` já trata ocupação vencida. `RentalPricing` passa na tabela inteira da arquitetura.
+- Título de 28 px: "Todo carro tem hora de voltar", ao lado da marca. Sem sublinhado amarelo.
+- Navegação: uma placa azul de orientação com três destinos (Telas, Instalar, Código).
+- A linha do tempo de exemplo encosta nas duas bordas da janela, sem caixa. Em 375 px, placas presas à esquerda, dias rolando por dentro e os contadores em duas fileiras de dois, embaixo.
+- Seções, em ordem: o dia na linha (com o pedido recusado sobre a mesma linha), retirada, devolução com vistoria, a conta, instalar. A galeria de oito telas sai; cada passo leva a foto dele.
+- Fecho: a última coluna da linha. A conta fechada e o instalar lado a lado, sob um cabeçalho de dia.
+- A cena de abertura roda uma vez, tem pausar e repetir, e para quando a pessoa mexe. Isso já existe em `site/frota.js` e fica.
 
-**Pontos que não podem faltar:**
-- `ConcurrencyTest`: banco em arquivo novo dentro de `storage/framework/testing/`, migrado por `php artisan migrate` em processo filho; 8 processos `tests/Support/reserve-worker.php` pelo `Process::pool`; exatamente 1 termina com sucesso, 7 com `VehicleUnavailableException`, 1 linha no banco, 0 erro de outro tipo.
-- `NoOverlapTest`: `INSERT` e `UPDATE` direto pelo `DB::table`, manutenção × locação, reativar cancelada, período encostado (aceito), data fora do formato (recusada), carga aleatória com semente fixa terminando com 0 sobreposição.
-- `ArchTest`: `App\Domain` não usa `Illuminate` nem `Carbon`; nenhum `float` em `app/Domain`.
-- `Money`: recusa negativo, vazio e mais de duas casas; não usa `float` nem para formatar.
-- `OverdueTest`, com `travelTo`: locação `open` com fim vencido faz `conflicts` acusar o veículo para qualquer período, inclusive daqui a um mês; `reserve`, `reschedule` e `swapVehicle` para esse veículo são recusados com "carro ainda não voltou"; o mesmo com manutenção vencida sem `completed_at`; depois de fechar a locação ou gravar `completed_at` na manutenção (direto no modelo, pois `close` é de T7 e `complete` de T3), o veículo volta. A conferência roda dentro da transação `IMMEDIATE`.
-- Transição de estado: `cancel` duas vezes na mesma reserva faz uma só e a segunda recebe `OperationRefusedException`; com `audit.console` ligado, `audits` tem a linha com `status` de antes e de depois.
-- `Serve` (`fleetdue:servir`) estende `Illuminate\Foundation\Console\ServeCommand` e só acrescenta `-d upload_max_filesize`, `-d post_max_size` e `-d memory_limit` em `serverCommand()`. `ServeLimitsTest` confere os três `-d` no comando montado e, com o servidor de pé numa porta livre de 4202 a 4209, que `/up` responde e que um POST multipart de 9 MB em `/login` não volta 413. O teste encerra o processo que abriu.
-- `README.md` mínimo já manda usar `php artisan fleetdue:servir`.
+### Design system
 
-**Prova:** `python3 ../programa/bin/vez pesado 3 composer check && php artisan test tests/Feature/Scheduling tests/Feature/Setup`
+Tokens em `site/tokens.css`, com os nomes de hoje. Só mudam os valores.
 
-## T2. Identidade, design system e navegação
+| Papel | Token | Claro | Escuro |
+|---|---|---|---|
+| fundo | `--color-paper` | `#F8F9FA` | `#101418` |
+| superfície | `--color-surface` | `#FFFFFF` | `#171C21` |
+| texto | `--color-ink` | `#15191C` | `#E9EDF1` |
+| texto suave | `--color-ink-soft` | `#4A5560` | `#A7B0BA` |
+| destaque | `--color-plate` | `#0A3D91` | `#8FB4FF` |
+| sobre o destaque | `--color-on-plate` | `#FFFFFF` | `#0B1220` |
+| linha | `--color-line` | `#C9CED4` | `#2B323A` |
+| sinalização | `--color-signal` e `--color-on-signal` | `#F2B705` e `#15191C` | iguais |
 
-**Papel:** dev-front · **Modelo:** sonnet · **Effort:** high · **Depende:** T1
+- `--color-surface` no escuro é valor novo, não está na ficha: medir no teste de tokens.
+- Borda de campo e de botão vazado usa `texto suave`. O token `--color-field-border` passa a apontar para ele.
+- Atrasada e "vence até lá": fundo `--color-signal`, texto `--color-on-signal`, contorno de 2 px em `--color-on-signal`. Reservada, na rua, encerrada e manutenção mantêm os pares de hoje, medidos de novo contra o fundo novo. O vermelho fica só em erro e recusa.
+- Letra: Overpass 400, 700 e 800 na tela inteira; Overpass Mono 400 e 500 na placa, nas horas e no dinheiro. Tamanhos: 28 px no título, 20 px nos contadores, 16 px no texto. O menor texto é 14 px, só em rótulo de coluna e selo. Os tokens `--size-xs` e `--size-sm` sobem para 14 e 16 px.
+- Medidas: borda de 1,5 px; raio 3 na barra e nos controles, 6 na placa e no cartão; nenhuma sombra. Menu, diálogo e aviso se separam do fundo por borda de 1,5 px em `texto`. Altura de controle de 44 px em qualquer aparelho. Linha de carro de 40 px com mouse e 48 px com toque.
+- Movimento: ao mover a régua as barras trocam de estado sem transição. Ao soltar, a linha "agora" assenta em 120 ms. Com `prefers-reduced-motion`, nada anima.
+- Componentes, cada um com normal, sob o mouse, foco, pressionado e desabilitado: barra de locação (cinco estados, letra e palavra, manutenção com hachura), placa do carro, régua da hora, contador (zero, com número, em alerta, escolhido), placa de orientação, menu de cadastros.
+- Fora: rótulo pequeno em caixa alta sobre título, seta no fim de link, cartões iguais em grade. Caixa alta só em "BRASIL", na placa.
 
-**Arquivos:** `docs/referencias.md`, `site/tokens.css`, `site/design-system.html`, `resources/css/app.css`, `vite.config.js`, `resources/views/layouts/app.blade.php`, `resources/views/components/**` (os do template e os novos `plate`, `status`, `money`, `fuel`, `page-header`, `table`, `empty`, `sidebar`), marca e favicon próprios, Blades de `auth`, `settings` e de T1, `tests/Unit/DesignTokensTest.php`, `tests/Feature/LayoutTest.php`.
+## Decisões caras de desfazer
 
-**Resultado:** o app com a direção "Balcão e pátio" e os tokens de `docs/arquitetura.md`, em claro e escuro. `site/design-system.html` mostra tokens e componentes funcionando, sem build. Menu lateral com todas as áreas da tabela de rotas, cada item atrás de `Route::has()`. Link "pular para o conteúdo", foco visível, `prefers-reduced-motion`. Fontes servidas pelo próprio app.
+1. **Como a locação aparece embaixo.** Opções: estado do componente no painel, ou a rota `/locacoes/{id}` com a faixa do carro em cima. Escolha: a rota. Não cria estado novo, o endereço continua copiável e as telas de retirada e devolução não mudam de lugar.
+2. **Linha do tempo presa.** Opções: duas áreas com rolagem interna, ou `position: sticky` com a página rolando. Escolha: sticky. Rolagem dentro de rolagem prende o teclado e o leitor de tela. Em janela baixa (menos de 720 px) ela solta.
+3. **Linha do tempo no celular.** Opções: espremer os 14 dias, como hoje, ou rolar de lado por dentro. Escolha: rolar, com as placas presas. É o que a ficha manda e a barra passa a caber a palavra. A medida do teste ganha uma exceção só para essa área nomeada.
+4. **Filtro do contador.** Opções: filtrar no navegador ou na consulta. Escolha: na consulta, por `whereKey` nos carros da lista, porque a linha do tempo é paginada. `VehicleSchedule` não muda.
+5. **Fotos de tela.** Opções: rodar no Mac ou no Actions. Escolha: Actions, por ordem do dono. O repositório é público e não gasta minutos.
 
-**Pontos que não podem faltar:**
-- `DesignTokensTest` lê `site/tokens.css` e confere cada par da arquitetura: 4,5:1 para texto, 3:1 para borda de campo e foco, nos dois temas.
-- O mesmo teste falha se alguma Blade usar cor literal (`#abc`) ou classe de paleta do Tailwind (`zinc`, `red`, ...) em vez de token.
-- `LayoutTest`: página autenticada tem `lang="pt-BR"`, um `main`, link de pular e nenhum endereço externo no HTML.
+## Etapas
 
-**Prova:** `python3 ../programa/bin/vez pesado 3 composer check && python3 ../programa/bin/vez pesado 3 npm run build && php artisan test tests/Unit/DesignTokensTest.php`
+### Etapa 1: a prova e o esqueleto do painel
 
-## T3. Frota, tarifas, manutenção e multas
+O maior risco é o arranjo em duas metades: linha do tempo presa, rolagem lateral só dentro dela e filtro pelo contador, de 320 a 1920 px e em 1280 x 800, nos três motores. Esta etapa prova ou derruba isso antes de qualquer acabamento.
 
-**Papel:** dev-back · **Modelo:** sonnet · **Effort:** high · **Depende:** T2
+**Arquivos**
 
-**Arquivos:** `routes/areas/{fleet,rates,maintenances,fines}.php`; `app/Livewire/{Fleet,Rates,Maintenances,Fines}/**` e Blades correspondentes; `app/Services/{MaintenanceService,FineService}.php`; ajustes em `app/Models/{Vehicle,Category,RateTier,Maintenance,Fine}.php` (a tabela `fines` já vem de T1); `database/seeders/Demo/FleetExtrasSeeder.php`; `tests/Feature/{Fleet,Rates,Maintenance,Fines}/**`. Não toque em `Customer` nem nos arquivos de T4.
+- `.github/workflows/ci.yml`: gatilho `push` também em `work/**` e `workflow_dispatch`. No job `telas`: `E2E_PRINTS` apontando para uma pasta do runner e um passo `actions/upload-artifact`, preso por SHA como os outros, com `if: always()`. Job novo `midia`, só por `workflow_dispatch`: instala `ffmpeg`, roda `npx playwright test roteiro --project=chromium` e guarda `site/midia` como artefato.
+- `tests/e2e/telas.spec.js`: medidas com mouse passam a `[1024, 768], [1280, 800], [1440, 900], [1920, 1080]`; `COM_PRINT` passa a ter as sete larguras; no aparelho de toque o alvo mínimo é 44 px e com mouse continua 24 px; exceção de "texto cortado na largura" só para descendente de `.timeline[role=region]`; o escopo de menu aberto troca `.sidebar.is-open` pelo menu novo; os casos `menu` e `menu-da-conta` viram `menu-de-cadastros`; casos novos `hoje-atrasadas` (`/hoje?lista=overdue`) e `hoje-carro`. Foto extra só da primeira dobra de `/hoje` em 1440 x 900 e 375 x 667, tema claro. O caso "a medida reprova página quebrada de propósito" ganha alvo de 30 px reprovado no toque e texto cortado dentro da área nomeada aceito.
+- `resources/views/layouts/app.blade.php`: sai `x-sidebar`, `topbar` e o `x-data` da gaveta; entra `<x-counter />` antes do `<main>`. O valor `layout="sidebar"` passa a se chamar `layout="counter"` em `app/View/Components/Layout.php` e nas 20 views de rota.
+- `app/View/Components/Counter.php` e `resources/views/components/counter.blade.php`: a faixa. As sete contagens saem de um lugar só: mova as consultas de `app/Livewire/Today/Index.php:31-87` para uma classe `app/Services/CounterBoard.php` com `lists(): array`, usada pela faixa e pelo painel. As consultas não mudam. O menu de cadastros reaproveita a regra de rota e permissão de `Sidebar.php:50-63`.
+- Apagar `app/View/Components/Sidebar.php`, `resources/views/components/sidebar.blade.php` e `resources/views/components/user-menu.blade.php`.
+- `app/Livewire/Today/Index.php`: propriedades `#[Url(as: 'lista')] public string $list = ''` e `#[Url(as: 'carro')] public ?int $vehicle = null`, validadas contra as chaves conhecidas e contra `Vehicle::whereKey`. Valor desconhecido cai no padrão, sem erro.
+- `app/Livewire/Availability/Timeline.php`: propriedade `#[Reactive] public ?array $vehicleIds = null`. Quando não é nula, `->whereKey($vehicleIds)` na consulta da linha 38. Nada mais muda.
+- `resources/views/livewire/today/index.blade.php` e `resources/views/components/timeline.blade.php`: as duas metades, a área rolável nomeada e a placa como link.
+- `site/components.css`: sai o bloco da casca e do menu lateral (linhas 201 a 221) e o limite de `.main`; entram `.counter`, `.panel-top`, `.panel-bottom` e a linha do tempo rolável. Nesta etapa com os tokens de hoje.
+- Testes: `tests/Feature/LayoutTest.php` (o menu de cadastros no lugar de `nav-item`; atendente não vê Tarifas nem Usuários; `aria-current` no contador escolhido), `tests/Feature/Today/PanelTest.php` (contador como link `?lista=`; lista filtrada; carro escolhido), `tests/Feature/Availability/TimelineTest.php` (um caso para `vehicleIds`), `tests/Feature/Contract/ContractTest.php:81`.
 
-**Resultado:** gerente cadastra categorias com faixas de tarifa, franquia de km e preço do oitavo de combustível; cadastra, edita e desativa veículos (placa antiga e Mercosul). Manutenção agendada, remarcada, concluída e cancelada pela agenda, com alerta de revisão por quilometragem. Multa lançada por placa e data acha a locação e o cliente, inclusive durante atraso; estados pendente, repassada e quitada; taxa administrativa. Critérios 4, 11, 18, 19 e a parte de tarifas do 24.
+**Comportamento**
 
-**Pontos que não podem faltar:**
-- Tarifas só para gerente, na tela e na ação. `tests/Feature/Rates/AccessTest.php` chama cada ação de tarifas como atendente, pelo `Livewire::test`, e espera 403.
-- Categoria sempre com faixa de 1 dia. Valor em reais digitado vira centavos por `Money`.
-- `RateSnapshotTest`: mudar a faixa depois da reserva não muda `estimated_total_cents`.
-- Multa com data na fronteira do período (`starts_at` entra, `ends_at` não, em locação `closed`) e multa sem locação.
-- Multa com infração depois do fim previsto e locação ainda `open` liga à locação e ao cliente. Infração no futuro é recusada.
-- `MaintenanceService::complete`: antes do início é recusado com "a manutenção ainda não começou: cancele ou remarque"; durante, encurta `ends_at`; depois do fim previsto, mantém `ends_at` e grava `completed_at`. Um teste para cada.
-- Manutenção vencida sem conclusão mantém o veículo ocupado (regra de T1); concluir ou cancelar libera. Agendar ou remarcar manutenção em veículo com ocupação vencida é recusado.
+- `/hoje` abre sem barra lateral, com a faixa, a linha do tempo e as listas embaixo.
+- `/hoje?lista=overdue` mostra só os carros atrasados na linha do tempo e só a lista "Atrasadas" embaixo. `/hoje?lista=xyz` se comporta como `/hoje`.
+- Todas as outras telas abrem com a faixa nova e o conteúdo de antes, ainda sem acabamento.
+- Com teclado: Tab passa pela marca, contadores, botão e menu, depois entra na área da linha do tempo, que rola com as setas.
 
-**Prova:** `python3 ../programa/bin/vez pesado 3 composer check && php artisan test tests/Feature/Fines tests/Feature/Maintenance tests/Feature/Rates`
+**Pronto quando**
 
-## T4. Clientes, LGPD e usuários
+- `python3 ../programa/bin/vez pesado 1 composer check` termina sem falha.
+- `git grep -n "sidebar" -- app resources tests site` não devolve nada.
+- O run do Actions na branch passa no job `telas` nos três motores, com 1280 x 800 na lista de medidas.
+- As fotos baixadas de `hoje`, `hoje-atrasadas` e `hoje-carro` em 320, 375, 768, 1024, 1280, 1440 e 1920 px foram abertas uma a uma: sem rolagem lateral da página, linha do tempo em cima, detalhe embaixo, nome de carro inteiro em 1280.
+- Se o arranjo preso reprovar em algum motor, a etapa registra o que caiu em `docs/decisoes.md` e solta a linha do tempo nesse caso, antes de seguir.
 
-**Papel:** dev-back · **Modelo:** sonnet · **Effort:** high · **Depende:** T2
+### Etapa 2: design system
 
-**Arquivos:** `routes/areas/{customers,users}.php`; `app/Livewire/{Customers,Users}/**` e Blades; `app/Services/CustomerPrivacy.php`; `app/Console/Commands/AnonymizeInactiveCustomers.php`; ajustes em `app/Models/Customer.php`; `tests/Feature/{Customers,Privacy,Users}/**`. Não toque nos arquivos de T3.
+Troca letra, cor e medida de todos os componentes. Depende da etapa 1, porque o esqueleto já está no lugar.
 
-**Resultado:** cadastro e busca de clientes (nome ou CPF exato), com CPF mascarado na lista e dado completo só na ficha, com registro no canal `lgpd`. Exportação em JSON, anonimização e comando de retenção, os dois usando `CustomerPrivacy::blockers`. Gerente cria, desativa e redefine senha de usuários. Critérios 21 a 23 e o 24 menos tarifas.
+**Arquivos**
 
-**Pontos que não podem faltar:**
-- `EncryptionTest` lê a coluna crua pelo `DB::table` e não acha os dígitos.
-- `ExposureTest`, com `audit.console` ligado, cria, edita e abre um cliente e depois varre `storage/logs` e a tabela `audits` atrás do CPF e da CNH: zero ocorrência, e `audits` tem ao menos uma linha desse cliente.
-- `DataSubjectTest`, com `audit.console` ligado: cria o cliente, muda o telefone, anonimiza e procura nome, CPF, CNH, nascimento, telefone (o antigo e o novo) e e-mail em todas as colunas de `customers` e de `audits`: zero ocorrência. O canal `lgpd` registra quem anonimizou qual id.
-- `AccessTest` chama cada ação restrita de usuários, exportação, anonimização e visualizador de logs como atendente, pelo `Livewire::test`, e espera 403. Tarifas ficam no teste de T3.
-- Anonimizar com reserva, com locação em aberto ou com multa `pending` ligada a locação do cliente é recusado com o motivo, na tela e no comando `fleetdue:anonimizar-inativos` (que pula o cliente e informa quantos pulou). O teste cria a multa pela factory de `Fine`, que vem de T1.
+- `site/fonts/`: saem os cinco WOFF2 de Archivo e IBM Plex Mono e os dois `OFL-*.txt`. Entram `overpass-latin-{400,700,800}-normal.woff2`, `overpass-mono-latin-{400,500}-normal.woff2`, `OFL-overpass.txt` e `OFL-overpass-mono.txt`. Origem: `npm pack @fontsource/overpass@6.0.0` e `npm pack @fontsource/overpass-mono@6.0.0` numa pasta temporária, sem virar dependência. As duas versões constam como OFL-1.1 no registro do npm; o texto da licença se confere dentro do pacote. Não testado ainda: se a Overpass tem algarismo tabular e se a Overpass Mono tem o peso 500. Sem tabular, número de tabela vai na Overpass Mono. Sem o 500, usa-se 400 e 600.
+- `site/tokens.css`: `@font-face`, cores, tamanhos, raios e alturas da seção "Design system". Sai `--shadow-overlay`.
+- `site/components.css`: borda de 1,5 px, raios, altura de 44 px sem depender de `pointer: coarse`, texto de 16 px em qualquer largura (sai a regra da linha 20), `.status-late` em amarelo com contorno, barra de locação, placa, contador, placa de orientação, menu, diálogo e aviso sem sombra, régua da hora com o desenho final.
+- `resources/css/app.css`: só se algum token mudar de nome. `resources/css/print.css`: conferir se o contrato usa `--font-ui` e `--font-mono` e não cita Archivo.
+- `site/design-system.html`: saem "Menu lateral" e "Cabeçalho de página". Entram contador, régua da hora, barra de locação com os cinco estados, placa de orientação, menu de cadastros e a tabela de tokens nova. Cada controle com os cinco estados.
+- `tests/Unit/DesignTokensTest.php`: o caso das linhas 92 a 96 passa a exigir neutro que não seja quente (vermelho menor ou igual ao azul) em vez de cinza puro. Casos novos: `signal` contra `paper` abaixo de 3:1 exige a regra de contorno no CSS; `ink-soft` contra `paper` e `surface` com 4,5:1; `on-signal` contra `paper` com 3:1. Um caso confere que `site/fonts/` só tem Overpass e que nenhum CSS cita Archivo ou IBM Plex.
+- `docs/referencias.md:32` e `docs/arquitetura.md:315`: a linha da fonte.
 
-**Prova:** `python3 ../programa/bin/vez pesado 3 composer check && php artisan test tests/Feature/Privacy tests/Feature/Users`
+**Comportamento**
 
-## T5. Painel, disponibilidade e reserva
+- Toda tela na letra Overpass, placa e horas na Overpass Mono, acentos do português inteiros.
+- Barra atrasada amarela com contorno escuro nos dois temas. Vermelho só em erro.
+- Nenhum botão, campo ou link de linha com menos de 44 px de altura no toque.
 
-**Papel:** dev-front · **Modelo:** sonnet · **Effort:** high · **Depende:** T3, T4
+**Pronto quando**
 
-**Arquivos:** `routes/areas/{today,availability}.php`, `routes/web.php` (entrada vai para `today`), `config/fortify.php` (destino do login); `app/Livewire/Today/Index.php`, `app/Livewire/Availability/{Search,Timeline}.php`, `app/Livewire/Rentals/{Index,Create,Show}.php` e Blades; `resources/views/components/timeline.blade.php`; consultas em `app/Services/VehicleSchedule.php`; `tests/Feature/{Today,Availability,Rentals}/**`.
+- `python3 ../programa/bin/vez pesado 1 php artisan test tests/Unit/DesignTokensTest.php` passa.
+- `git grep -n -i "archivo\|ibm plex\|shadow-overlay" -- site resources` não devolve nada.
+- O run do Actions passa no job `telas`, com o axe sem violação em 375 e 1440 px, nos dois temas.
+- Fotos de `design-system` abertas em 375 e 1440 px, claro e escuro: "ã, õ, ç, é, à, ü" aparecem, a barra atrasada tem contorno e nenhum texto ficou menor que 14 px.
 
-**Resultado:** tela "Hoje" com as sete listas do critério 20. Busca de disponibilidade por período e categoria com valor estimado e botão de reservar. Linha do tempo de 14 dias por veículo, navegável por teclado, com equivalente em tabela para leitor de tela. Ficha da locação com alterar período, trocar veículo e cancelar. Critérios 6, 7, 8 e 20.
+### Etapa 3: as outras telas e a régua da hora
 
-**Pontos que não podem faltar:**
-- A linha do tempo é CSS grid renderizado no servidor, sem biblioteca de calendário.
-- Trocar veículo só oferece veículos livres no período inteiro.
-- Busca e troca usam `VehicleSchedule::conflicts`: veículo com locação em aberto vencida ou manutenção vencida não aparece, qualquer que seja o período. Teste com `travelTo` na busca e na troca. Na linha do tempo a ocupação vencida vai até o fim da janela, com o selo de atraso.
-- Erro de conflito mostra qual ocupação conflita.
+Leva o desenho novo às telas que a etapa 1 deixou só com a faixa. Depende das etapas 1 e 2.
 
-**Prova:** `python3 ../programa/bin/vez pesado 3 composer check && php artisan test tests/Feature/Availability`
+**Arquivos**
 
-## T6. Retirada, vistoria com foto e contrato
+- `resources/views/rentals/show.blade.php`, `rentals/pickup.blade.php` e `rentals/return.blade.php`: em cima, `<livewire:availability.timeline :vehicle-ids="[$vehicleId]" :per-page="1" />` em forma de faixa; embaixo, o componente de hoje. O id do carro sai do modelo `Rental` da rota, só para leitura.
+- `resources/views/components/timeline.blade.php` e `site/components.css`: variante faixa (sem legenda, sem paginação), a barra da locação aberta marcada com `aria-current`.
+- `resources/views/components/page-header.blade.php`: vira uma linha de título de 28 px com as ações ao lado, sem fio e sem subtítulo solto. As 16 telas que o usam não mudam de chamada.
+- `resources/views/livewire/**`: tabela em largura inteira; formulário longo (cliente, retirada, devolução, reserva) em duas colunas a partir de 1024 px; nada de coluna estreita no meio da tela larga. Telas de entrada (`components/auth-card.blade.php`) e de erro (`errors/minimal.blade.php`): a placa azul com a faixa amarela continua, com borda de 1,5 px e sem sombra.
+- `resources/views/components/settings/layout.blade.php`: as abas de configurações ficam; conferir os 44 px.
+- `resources/js/app.js` e `resources/views/components/timeline.blade.php`: a régua. Cada barra leva `data-from`, `data-to` e `data-state`, que o componente já calcula. Um bloco Alpine pequeno move `--at`, liga a classe `is-due` na barra aberta que termina até a hora e na reservada que começa até a hora, e escreve `aria-valuetext`. Page Up e Page Down andam 24 h. A régua nasce com `hidden` e o script a mostra.
+- Testes: `tests/Feature/Rentals/ShowTest.php` (a ficha traz a faixa do carro da locação e só ele), `tests/e2e/telas.spec.js` (casos `hoje-regua-adiante` e `ficha-com-faixa`; o caso sem JavaScript para `/hoje`), `tests/e2e/regras.spec.js` (um caso: foco na régua, seta para a direita, Page Down, e o texto lido muda de acordo).
 
-**Papel:** dev-back · **Modelo:** sonnet · **Effort:** high · **Depende:** T5
+**Comportamento**
 
-**Arquivos:** migrations e modelos de `inspections` e `inspection_photos`; `app/Services/InspectionService.php`; `RentalService::pickUp`; `app/Livewire/Pickup/Form.php` e Blade; `app/Http/Controllers/PhotoController.php`; `routes/areas/pickup.php`; `resources/views/rentals/{contract,contract-clauses}.blade.php`; `resources/css/print.css`; componente de grade de fotos; botão de retirada na ficha da locação; apagar fotos em `AnonymizeInactiveCustomers`; `tests/Feature/{Pickup,Inspections,Contract}/**`; `tests/Support/photo.php` (gera JPEG de teste com EXIF de orientação e GPS).
+- A barra de uma locação leva à ficha, que mostra em cima a linha daquele carro com a barra marcada.
+- A régua em "agora" não marca nada além do que já está atrasado. Levada 24 h adiante, marca em amarelo a locação aberta que vence nesse intervalo e a reserva que sai nele. Voltar a régua desfaz. O banco não é tocado.
+- Sem JavaScript, `/hoje` mostra tudo parado, sem régua.
+- Cada tela ocupa a largura da janela em 1920 px, sem bloco perdido à esquerda.
 
-**Resultado:** retirada em 375 px: confere CNH, registra km, combustível, checklist e fotos pela câmera do celular (`capture="environment"`), uma foto por requisição, e abre o contrato. Contrato imprimível em A4, com o período de `starts_at` a `contracted_ends_at`. Critérios 5, 12, 13, 14 e a parte de fotos do 23.
+**Pronto quando**
 
-**Pontos que não podem faltar:**
-- Foto guardada não tem EXIF, está em pé e tem lado maior ≤ 1600 px. Arquivo com mais de 50 megapixels ou que não é imagem é recusado antes de decodificar.
-- Visitante não abre `/fotos/{photo}`.
-- Campo de arquivo simples, sem `multiple`: cada foto sobe sozinha e entra numa lista `#[Locked]`. Tipo, tamanho e megapixels são conferidos na chegada.
-- Ordem ao concluir: GD regrava as fotos antes da transação; dentro de `VehicleSchedule::write` só entram a vistoria, as linhas de foto e o `pickUp`; se a transação falhar, os arquivos regravados são apagados. Teste força a falha e confere a pasta vazia.
-- `InspectionService::serverLimitProblem()` compara `upload_max_filesize` e `post_max_size` com `max_photo_kb`. Com limite menor, a tela mostra o aviso com o comando `php artisan fleetdue:servir`; o evento `livewire-upload-error` mostra mensagem clara. Teste do aviso com o limite simulado.
-- `pickUp` grava `contracted_ends_at`. Reserva com fim previsto já vencido: `pickUp` recusa, a tela pede o novo fim e conclui com ele; teste com `travelTo`.
-- Retirar carro que ainda está na rua, ou em manutenção vencida, é recusado e a tela oferece troca.
-- Abrir o contrato registra acesso no canal `lgpd`.
+- `python3 ../programa/bin/vez pesado 1 composer check` termina sem falha.
+- O run do Actions passa em `telas` nos três motores e no caso novo de `regras` no Chromium.
+- Fotos abertas em 375, 1280 e 1920 px, tema claro, de: ficha reservada, ficha encerrada, retirada, devolução atrasada, reserva nova, clientes, cliente com erro, frota, manutenções, multas, tarifas, usuários, segurança, login, não encontrada. Em nenhuma há texto cortado, coluna estreita ou alvo pequeno.
 
-**Prova:** `python3 ../programa/bin/vez pesado 3 composer check && php artisan test tests/Feature/Inspections tests/Feature/Pickup tests/Feature/Contract`
+### Etapa 4: a página do projeto
 
-## T7. Devolução e fechamento
+Mexe só em `site/`. Não depende da etapa 3. A página no ar só muda quando o coordenador juntar na `main`.
 
-**Papel:** dev-back · **Modelo:** opus · **Effort:** high · **Depende:** T6
+**Arquivos**
 
-**Arquivos:** migration e modelo de `rental_charges`; `RentalService::close`; `app/Livewire/Return/Form.php` e Blade; `routes/areas/return.php`; lançamentos e multas na ficha da locação; `database/seeders/Demo/ClosedRentalsSeeder.php` (locações fechadas e uma em aberto com fim previsto vencido, para o painel e para o roteiro de T9); `tests/Feature/Return/**`.
+- `site/index.html`: título de 28 px ao lado da marca; placa de orientação com os três destinos; linha do tempo fora de qualquer caixa; seções na ordem "o dia na linha, retirada, devolução com vistoria, a conta, instalar"; a demonstração "Dois clientes, um carro" passa para dentro da primeira seção; a galeria `telas` sai e cada passo leva a foto dele; o fecho vira a última coluna da linha, com a conta e o instalar lado a lado. Números e textos do recibo e dos pedidos ficam como estão: são os do sistema.
+- `site/estilo.css`: saem as regras de `h1` e `h2` das linhas 9 a 11 e o sublinhado; a linha do tempo ocupa 100% da janela; em 375 px, placas presas com 96 px, dias rolando por dentro e contadores em duas fileiras de dois, embaixo.
+- `site/frota.js`: só o que a marcação nova exigir. A regra de estados de `situar()` não muda.
+- `tests/e2e/telas.spec.js`: os cinco casos `site` continuam; o caso "movimento da etiqueta Atrasada" continua valendo.
 
-**Resultado:** devolução em 375 px com vistoria, avarias e fechamento calculado por `RentalPricing`. Período encerra na hora da devolução, veículo fica livre e com a quilometragem nova. Atraso que alcança reserva ou manutenção seguinte obriga resolver cada uma antes de fechar. O fim combinado continua no contrato. Critérios 15, 16 e 17.
+**Comportamento**
 
-**Pontos que não podem faltar:**
-- Os valores do teste de fechamento são os da tabela da arquitetura, linha a linha.
-- Fechar duas vezes a mesma locação não duplica lançamento.
-- `LateReturnTest`: depois de qualquer caminho de atraso, a consulta de sobreposição do `NoOverlapTest` dá zero. Casos: atraso sobre reserva (trocar veículo, cancelar) e atraso sobre manutenção (adiar para a devolução, cancelar). A tela lista toda ocupação atingida, dos dois tipos, com a decisão de cada uma; `close` aplica as decisões e fecha na mesma transação, com um só "agora", ignorando na conferência de ocupação vencida a locação que está sendo fechada. Sem decisão para alguma, nada é gravado.
-- Fechar com atraso e reabrir o contrato: o período mostrado é o mesmo de antes do fechamento (`starts_at` a `contracted_ends_at`); a ficha mostra o fim combinado e a devolução real. Com `audit.console` ligado, `audits` tem a transição `open` → `closed` com `ends_at` de antes e de depois.
-- Devolução no mesmo minuto da retirada é recusada com mensagem, sem erro do `CHECK`.
-- As fotos da devolução seguem a mesma ordem de T6: GD antes da transação.
-- Devolução antecipada libera o carro para reserva a partir daquele minuto.
+- A primeira dobra em 1440 x 900 é a linha do tempo de borda a borda, com o título pequeno.
+- Sem JavaScript o conteúdo aparece inteiro e parado; o rádio ainda escolhe o pedido.
+- Nenhum pedido sai para outro endereço.
 
-**Prova:** `python3 ../programa/bin/vez pesado 3 composer check && php artisan test tests/Feature/Return`
+**Pronto quando**
 
-## T8. Repositório, CI e página
+- O run do Actions passa nos casos `site`, `site-sem-atraso`, `site-tudo-atrasado`, `site-sem-script`, `design-system` e no do movimento, nos três motores.
+- Fotos de `site` abertas em 320, 375, 768, 1024, 1280, 1440 e 1920 px, claro e escuro: nenhum título acima de 28 px, nenhuma caixa em volta da linha, nada rolando de lado fora da linha.
+- `python3 ../programa/bin/vez pesado 1 php artisan test tests/Unit/DesignTokensTest.php` passa (a página não busca nada de fora).
 
-**Papel:** dev-front · **Modelo:** sonnet · **Effort:** medium · **Depende:** T7
+### Etapa 5: fecho
 
-**Arquivos:** `LICENSE` (MIT), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/{bug.yml,ideia.yml,config.yml}`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/workflows/{ci.yml,pages.yml}` (saem `lint.yml` e `tests.yml` do template), `README.md`, `README.en.md`, `docs/primeiras-tarefas.md`, `site/index.html`, `site/estilo.css`, `site/midia/.gitkeep`, `bin/conferir-repo.sh`.
+Testes inteiros, documentos, fotos novas e revisão das telas por quem não escreveu.
 
-**Resultado:** README em português que leva do clone ao uso com `php artisan fleetdue:servir`, com limites conhecidos, backup e aviso da `APP_KEY`; seção "Vistoria pelo celular" (`--host=0.0.0.0`, endereço na rede local, só em rede de confiança) e seção "Produção" (`APP_ENV=production`, `APP_DEBUG=false`, `DEBUGBAR_ENABLED=false`, HTTPS por proxy com `SESSION_SECURE_COOKIE=true` e `TRUSTED_PROXIES`, limites do PHP-FPM e do proxy: 10M, 12M, 512M e corpo de 12 MB); versão curta em inglês. CI em PHP 8.4 e 8.5 rodando `composer check` e `npm run build`, com ações fixadas por SHA. Workflow do Pages publicando `site/`. Página estática com os tokens de `site/tokens.css`, apontando para `site/midia/01-hoje.png`, `02-disponibilidade.png`, `03-reserva.png`, `04-vistoria.png`, `05-contrato.png`, `06-devolucao.png`, `07-multas.png`, `08-clientes.png` e `roteiro.mp4`, que T9 grava. Lista de primeiras tarefas com pelo menos 8 itens reais do "Fora da v1" e dos limites. Critérios 1, 27 e 28.
+**Arquivos**
 
-**Pontos que não podem faltar:**
-- `bin/conferir-repo.sh` clona o repositório para um `mktemp`, roda `composer setup`, o seed de demonstração e `composer check`, sobe `php artisan fleetdue:servir --port=4203`, espera `/up` e a tela de login responderem e encerra o que abriu; confere os arquivos de comunidade, as seções "Vistoria pelo celular" e "Produção" no README, que o `.env.example` não liga depuração e que todo `src` e `href` local de `site/*.html` existe. Mídia ausente só avisa; com `EXIGIR_MIDIA=1` reprova.
-- Sem e-mail do dono em arquivo. Contato de segurança e de conduta pelo relato privado do GitHub; registrar como dependente do dono.
-- Nada no README ou na página promete o que está em "Fora da v1".
+- `docs/evidencias/design/`: todas as fotos trocadas pelas do último run, nas sete larguras e nos dois temas. As antigas saem. Mais as duas da primeira dobra, para a folha de prova em cinza.
+- `site/midia/`: os oito prints e o vídeo regravados pelo job `midia` do Actions. `tests/e2e/roteiro.spec.js:116`, `348` e `360` trocam os cliques no menu antigo pelos caminhos novos.
+- `README.md` e `README.en.md`: a frase da tela inicial e a seção "Desenvolver", com a linha do workflow de telas. `CONTRIBUTING.md`, se citar o menu.
+- `docs/arquitetura.md`: a seção de interface (casca, fonte, tokens). `docs/validacao.md`: seção "Painel novo", com comando, número do run e resultado de cada etapa. `docs/decisoes.md`: seção `## Painel novo` completa, com a tabela "para onde foi cada item do menu".
+- `docs/checklist-testes.html`: os itens que citam o menu lateral.
+- `.github/workflows/ci.yml`: o gatilho `work/**` fica, para a próxima rodada.
 
-**Prova:** `python3 ../programa/bin/vez pesado 3 bash bin/conferir-repo.sh`
+**Comportamento**
 
-## T9. QA com prints e vídeo reais
+- Nada novo. Esta etapa não muda tela, só corrige o que a revisão achar.
 
-**Papel:** qa · **Modelo:** sonnet · **Effort:** high · **Depende:** T8
+**Pronto quando**
 
-**Arquivos:** `package.json` e `package-lock.json` (Playwright e axe como dependência de desenvolvimento, script `e2e`), `playwright.config.js`, `.env.e2e`, `tests/e2e/roteiro.spec.js`, `.gitignore`, `site/midia/*`, `docs/validacao.md`, `docs/checklist-testes.html`. Não altera código do produto: defeito vira item reprovado em `docs/validacao.md`.
-
-**Resultado:** roteiro E2E sem janela (headless) contra o app servido por `php artisan fleetdue:servir` em `127.0.0.1:4200` com banco próprio e `DemoSeeder`: login, hoje, disponibilidade, reserva, retirada com fotos em 375 px, contrato em PDF, devolução com hora extra e avaria, multa ligada ao contrato, cliente com CPF mascarado, tentativa de reserva sobreposta recusada. Grava os 8 prints e o vídeo, converte para MP4 com `ffmpeg`, roda axe em cada tela e confere que nenhuma requisição saiu de `127.0.0.1`. `docs/validacao.md` traz os 28 critérios com comando, saída e estado. `docs/checklist-testes.html` é a mesma lista em página única para marcar.
-
-**Pontos que não podem faltar:**
-- Chromium instalado dentro do projeto: `PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium`. Nunca `--headed`; nada captura a tela do dono. Se algum passo exigir janela, use `python3 ../programa/bin/vez tela 1`.
-- Mídia é do produto rodando, não montagem. Fotos de vistoria do roteiro são imagens geradas, mas em tamanho de celular: ao menos 4 JPEG de 4000 × 3000 com ruído, de 3 a 6 MB, e uma entre 7,5 e 8 MB. O roteiro confere o tamanho de cada arquivo antes de enviar e, depois, que as 4 aparecem na vistoria.
-- O roteiro inclui carro atrasado: com uma locação do `DemoSeeder` vencida, a busca não oferece o veículo.
-- Critério que não pôde ser executado entra como "não testado", com o motivo.
-
-**Prova:** `python3 ../programa/bin/vez pesado 3 npm run e2e && test -s site/midia/roteiro.mp4 && test -s site/midia/01-hoje.png && EXIGIR_MIDIA=1 python3 ../programa/bin/vez pesado 3 bash bin/conferir-repo.sh`
-
----
+- `python3 ../programa/bin/vez pesado 1 composer check` passa, com a contagem de testes anotada em `docs/validacao.md`.
+- O último run do Actions na branch passa em `check` (PHP 8.4 e 8.5) e em `telas` (três motores, sete larguras).
+- `bash bin/conferir-repo.sh` passa. Roda pela fila.
+- Nenhum arquivo traz caminho de máquina ou e-mail pessoal (`bin/conferir-repo.sh` confere a árvore e o histórico), e nenhuma foto mostra nome de pessoa real, e-mail real ou caminho de máquina.
+- Revisão feita por quem não escreveu, com as fotos de `/hoje` em 1440 x 900 e 375 x 667 convertidas para cinza: não há barra lateral, a linha do tempo está em cima, o detalhe embaixo, e a tela não lembra o molde nem o painel do `hallday`. O resultado fica escrito em `docs/validacao.md`.
+- Lista de pendências em `docs/validacao.md`: o que não foi testado e o que depende do dono.
 
 ## Riscos
 
-1. Regra central sob disputa. Derrubado no protótipo com SQLite puro; falta provar por dentro do Laravel, primeira coisa de T1.
-2. SQLite tem um escritor por vez. Serve uma unidade; não escala para vários servidores.
-3. O gatilho compara datas como texto. Sem o `CHECK` de formato, uma data fora do padrão fura a regra.
-4. Perder a `APP_KEY` torna CPF e CNH ilegíveis; trocá-la exige recalcular o índice de CPF.
-5. Contrato e cláusula de privacidade são modelo, sem revisão jurídica.
-6. Upload de foto pelo celular não foi testado em aparelho físico; HEIC não é aceito. O PHP padrão recusa foto acima de 2 MB: só `fleetdue:servir` ou PHP-FPM ajustado servem a vistoria.
-7. O template vem com versões soltas, seed de senha fixa e MySQL no `.env`; T1 corrige os três.
-8. O E2E baixa o Chromium (cerca de 150 MB). Sem rede, T9 registra o que não rodou.
-9. T1 é grande: base, domínio, agenda, ocupação vencida, servidor com limites e primeira tela.
-10. `fleetdue:servir` estende um método protegido do Laravel (`ServeCommand::serverCommand`). Se o framework mudar, `ServeLimitsTest` acusa.
-11. A ocupação vencida vale no serviço, não no gatilho. Escrita direta no banco escapa dela, sem gravar sobreposição.
-12. Produção com PHP-FPM, proxy HTTPS e `TRUSTED_PROXIES` está só documentada; não é testada nesta máquina.
-
-## Fora da v1
-
-Ver `docs/objetivo.md`.
-
-## Depende do dono
-
-- Publicar em `edsuuu/fleetdue`, ligar o GitHub Pages e o relato privado de vulnerabilidade.
-- Nome definitivo do produto.
-- Revisão jurídica do contrato e da cláusula de privacidade.
-- Dados reais da locadora e do encarregado para o contrato.
-- Canal de contato do código de conduta.
-- Teste da vistoria em celular físico, pela rede local.
-- Teste de produção com PHP-FPM e proxy HTTPS.
-
-## Checklist
-
-- [x] T1: reserva ponta a ponta; 8 processos, 1 vencedor; tabela de preço inteira; carro vencido recusado; `fleetdue:servir` aceita 9 MB
-- [x] T2: tokens em AA, design system vivo, menu por `Route::has()`, fontes locais
-- [x] T3: frota, tarifas, manutenção e multas; tarifa copiada na locação; multa durante atraso; acesso a tarifas
-- [x] T4: CPF e CNH cifrados, máscara, registro de acesso, exportar, anonimizar sem sobra em `audits`, multa pendente bloqueia, papéis
-- [x] T5: hoje, disponibilidade sem carro vencido, linha do tempo, reserva completa
-- [x] T6: retirada com vistoria, uma foto por requisição, GD fora da transação, fotos sem EXIF, contrato em A4
-- [x] T7: devolução, fechamento pela tabela, atraso sem sobreposição (reserva e manutenção), fim combinado preservado
-- [x] T8: README do clone ao uso, celular e produção, licença, comunidade, CI, página
-- [ ] T9: 28 critérios em `docs/validacao.md`, 8 prints e vídeo reais, fotos de 3 a 8 MB
+- Linha do tempo presa com a página rolando pode cobrir o foco de quem navega por teclado. Saída: `scroll-padding-top` com a altura da metade de cima; se não bastar, solta.
+- `#[Reactive]` no filho da linha do tempo junto com paginação: ao trocar de contador a página tem de voltar para a primeira. Tem teste na etapa 1.
+- Firefox e WebKit desenham a régua de jeito diferente (`::-moz-range-*`, `::-webkit-slider-*`). As regras já existem para a página e são reaproveitadas.
+- A faixa com sete contadores, botão e menu não cabe numa linha em 1024 px. Lá ela quebra em duas: marca, botão e menu em cima; contadores embaixo.
+- Overpass é mais larga que Archivo. Textos que cabiam por pouco em 320 e 1280 px podem quebrar; a medida do teste acusa.
+- O job `midia` precisa de `ffmpeg` no runner. Não testado.
