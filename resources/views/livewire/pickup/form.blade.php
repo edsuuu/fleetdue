@@ -1,4 +1,4 @@
-<section class="max-w-3xl">
+<section>
     <x-page-header :title="'Retirada da locação nº '.$rental['id']">
         <x-slot:actions>
             <x-forms.button :href="route('rentals.show', $rental['id'])" variant="ghost">Voltar para a ficha</x-forms.button>
@@ -64,17 +64,23 @@
             </form>
         @endif
 
-        <form wire:submit="save" class="grid gap-4" novalidate>
-            @if ($overdue)
-                <div class="card grid gap-3">
-                    <p class="notice notice-attention m-0">O fim previsto ({{ $rental['ends_at'] }}) já passou. Combine o novo fim com o cliente.</p>
-                    <x-forms.input wire:model.live.blur="ends_at" label="Novo fim" type="datetime-local" required />
-                </div>
-            @endif
+        <form wire:submit="save" class="sheet" novalidate>
+            <div class="grid min-w-0 gap-4">
+                @if ($overdue)
+                    <div class="card grid gap-3">
+                        <p class="notice notice-attention m-0">O fim previsto ({{ $rental['ends_at'] }}) já passou. Combine o novo fim com o cliente.</p>
+                        <x-forms.input wire:model.live.blur="ends_at" label="Novo fim" type="datetime-local" required />
+                    </div>
+                @endif
 
-            @include('livewire.inspections.fields', ['title' => 'Vistoria de retirada', 'floor' => $rental['odometer_km'], 'floorHint' => 'Última registrada'])
+                @include('livewire.inspections.fields', ['title' => 'Vistoria de retirada', 'floor' => $rental['odometer_km'], 'floorHint' => 'Última registrada'])
+            </div>
 
-            <x-forms.button type="submit" class="btn-block" wire:loading.attr="disabled" wire:target="photo, save">Concluir retirada</x-forms.button>
+            <div class="grid min-w-0 gap-4">
+                @include('livewire.inspections.photos')
+
+                <x-forms.button type="submit" class="btn-block" wire:loading.attr="disabled" wire:target="photo, save">Concluir retirada</x-forms.button>
+            </div>
         </form>
     @endif
 </section>

@@ -1,4 +1,4 @@
-<section class="max-w-2xl">
+<section>
     <x-page-header
         :title="is_null($customerId) ? 'Novo cliente' : $name"
         :subtitle="match (true) {
@@ -25,28 +25,43 @@
             Os dados pessoais foram apagados. Os contratos continuam, sem identificação.
         </x-empty>
     @else
-        <form wire:submit="save" class="card grid gap-4" novalidate>
-            <x-forms.input wire:model="name" label="Nome completo" maxlength="255" autocomplete="off" required />
+        <form wire:submit="save" class="sheet" novalidate>
+            <fieldset class="card grid min-w-0 gap-4">
+                <legend class="sr-only">Quem é</legend>
+                <h2 class="subtitle">Quem é</h2>
 
-            <div class="grid gap-4 sm:grid-cols-2">
-                <x-forms.input wire:model="cpf" label="CPF" inputmode="numeric" autocomplete="off" required />
-                <x-forms.input wire:model="birth_date" label="Nascimento" type="date" />
-                <x-forms.input wire:model="phone" label="Telefone" type="tel" maxlength="30" autocomplete="off" />
-                <x-forms.input wire:model="email" label="E-mail" type="email" maxlength="255" autocomplete="off" />
-                <x-forms.input wire:model="cnh_number" label="Número da CNH" inputmode="numeric" autocomplete="off" />
+                <x-forms.input wire:model="name" label="Nome completo" maxlength="255" autocomplete="off" required />
 
-                <x-forms.select wire:model="cnh_category" label="Categoria da CNH">
-                    <option value="">Não informada</option>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category }}">{{ $category }}</option>
-                    @endforeach
-                </x-forms.select>
+                <div class="field-row">
+                    <x-forms.input wire:model="cpf" label="CPF" inputmode="numeric" autocomplete="off" required />
+                    <x-forms.input wire:model="birth_date" label="Nascimento" type="date" />
+                    <x-forms.input wire:model="phone" label="Telefone" type="tel" maxlength="30" autocomplete="off" />
+                    <x-forms.input wire:model="email" label="E-mail" type="email" maxlength="255" autocomplete="off" />
+                </div>
+            </fieldset>
 
-                <x-forms.input wire:model="cnh_expires_on" label="Validade da CNH" type="date" />
-            </div>
+            <div class="grid min-w-0 gap-4">
+                <fieldset class="card grid min-w-0 gap-4">
+                    <legend class="sr-only">Habilitação</legend>
+                    <h2 class="subtitle">Habilitação</h2>
 
-            <div>
-                <x-forms.button type="submit">{{ is_null($customerId) ? 'Cadastrar' : 'Salvar alterações' }}</x-forms.button>
+                    <x-forms.input wire:model="cnh_number" label="Número da CNH" inputmode="numeric" autocomplete="off" />
+
+                    <div class="field-row">
+                        <x-forms.select wire:model="cnh_category" label="Categoria da CNH">
+                            <option value="">Não informada</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category }}">{{ $category }}</option>
+                            @endforeach
+                        </x-forms.select>
+
+                        <x-forms.input wire:model="cnh_expires_on" label="Validade da CNH" type="date" />
+                    </div>
+                </fieldset>
+
+                <div>
+                    <x-forms.button type="submit">{{ is_null($customerId) ? 'Cadastrar' : 'Salvar alterações' }}</x-forms.button>
+                </div>
             </div>
         </form>
     @endif

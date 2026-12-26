@@ -10,7 +10,7 @@
             <h2 id="titulo-revisao" class="subtitle">Revisão vencida ({{ $serviceDue->count() }})</h2>
             <p class="soft">Depois da revisão, atualize a próxima quilometragem em Frota.</p>
 
-            <ul class="m-0 grid list-none gap-2 p-0">
+            <ul class="m-0 grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
                 @foreach ($serviceDue as $vehicle)
                     <li class="vehicle" wire:key="due-{{ $vehicle['id'] }}">
                         <x-plate :value="$vehicle['plate']" />
