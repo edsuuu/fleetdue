@@ -14,7 +14,7 @@ final class Layout extends Component
      */
     public function __construct(
         public ?string $title = null,
-        public string $layout = 'auth', // 'sidebar' ou 'auth'
+        public string $layout = 'auth', // 'counter' ou 'auth'
     ) {}
 
     /**

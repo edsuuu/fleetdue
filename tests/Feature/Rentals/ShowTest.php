@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Period;
 use App\Domain\RentalStatus;
+use App\Livewire\Availability\Timeline;
 use App\Livewire\Rentals\Show;
 use App\Models\Customer;
 use App\Models\Maintenance;
@@ -46,6 +47,48 @@ test('a ficha mostra o que foi combinado, sem CPF', function (): void {
         ->assertSee('Cancelar reserva')
         ->assertDontSee('456.789');
 });
+
+test('a ficha, a retirada e a devolução trazem a faixa só do carro da locação, com a barra marcada', function (): void {
+    $other = Vehicle::factory()->create();
+    $neighbour = Rental::factory()->for($this->vehicle)->create(['starts_at' => '2027-01-20 10:00:00', 'ends_at' => '2027-01-21 10:00:00']);
+    Rental::factory()->for($other)->create(['starts_at' => '2027-01-15 10:00:00', 'ends_at' => '2027-01-17 10:00:00']);
+
+    foreach (['rentals.show', 'rentals.pickup', 'rentals.return'] as $route) {
+        $html = (string) $this->actingAs(User::factory()->create())->get(route($route, $this->rental->id))->assertOk()->getContent();
+
+        preg_match_all('/<a[^>]*class="timeline-bar[^>]*>/', $html, $bars);
+
+        expect($bars[0])->toHaveCount(2)
+            ->and($bars[0][0])->toContain(route('rentals.show', $this->rental->id), 'aria-current="true"')
+            ->and($bars[0][1])->toContain(route('rentals.show', $neighbour->id))->not->toContain('aria-current')
+            ->and($html)->not->toContain('id="regua"')->not->toContain('timeline-legend');
+    }
+});
+
+test('trocar o carro na ficha troca a faixa', function (): void {
+    $other = Vehicle::factory()->create();
+    $strip = Livewire::actingAs(User::factory()->create())->test(Timeline::class, ['rentalId' => $this->rental->id]);
+    expect(collect($strip->viewData('rows')->items())->pluck('vehicle_id')->all())->toBe([$this->vehicle->id]);
+
+    openRental($this->rental)->set('vehicle_id', (string) $other->id)->call('swap')->assertHasNoErrors()->assertDispatched('rental-changed');
+
+    $strip->dispatch('rental-changed');
+    expect(collect($strip->viewData('rows')->items())->pluck('vehicle_id')->all())->toBe([$other->id]);
+});
+
+test('a faixa de locação que já acabou, ou que está longe, começa no dia dela', function (string $status, string $from, string $to, string $first, bool $showsNow): void {
+    $this->rental->update(['status' => $status, 'starts_at' => $from, 'ends_at' => $to]);
+
+    $strip = Livewire::actingAs(User::factory()->create())->test(Timeline::class, ['rentalId' => $this->rental->id]);
+
+    expect($strip->viewData('days')[0]['date'])->toBe($first)
+        ->and(is_null($strip->viewData('now')))->toBe(! $showsNow)
+        ->and($strip->viewData('rows')->items()[0]['bars'][0]['current'])->toBeTrue();
+})->with([
+    'encerrada no mês passado' => ['closed', '2026-12-01 10:00:00', '2026-12-03 10:00:00', '2026-12-01', false],
+    'reservada para depois da janela' => ['reserved', '2027-02-01 10:00:00', '2027-02-03 10:00:00', '2027-02-01', false],
+    'atrasada desde o mês passado' => ['open', '2026-12-01 10:00:00', '2026-12-03 10:00:00', '2027-01-10', true],
+]);
 
 test('alterar período grava o novo valor estimado', function (): void {
     openRental($this->rental)

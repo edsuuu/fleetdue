@@ -24,12 +24,12 @@
                     Nada livre {{ $period }}. Mude as datas ou a categoria. A linha do tempo abaixo mostra quando cada carro volta.
                 </x-empty>
             @else
-                <p class="text-balance"><strong>{{ count($results) === 1 ? '1 carro livre' : count($results).' carros livres' }}</strong> <span class="soft">{{ $period }}</span></p>
+                <p class="mb-2 text-balance"><strong>{{ count($results) === 1 ? '1 carro livre' : count($results).' carros livres' }}</strong> <span class="soft">{{ $period }}</span></p>
 
                 <x-table label="Carros livres" :columns="['Veículo', 'Placa', 'Categoria', 'Valor estimado', 'Ação']">
                     @foreach ($results as $result)
                         <tr wire:key="free-{{ $result['id'] }}">
-                            <td data-label="Veículo"><x-vehicle-name :value="$result['name']" /></td>
+                            <td data-label="Veículo"><span><x-vehicle-name :value="$result['name']" /></span></td>
                             <td data-label="Placa"><x-plate :value="$result['plate']" /></td>
                             <td data-label="Categoria">{{ $result['category'] }}</td>
                             <td data-label="Valor estimado">

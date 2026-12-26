@@ -25,7 +25,7 @@ Do telefonema do cliente até o carro de volta no pátio, sem planilha:
 
 ## Critérios de aceite
 
-Cada um se confere com sim ou não. O teste citado nasce na tarefa indicada em `docs/plano.md`; o resultado vai para `docs/validacao.md`.
+Cada um se confere com sim ou não. O teste citado nasce na tarefa indicada em `docs/plano-produto.md`; o resultado vai para `docs/validacao.md`.
 
 ### Instalação
 

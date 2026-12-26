@@ -45,7 +45,9 @@ test('visitante e atendente não passam da porta', async ({ browser }) => {
 
     const atendente = await abrir(browser);
     await entrar(atendente.pagina, 'atendente@example.com');
-    const menu = atendente.pagina.getByRole('navigation', { name: 'Menu principal' });
+    await atendente.pagina.getByRole('button', { name: 'Cadastros' }).click();
+    const menu = atendente.pagina.getByRole('navigation', { name: 'Cadastros' });
+    await expect(menu).toContainText('Clientes');
     await expect(menu).not.toContainText('Tarifas');
     await expect(menu).not.toContainText('Usuários');
 
@@ -329,7 +331,7 @@ test('cliente, CNH vencida, limites de foto, um minuto, manutenção e LGPD', as
     // Alterar período, trocar de carro e cancelar; o período volta a ficar livre.
     const futuro = sistema.consultar("select r.id from rentals r join vehicles v on v.id = r.vehicle_id where v.model = 'Mobi' and r.status = 'reserved' order by r.starts_at desc")[0].id;
     await pagina.goto(`/locacoes/${futuro}`);
-    await pagina.getByLabel('Fim').fill(`${campoData(22).slice(0, 10)}T10:00`);
+    await pagina.getByLabel('Fim', { exact: true }).fill(`${campoData(22).slice(0, 10)}T10:00`);
     await pagina.getByRole('button', { name: 'Gravar período' }).click();
     await expect.poll(() => sistema.consultar('select ends_at from rentals where id = ?', futuro)[0].ends_at).toContain(campoData(22).slice(0, 10));
     const antes = sistema.consultar('select vehicle_id from rentals where id = ?', futuro)[0].vehicle_id;
@@ -361,7 +363,7 @@ test('cliente, CNH vencida, limites de foto, um minuto, manutenção e LGPD', as
     await expect(livre).toBeHidden();
     await pagina.goto('/disponibilidade');
     await pagina.getByLabel('Início').fill(campoData(40, 1));
-    await pagina.getByLabel('Fim').fill(campoData(40, 3));
+    await pagina.getByLabel('Fim', { exact: true }).fill(campoData(40, 3));
     await pagina.getByRole('button', { name: 'Buscar' }).click();
     const livres = pagina.getByRole('region', { name: 'Carros livres' });
     await expect(livres).toBeVisible();
@@ -421,6 +423,47 @@ test('cliente, CNH vencida, limites de foto, um minuto, manutenção e LGPD', as
         select count(*) n from ocupacoes a join ocupacoes b on a.vehicle_id = b.vehicle_id and a.chave < b.chave and a.starts_at < b.ends_at and b.starts_at < a.ends_at`)[0].n;
     expect(sobrepostas).toBe(0);
     console.log('sobreposições no banco ao fim: 0');
+    await contexto.close();
+});
+
+// Depois do caso mais demorado: a entrada aceita cinco tentativas por minuto, e os casos de cima gastam quase todas.
+test('régua da hora: anda pelo teclado, marca o que vence e volta sem mexer no banco', async ({ browser }) => {
+    const { contexto, pagina } = await abrir(browser);
+    await entrar(pagina);
+    const regua = pagina.getByLabel('Ver até');
+    const marcadas = pagina.locator('.timeline-bar.is-due');
+    const lido = () => regua.getAttribute('aria-valuetext');
+    const estados = () => JSON.stringify(sistema.consultar('select id, status, starts_at, ends_at, updated_at from rentals order by id'));
+    const contadores = () => pagina.locator('.counter-items').innerText();
+    const [banco, faixa, agora, aoAbrir] = [estados(), await contadores(), Number(await regua.inputValue()), await lido()];
+
+    expect(aoAbrir).toMatch(/^\S+ \d\d\/\d\d \d\d:00: agora$/);
+    await expect(marcadas).toHaveCount(0);
+
+    await regua.focus();
+    await pagina.keyboard.press('ArrowRight');
+    await expect(regua).toHaveValue(String(agora + 1));
+    await expect(regua).not.toHaveAttribute('aria-valuetext', aoAbrir);
+
+    // O Onix Plus na rua volta em menos de 24 h.
+    await pagina.keyboard.press('PageUp');
+    await expect(regua).toHaveValue(String(agora + 25));
+    await expect(marcadas.first()).toBeVisible();
+    await expect(regua).toHaveAttribute('aria-valuetext', / volta/);
+    expect(await marcadas.evaluateAll((barras) => barras.every((barra) => Number(barra.dataset.due) <= Number(document.getElementById('regua').value)))).toBe(true);
+    console.log(`régua 25 h adiante: ${await lido()}`);
+
+    await pagina.keyboard.press('PageDown');
+    await pagina.keyboard.press('ArrowLeft');
+    await expect(regua).toHaveAttribute('aria-valuetext', aoAbrir);
+    await expect(marcadas).toHaveCount(0);
+
+    await pagina.keyboard.press('PageDown');
+    await expect(regua).toHaveValue('0');
+    await expect(regua).toHaveAttribute('aria-valuetext', /(já passou|agora)$/);
+
+    expect(estados()).toBe(banco);
+    expect(await contadores()).toBe(faixa);
     await contexto.close();
 });
 

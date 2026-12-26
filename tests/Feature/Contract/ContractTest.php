@@ -78,7 +78,7 @@ test('a página é própria, em português, sem menu e sem nada de fora', functi
 
     expect($html)->toContain('lang="pt-BR"')
         ->toContain('data-theme="light"')
-        ->not->toContain('class="sidebar')
+        ->not->toContain('class="counter')
         ->not->toMatch('~(?:src|href)=["\'](?:https?:)?//(?!localhost[/:"\'])~i')
         ->and(mb_substr_count($html, '<main'))->toBe(1);
 });

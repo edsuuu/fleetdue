@@ -9,7 +9,7 @@
     ],
 ])
 
-<section class="max-w-2xl">
+<section>
     <x-page-header title="Configurações" />
 
     <nav aria-label="Configurações" class="tabs">
@@ -20,15 +20,20 @@
         @endforeach
     </nav>
 
-    <div class="card">
-        <h2 class="subtitle">{{ $heading }}</h2>
+    {{-- O assunto de um lado, os campos do outro. --}}
+    <div class="card sheet">
+        <div>
+            <h2 class="subtitle">{{ $heading }}</h2>
 
-        @if (filled($subheading))
-            <p class="soft mt-1">{{ $subheading }}</p>
-        @endif
+            @if (filled($subheading))
+                <p class="soft mt-1">{{ $subheading }}</p>
+            @endif
+        </div>
 
-        <div class="mt-5">
+        <div class="min-w-0">
             {{ $slot }}
         </div>
     </div>
+
+    {{ $more ?? '' }}
 </section>

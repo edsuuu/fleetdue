@@ -1,3 +1,3 @@
-<x-layout title="Hoje" layout="sidebar">
+<x-layout title="Hoje" layout="counter">
     <livewire:today.index />
 </x-layout>

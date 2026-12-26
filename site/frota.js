@@ -1,5 +1,5 @@
 const frota = document.getElementById('frota');
-const linha = frota.querySelector('.timeline');
+const regiao = frota.querySelector('[role=region]');
 const regua = document.getElementById('hora');
 const botao = document.getElementById('passar');
 const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,6 +36,17 @@ function situar({ de, ate, voltou, oficina }, agora) {
     return agora < ate ? { estado: 'open', fim: ate, detalhe: `volta ${curta(ate)}` } : { estado: 'late', fim: 336, detalhe: `era para ${curta(ate)}` };
 }
 
+// No celular os dias rolam por dentro: a linha não pode sair da parte à vista.
+function acompanhar(agora) {
+    const dias = regiao.querySelector('.timeline-track').clientWidth;
+    const espaco = regiao.clientWidth - (regiao.scrollWidth - dias);
+    const linha = (agora / 336) * dias;
+
+    if (linha < regiao.scrollLeft || linha > regiao.scrollLeft + espaco) {
+        regiao.scrollLeft = linha - espaco / 2;
+    }
+}
+
 function mostrar(agora) {
     const vistas = barras.map((barra) => ({ ...barra, ...situar(barra, agora) }));
 
@@ -64,7 +75,8 @@ function mostrar(agora) {
 
     frota.querySelector('[data-conta="atrasadas"]').parentNode.classList.toggle('is-attention', contas.atrasadas > 0);
     frota.querySelectorAll('.timeline-day').forEach((coluna, indice) => coluna.classList.toggle('is-today', indice === dia(agora)));
-    linha.style.setProperty('--at', agora);
+    frota.style.setProperty('--at', agora);
+    acompanhar(agora);
     document.getElementById('agora').textContent = longa(agora);
     regua.value = agora;
     regua.setAttribute('aria-valuetext', `${longa(agora)}, atrasadas: ${contas.atrasadas}`);
@@ -101,6 +113,9 @@ regua.addEventListener('input', () => {
     parar();
     mostrar(Number(regua.value));
 });
+
+// Quem rola os dias com o dedo não disputa com o relógio.
+regiao.addEventListener('pointerdown', parar);
 
 botao.addEventListener('click', () => {
     if (botao.getAttribute('aria-pressed') === 'true') {

@@ -10,7 +10,7 @@
             <h2 id="titulo-revisao" class="subtitle">Revisão vencida ({{ $serviceDue->count() }})</h2>
             <p class="soft">Depois da revisão, atualize a próxima quilometragem em Frota.</p>
 
-            <ul class="m-0 grid list-none gap-2 p-0">
+            <ul class="m-0 grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
                 @foreach ($serviceDue as $vehicle)
                     <li class="vehicle" wire:key="due-{{ $vehicle['id'] }}">
                         <x-plate :value="$vehicle['plate']" />
@@ -42,7 +42,7 @@
             @foreach ($maintenances as $maintenance)
                 <tr wire:key="maintenance-{{ $maintenance['id'] }}">
                     <td data-label="Placa"><x-plate :value="$maintenance['plate']" /></td>
-                    <td data-label="Veículo"><x-vehicle-name :value="$maintenance['vehicle']" /></td>
+                    <td data-label="Veículo"><span><x-vehicle-name :value="$maintenance['vehicle']" /></span></td>
                     <td data-label="Serviço">
                         <span class="grid">
                             <strong>{{ $maintenance['kind'] }}</strong>
@@ -62,7 +62,7 @@
                         <td data-label="Custo"><x-money :cents="$maintenance['cost_cents']" /></td>
                     @else
                         <td data-label="Ações">
-                            <span class="flex flex-wrap justify-end gap-1">
+                            <span class="flex flex-wrap gap-1">
                                 <x-forms.button wire:click="finish({{ $maintenance['id'] }})" aria-label="Concluir manutenção do {{ $maintenance['plate'] }}">Concluir</x-forms.button>
                                 <x-forms.button variant="outline" wire:click="edit({{ $maintenance['id'] }})" aria-label="Remarcar manutenção do {{ $maintenance['plate'] }}">Remarcar</x-forms.button>
                                 <x-forms.button variant="ghost" wire:click="cancel({{ $maintenance['id'] }})" wire:confirm="Cancelar esta manutenção? O período fica livre." aria-label="Cancelar manutenção do {{ $maintenance['plate'] }}">Cancelar</x-forms.button>

@@ -182,6 +182,7 @@ final class Show extends Component
         $this->fillPeriod($this->rental());
         $this->reset('vehicle_id');
         $this->dispatch('toast', variant: 'success', text: $done);
+        $this->dispatch('rental-changed');
     }
 
     private function refuse(string $field, string $message): void

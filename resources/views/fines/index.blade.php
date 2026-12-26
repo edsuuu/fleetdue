@@ -1,3 +1,3 @@
-<x-layout title="Multas" layout="sidebar">
+<x-layout title="Multas" layout="counter">
     <livewire:fines.index />
 </x-layout>

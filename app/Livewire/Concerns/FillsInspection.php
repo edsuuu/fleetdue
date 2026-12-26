@@ -23,7 +23,7 @@ use Livewire\Features\SupportFileUploads\WithFileUploads;
 
 /**
  * Vistoria no celular, igual na retirada e na devolução: leitura do painel, itens conferidos e uma
- * foto por requisição. A visão correspondente é livewire.inspections.fields.
+ * foto por requisição. As visões são livewire.inspections.fields e livewire.inspections.photos.
  */
 trait FillsInspection
 {

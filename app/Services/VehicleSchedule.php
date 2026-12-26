@@ -78,10 +78,11 @@ final class VehicleSchedule
      */
     public function fleet(Period $window): Builder
     {
-        return Vehicle::query()
+        // Agrupado: sem isto, um filtro de quem chama valeria só para o último "ou".
+        return Vehicle::query()->where(fn (Builder $query): Builder => $query
             ->where('active', true)
             ->orWhereIn('id', Rental::query()->occupying($window)->select('vehicle_id'))
-            ->orWhereIn('id', Maintenance::query()->occupying($window)->select('vehicle_id'));
+            ->orWhereIn('id', Maintenance::query()->occupying($window)->select('vehicle_id')));
     }
 
     /**

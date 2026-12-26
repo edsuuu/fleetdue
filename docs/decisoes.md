@@ -470,3 +470,94 @@ Pedido do dono em 23/12/2026: todo projeto web responsivo e testado no Playwrigh
 - Na página, só a barra do carro estica, uma vez, quando a hora passa do combinado. Isso acontece também na abertura, porque o tempo anda sozinho de segunda até quarta às 10:00. A etiqueta "Atrasada" da legenda não se mexe. Antes a regra pegava as duas, e o corte sumia de uma vez em vez de abrir aos poucos.
 - Marca e modelo com hífen não quebram no meio ("T-Cross", "Mercedes-Benz"). O componente `x-vehicle-name` prende a palavra de até 13 letras. O hífen continua o comum, e não o caractere que não quebra: assim a busca do navegador e o texto copiado seguem funcionando.
 - Link com área de toque maior, sem mudar o texto. Recibo desce o valor quando ele não cabe ao lado. Contagens de "Hoje" em quatro colunas no tablet.
+
+## Painel novo
+
+Pedido do dono em 24/12/2026: cada projeto com desenho próprio. O plano está em `docs/plano.md`.
+
+### Plano
+
+- O plano do produto, já cumprido, passou a se chamar `docs/plano-produto.md`. `docs/plano.md` é o do painel novo.
+- Ficam os sete contadores que já existem, e não os cinco da ficha: cada um é um número com teste.
+- A conta da pessoa (configurações e sair) entra no menu de cadastros: sem barra lateral não há outro lugar.
+- A locação tocada abre na rota dela, com a faixa do carro em cima, em vez de virar estado do painel.
+- No painel, a régua da hora só marca o que vence até a hora escolhida. O estado gravado e os contadores não mudam.
+- Nenhuma migration, tabela ou regra de negócio muda.
+
+### Para onde foi cada item do menu
+
+| Item da barra lateral | Lugar novo |
+|---|---|
+| Hoje | A marca, no começo da faixa. No celular, nas telas de dentro, também o link "Balcão" |
+| Disponibilidade | Link "Buscar carro livre", no alto do painel. A rota `/disponibilidade` continua |
+| Nova reserva | Botão na faixa |
+| Locações | Link "Todas as locações", no pé do painel |
+| Frota | Link "Frota" no cabeçalho da coluna de placas e no pé do painel |
+| Manutenções | Contadores "Oficina" e "Revisões"; a tela completa, em "Todas as manutenções", no pé do painel |
+| Multas | Contador "Multas"; a tela completa, em "Todas as multas", no pé do painel |
+| Clientes, Tarifas, Usuários | Menu "Cadastros". Tarifas e Usuários só para quem tem a permissão |
+| Configurações, Sair | No mesmo menu, com o nome da pessoa |
+
+### Etapa 1: esqueleto e prova
+
+- A linha do tempo presa sobe junto com a página quando é alta demais, até sobrarem 14rem para o detalhe. A altura dela é medida na tela e vira também a folga do foco do teclado (`scroll-padding-top`). Só com `position: sticky`, uma frota com várias faixas por carro esconderia as últimas linhas.
+- O WebKit ignora `scroll-padding-top` ao focar e deixava a linha focada embaixo da parte presa. O painel confere o item focado pelo teclado e o traz para a parte visível. A linha do tempo continua presa nos três motores.
+- Carro escolhido vence contador escolhido. Endereço com lista ou carro desconhecido mostra o painel comum.
+- As ocupações do carro, embaixo, saem do mesmo componente da linha do tempo (`table="only"`), para não repetir a regra de estado das barras.
+- `VehicleSchedule::fleet()` passou a agrupar os três "ou" da consulta. O resultado é o mesmo; sem o grupo, o filtro de carros valeria só para o último deles e a lista "Atrasadas" traria a frota ativa inteira.
+- A faixa lê as listas inteiras em toda tela só para contar, e em `/hoje` elas são lidas duas vezes. São sete consultas num SQLite local; se pesar, vira `count()`.
+- A faixa é desenhada na abertura da página. Uma ação que não muda de tela só atualiza os contadores na navegação seguinte.
+- No celular o nome do carro fica numa linha própria, parada, acima da placa presa e dos dias. A coluna de 96 px não comporta nome comprido, e esconder o nome deixaria só a placa.
+- "Todas as locações", "Todas as manutenções", "Todas as multas" e "Frota" ficam no pé da metade de baixo, sempre, em vez de um link no fim de cada lista.
+- Alvo de 44 px em toque e também em janela menor que 1024 px, pelo token `--control-height`: Firefox e WebKit de teste não informam `pointer: coarse`. As nove opções de combustível quebram em duas fileiras no celular por isso.
+- O job `telas` continua um só para os três motores e passou a rodar também `regras`, porque a navegação mudou. As fotos ficam 14 dias no artefato `telas`. Para repetir só uma parte: `gh workflow run ci.yml --ref <branch> -f testes="telas -g painel"`.
+
+### Etapa 2: design system
+
+- Conferido dentro dos pacotes `@fontsource/overpass@6.0.0` e `@fontsource/overpass-mono@6.0.0`: licença OFL 1.1 nos dois; "ã, õ, ç, é, à, ü" e as outras vogais acentuadas, maiúsculas e minúsculas, presentes em todos os pesos usados.
+- Algarismo tabular: a Overpass sai de fábrica com algarismo de largura variável (o 1 é mais estreito), mas tem o recurso `tnum`, com os dez algarismos na mesma largura nos pesos 400, 700 e 800. Tabela, contador e quadro ligam `tabular-nums`. Placa, hora e dinheiro ficam na Overpass Mono.
+- A Overpass Mono tem o peso 500. Ficam 400 e 500, como planejado.
+- A Overpass não entra com peso 500: o que era 500 virou 700 (botão, rótulo de campo, erro) ou 400 (contador, nome do carro, aviso).
+- A maiúscula da Overpass fica um décimo de letra acima do meio da linha. `ascent-override` e `descent-override` no `@font-face` corrigem isso. Navegador que não os conhece mostra o texto cerca de 1,5 px mais alto, sem perder nada.
+- Os tokens `late` e `late-bg` saíram: atrasada usa `signal` e `on-signal`. O fundo do aviso de erro virou `danger-bg`, para o vermelho ter um nome só. Entrou `--stroke`, a borda de 1,5 px.
+- "Horário já passou", nas listas do painel, também virou selo amarelo: é hora vencida, não erro.
+- Os estados dos controles saem de uma regra só: cada peça declara a cor da face em `--face`, e o mouse e o clique puxam essa cor para a do texto. Desligado é cinza com borda tracejada. Link desligado é link sem `href`.
+- O escolhido no menu de cadastros, nas abas e no tema é azul cheio. A borda grossa de um lado só, nas abas e nos avisos, saiu.
+- "BRASIL" na placa subiu de 9 para 14 px, o menor tamanho permitido. A placa continua cabendo na linha de 40 px.
+- A partir de 768 px o contador põe o número em cima do nome, para os sete caberem numa linha com texto de 16 px.
+- A tabela vira blocos abaixo de 69rem de largura útil, e não 52rem: a letra maior precisa de mais espaço.
+- Em `design-system.html` os estados "sob o mouse", "foco" e "pressionado" são cópias das próprias regras de `components.css`, feitas por script. O axe mede o contraste deles junto com o resto.
+- A Overpass Mono junta "fl" e "ff" numa letra só e desalinha a coluna. As ligaduras ficam desligadas em placa, código, dinheiro e hexadecimal.
+- A legenda da linha do tempo passou de "R · Reservada" para "R: Reservada": na Overpass o ponto do meio cola na palavra seguinte.
+
+### Etapa 3: as outras telas e a régua da hora
+
+- A faixa do carro recebe o número da locação, e não o do carro (`:rental-id`): o próprio componente lê o carro a cada desenho. Assim, trocar o carro ou o período na ficha atualiza a faixa, pelo evento `rental-changed`, e a Blade não consulta o banco.
+- A janela da faixa começa hoje. Quando a locação já acabou ou começa depois dos 14 dias, começa no dia dela: sem isso a ficha encerrada mostraria um carro "livre" e nenhuma barra marcada. A coluna da esquerda diz as datas, e a linha "agora" só aparece se hoje estiver na janela.
+- A barra da locação aberta leva `aria-current` e borda de 3 px na cor do texto. No celular a faixa já abre rolada até ela.
+- Cada barra leva `data-due` e `data-state`, e não `data-from` e `data-to`: as posições são arredondadas para baixo e cortadas na janela, e um carro que volta às 10:45 ficaria amarelo às 10:00. `data-due` é a hora cheia em que o balcão tem de agir (volta de quem está na rua, saída de quem está reservado), arredondada para cima. O que já venceu não tem hora.
+- A régua marca o que vence depois de agora e até a hora escolhida. Reserva que já passou da saída não é marcada: ela tem contador e lista próprios ("Não retiradas").
+- O texto da régua conta os carros da página à vista e diz isso quando há mais de uma página.
+- A régua fica fora da área que rola de lado, com as mesmas colunas dela. No celular prende no alto enquanto os carros passam, e os dias rolam sozinhos para a linha não sair da vista. Também aparece em Disponibilidade, que usa a mesma linha do tempo.
+- "Assentar" é a linha voltar à espessura normal em 120 ms quando a régua é solta. A posição não desliza: são horas cheias.
+- Título e ações ficam juntos, à esquerda, com a explicação na mesma linha. A tabela da tela encosta nas bordas da janela, como a linha do tempo.
+- Ficha, retirada, devolução, cliente, reserva e configurações usam `.sheet`: duas metades da largura da janela a partir de 1024 px, uma coluna abaixo disso.
+- As fotos da vistoria saíram para `livewire/inspections/photos`, para ficarem na segunda coluna. Na devolução a ordem passou a ser vistoria, avarias, fotos e fechamento.
+- Em tela larga, entrada e erro viram uma placa deitada: a faixa azul com o fio amarelo de um lado, os campos do outro.
+
+### Etapa 4: a página do projeto
+
+- A linha do tempo organiza a página inteira. Cada seção abre com o mesmo cabeçalho de dias, de borda a borda, com o dia dela em azul: retirada na quarta 06, devolução na sexta 08, fecho no domingo 17, a última coluna. Texto fica na coluna dos carros e foto na coluna dos dias.
+- Os dias e os carros dessas faixas saem do exemplo que já existia: o T-Cross sai em 06/01 às 14:00 e o Compass ainda está atrasado em 08/01. Os números do recibo e dos pedidos não mudaram.
+- "Dois clientes, um carro" fica na primeira seção, com uma linha só dela embaixo do exemplo, e não por cima das barras dele: a resposta sobre o Compass só vale enquanto ele está atrasado, e a régua do exemplo muda isso.
+- No celular só o exemplo rola de lado. As outras linhas mostram os 14 dias na largura da tela: sem JavaScript, o pedido escolhido aparece sem rolar.
+- Da galeria ficaram o vídeo (com a tela Hoje na capa), a vistoria, o contrato e a devolução. Disponibilidade, reserva, multas e clientes viraram texto no passo deles. As imagens continuam em `site/midia`, porque o roteiro as grava.
+- Os contadores têm 20 px e ficam embaixo da linha em qualquer largura. "Próxima devolução" é uma hora, não uma contagem: no celular fica em cima das duas fileiras de dois.
+- Tocar nos dias também para a cena de abertura, e a linha "agora" volta à vista quando a régua anda.
+
+### Etapa 5: fecho
+
+- A revisão achou quatro defeitos de composição, corrigidos onde a peça foi desenhada: a lista de um contador com um item só ficava numa coluna de 370 px numa tela de 1920, e passou a usar a largura da lista; o botão "Buscar" descia quando um campo ao lado mostrava erro; título colado na linha do tempo e na tabela de carros livres; "A partir de" e "Diária (R$)" se liam como uma frase só no cadastro de tarifa em 375 px.
+- `docs/evidencias/design/` guarda as mesmas telas de antes, mais as novas do painel, e não as 75 que o teste fotografa: tudo daria mais de 140 MB num repositório público. As outras saem do artefato `telas`, que o CI refaz a cada envio. As fotos foram recomprimidas em JPEG, sem mudar de tamanho.
+- As duas fotos da primeira dobra ficam em cinza ao lado das coloridas (`hoje-dobra-*-cinza.jpg`), que é a prova pedida: sem a cor, o desenho ainda tem de ser deste projeto.
+- `bin/conferir-repo.sh` lê o histórico de todos os ramos da pasta, e a pasta de trabalho guarda, só no computador, o histórico antigo que não vai ao ar (D2 em `docs/validacao.md`). A conferência roda num clone com o ramo enviado, que é o que o público recebe. O script não mudou.

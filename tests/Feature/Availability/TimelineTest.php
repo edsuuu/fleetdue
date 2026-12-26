@@ -135,3 +135,39 @@ test('frota grande é paginada e sem frota a tela diz o que fazer', function ():
         ->and(timelineBars(2))->toHaveCount(3)
         ->and(timelineBars(9))->toHaveCount(3);
 });
+
+test('o filtro de carros vale para a frota inteira e volta para a primeira página', function (): void {
+    $fleet = Vehicle::factory()->count(5)->create();
+    $busy = Vehicle::factory()->create(['active' => false]);
+    Maintenance::factory()->for($busy)->create();
+
+    $shown = fn (?array $ids): array => Livewire::actingAs(User::factory()->create())->test(Timeline::class, ['vehicleIds' => $ids])
+        ->viewData('rows')->pluck('vehicle_id')->sort()->values()->all();
+
+    expect($shown(null))->toHaveCount(6)
+        ->and($shown([$fleet[1]->id, $busy->id]))->toBe([$fleet[1]->id, $busy->id])
+        ->and($shown([]))->toBe([]);
+
+    $timeline = Livewire::withQueryParams(['page' => 2])->test(Timeline::class, ['perPage' => 2]);
+    expect($timeline->viewData('rows')->currentPage())->toBe(2);
+
+    $component = $timeline->instance();
+    $component->updatedVehicleIds();
+
+    expect($component->getPage())->toBe(1);
+});
+
+test('a régua recebe a hora em que cada carro tem de sair ou voltar', function (): void {
+    $vehicle = Vehicle::factory()->create();
+    // Agora são 08:30. O que vence às 10:45 só conta às 11:00.
+    Rental::factory()->for($vehicle)->open()->create(['starts_at' => '2027-01-08 10:00:00', 'ends_at' => '2027-01-10 10:45:00']);
+    Rental::factory()->for($vehicle)->create(['starts_at' => '2027-01-11 09:00:00', 'ends_at' => '2027-01-30 09:00:00']);
+    Rental::factory()->for(Vehicle::factory())->open()->create(['starts_at' => '2027-01-02 10:00:00', 'ends_at' => '2027-01-09 10:00:00']);
+    Maintenance::factory()->for(Vehicle::factory())->create(['starts_at' => '2027-01-12 08:00:00', 'ends_at' => '2027-01-13 08:00:00']);
+
+    $timeline = Livewire::actingAs(User::factory()->create())->test(Timeline::class)->assertSeeHtml('id="regua"');
+
+    preg_match_all('/data-due="(\d+)" data-state="(\w+)"/', $timeline->html(), $found, PREG_SET_ORDER);
+
+    expect(array_map(fn (array $bar): array => [$bar[1], $bar[2]], $found))->toBe([['11', 'open'], ['33', 'reserved']]);
+});

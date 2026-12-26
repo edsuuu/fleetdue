@@ -1,3 +1,3 @@
-<x-layout title="Segurança" layout="sidebar">
+<x-layout title="Segurança" layout="counter">
     <livewire:settings.security />
 </x-layout>

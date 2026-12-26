@@ -6,7 +6,7 @@
     @enderror
 
     @if (! is_null($resetName))
-        <form wire:submit="resetPassword" wire:key="password-{{ $resetUserId }}" class="card mb-5 grid max-w-2xl gap-3" novalidate x-data x-init="$nextTick(() => $el.querySelector('input').focus())">
+        <form wire:submit="resetPassword" wire:key="password-{{ $resetUserId }}" class="card mb-4 grid gap-4" novalidate x-data x-init="$nextTick(() => $el.querySelector('input').focus())">
             <h2 class="subtitle break-words">Nova senha de {{ $resetName }}</h2>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -34,7 +34,7 @@
                     @if ($user['self'])
                         <span class="soft">Sua conta</span>
                     @else
-                        <div class="page-actions justify-end">
+                        <div class="page-actions">
                             <x-forms.button wire:click="askPassword({{ $user['id'] }})" variant="outline" aria-label="Redefinir senha de {{ $user['name'] }}">Redefinir senha</x-forms.button>
 
                             @if ($user['active'])
@@ -49,20 +49,22 @@
         @endforeach
     </x-table>
 
-    <form wire:submit="create" class="card mt-5 grid max-w-2xl gap-4" novalidate aria-labelledby="novo-usuario">
+    <form wire:submit="create" class="card mt-4 grid gap-4" novalidate aria-labelledby="novo-usuario">
         <h2 id="novo-usuario" class="subtitle">Novo usuário</h2>
 
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <x-forms.input wire:model="name" label="Nome" maxlength="255" autocomplete="off" required />
             <x-forms.input wire:model="email" label="E-mail (em minúsculas)" type="email" maxlength="255" autocomplete="off" required />
 
-            <x-forms.select wire:model="role" label="Papel" required>
-                @foreach ($roles as $option)
-                    <option value="{{ $option }}">{{ $option }}</option>
-                @endforeach
-            </x-forms.select>
+            <div class="grid content-start gap-1 sm:max-lg:col-span-2">
+                <x-forms.select wire:model="role" label="Papel" required>
+                    @foreach ($roles as $option)
+                        <option value="{{ $option }}">{{ $option }}</option>
+                    @endforeach
+                </x-forms.select>
 
-            <span class="soft self-end">Só o gerente vê tarifas, usuários, exportação, anonimização e logs.</span>
+                <p class="field-hint">Só o gerente vê tarifas, usuários, exportação, anonimização e logs.</p>
+            </div>
 
             <x-forms.input wire:model="password" label="Senha" type="password" autocomplete="new-password" viewable required />
             <x-forms.input wire:model="password_confirmation" label="Repita a senha" type="password" autocomplete="new-password" viewable required />

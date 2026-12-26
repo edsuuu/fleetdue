@@ -65,6 +65,64 @@ A medida ganhou duas exceções: nome de cliente que desceu para a linha escondi
 
 O que as telas mostraram e foi corrigido está em [`decisoes.md`](decisoes.md), na seção "Telas em três motores".
 
+## Painel novo
+
+Conferido em 26/12/2026, na branch `work/design`. Pedido: cada projeto com desenho próprio; o painel saiu da barra lateral. As decisões estão em [`decisoes.md`](decisoes.md), na seção "Painel novo". As telas rodaram só no GitHub Actions, em Ubuntu: nenhum navegador foi aberto no computador de trabalho.
+
+| Etapa | Commit | Execução do CI | `composer check` em PHP 8.4 e 8.5 | `telas regras` em Chromium, Firefox e WebKit |
+|---|---|---|---|---|
+| 1. Esqueleto e prova | `8b80644` | [51880463184](https://github.com/edsuuu/fleetdue/actions/runs/51880463184) | `540 passed (5530 assertions)` | `230 passed (15.9m)` |
+| 2. Design system | `747dcad` | [51886151057](https://github.com/edsuuu/fleetdue/actions/runs/51886151057) | `544 passed (5563 assertions)` | `230 passed (16.7m)` |
+| 3. Outras telas e régua | `8a14e31` | [51897575893](https://github.com/edsuuu/fleetdue/actions/runs/51897575893) | `550 passed (5606 assertions)` | `240 passed (20.2m)` |
+| 4. Página do projeto | `e0c3ee9` | [51902748809](https://github.com/edsuuu/fleetdue/actions/runs/51902748809) | `550 passed (5606 assertions)` | `243 passed (15.8m)` |
+| 5. Fecho | `63c78e2` | [51908937536](https://github.com/edsuuu/fleetdue/actions/runs/51908937536) | `550 passed (5606 assertions)` | `243 passed (15.5m)` |
+| 5. Última execução | `b4c8fa5` | [51913162378](https://github.com/edsuuu/fleetdue/actions/runs/51913162378) | `550 passed (5606 assertions)` | `243 passed (19.4m)` |
+
+Depois de `63c78e2` nenhuma tela mudou: só `docs/` e os testes. Duas execuções da etapa 5 reprovaram. A [51906748505](https://github.com/edsuuu/fleetdue/actions/runs/51906748505) reprovou em 3 de 243: o espaço novo entre "A partir de" e "Diária (R$)" cortava o valor em 320 px, nos três motores. O campo voltou à largura que tinha. A [51911169074](https://github.com/edsuuu/fleetdue/actions/runs/51911169074), só com documentos novos, reprovou em 1 de 243, no Firefox: a placa sorteada `FIM8C75` também atendia pela busca do campo "Fim". Era defeito do teste, que agora procura o nome exato. O roteiro passou com essa correção na execução [51913161605](https://github.com/edsuuu/fleetdue/actions/runs/51913161605).
+
+| O que mais rodou na etapa 5 | Resultado |
+|---|---|
+| `composer check`, no macOS com PHP 8.4 | `550 passed (5606 assertions)`; phpstan, pint e rector sem erro |
+| Job `midia`, execução [51906299972](https://github.com/edsuuu/fleetdue/actions/runs/51906299972) | roteiro da reserva à devolução passou e regravou os oito prints e o vídeo de 69,6 s em `site/midia/`; as imagens e uma amostra de quadros do vídeo foram olhadas |
+| `EXIGIR_MIDIA=1 bash bin/conferir-repo.sh`, num clone só da branch | `APROVADO`: links da página, instalação, `550 passed (5606 assertions)`, servidor, login até `/hoje` e histórico |
+| O mesmo comando na pasta de trabalho, nas etapas 3 e 4 | `REPROVADO` só no último passo, como em D2: a pasta guarda um ramo local com o histórico antigo, que não foi enviado. O histórico de `main` e de `work/design` não tem caminho de máquina |
+
+São 243 casos: 79 em cada motor, em 320, 375, 768, 1024, 1280, 1440 e 1920 px, nos dois temas, com e sem movimento reduzido; e os 6 de `regras`, só no Chromium. O alvo mínimo no toque subiu de 24 para 44 px.
+
+### Revisão em cinza
+
+Feita na etapa 5 por quem não escreveu as telas, sobre as fotos da execução 51902748809. A primeira dobra de `/hoje`, em 1440 x 900 e 375 x 667, foi convertida para cinza e posta ao lado do painel do `hallday`. As outras telas foram olhadas em 375, 1280 e 1920 px, em folhas, no tema claro; o escuro ficou com o teste de contraste.
+
+| Pergunta | Resposta |
+|---|---|
+| Há barra lateral? | Não, em nenhuma tela |
+| Em cinza, lembra o molde (barra lateral de 240 px, título, botão à direita, lista com borda)? | Não. Faixa de contadores no alto, carros nas linhas e dias nas colunas de borda a borda, detalhe embaixo |
+| Em cinza, lembra o painel do `hallday`? | Não. Lá é um livro aberto, com o mês de um lado, a ficha do outro e abas na borda direita |
+| Em cinza, o atraso ainda aparece? | Sim: contorno grosso, palavra "Atrasada" e barra até o fim da janela |
+| Coluna estreita perdida? | Uma, corrigida: a lista de um contador com um item só ocupava 370 px numa tela de 1920 |
+| Texto miúdo? | Não: 14 px em selo, dia e rótulo de coluna; 16 px no resto |
+| Alvo pequeno? | Não: a medida cobra 44 px no toque |
+
+Também corrigidos: botão "Buscar" fora da linha quando um campo mostra erro; título colado na linha do tempo e na tabela de carros livres; dois rótulos que se liam juntos no cadastro de tarifa em 375 px. O caso "painel" de `telas.spec.js` passou a medir a largura da lista de um item. **Aprovado**, com estas ressalvas, que não reprovam:
+
+- Em 1920 px o e-mail do cliente fica sozinho na segunda linha, num terço do cartão, e corta endereço muito comprido.
+- Na ficha da locação, modelo e categoria muito compridos quebram em cinco ou seis linhas ao lado da placa.
+- Em 1024 px a lista de locações vira blocos e fica comprida.
+
+`docs/evidencias/design/` tem 31 telas ou estados em 375 e 1440 px, nos dois temas, da execução 51908937536 (as outras larguras saem do artefato `telas` do CI), e a primeira dobra de `/hoje` em cor e em cinza. Pessoas, CPF, CNH, placas e e-mails das fotos são inventados pelo gerador de dados do projeto; os e-mails são de `example.com`, `example.org` ou `example.net`.
+
+### Não testado no painel novo
+
+- Celular de verdade: rolar os dias com o dedo e arrastar a régua.
+- Safari de verdade (o teste usa o WebKit do Playwright), leitor de tela e zoom de 200%.
+- Frota grande: a faixa lê as sete listas inteiras em toda tela só para contar. O teste usa 32 carros.
+- Uma entrada travou uma vez no WebKit, na execução 51894820869. Não se repetiu em 80 repetições nem nas execuções seguintes, e a causa não foi provada. O CI guarda o que estava na tela quando um caso cai.
+
+### Depende do dono
+
+- Juntar `work/design` na `main`. A página do projeto sai da `main`, então juntar também publica a página nova.
+- Dizer se ficam os sete contadores. A ficha de desenho falava em cinco; os sete já existiam.
+
 ## Fora do E2E
 
 Conferido no navegador com o servidor do README, na porta 4201, por um roteiro que não usa os testes do projeto:

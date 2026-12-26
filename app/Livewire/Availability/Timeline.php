@@ -13,14 +13,18 @@ use App\Models\Rental;
 use App\Models\Vehicle;
 use App\Services\VehicleSchedule;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Reactive;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * @phpstan-type Bar array{key: string, state: string, status: string, what: string, who: string, from: int, to: int, starts_at: string, ends_at: string, description: string, url: string}
+ * @phpstan-type Bar array{key: string, state: string, status: string, what: string, who: string, from: int, to: int, starts_at: string, ends_at: string, description: string, url: string, due: int|null, current: bool}
  */
+#[On('rental-changed')]
 final class Timeline extends Component
 {
     use KeepsPageInRange;
@@ -29,13 +33,38 @@ final class Timeline extends Component
     #[Locked]
     public int $perPage = 20;
 
+    /** @var list<int>|null nulo é a frota inteira */
+    #[Reactive]
+    public ?array $vehicleIds = null;
+
+    #[Locked]
+    public string $table = 'folded'; // 'folded', 'none' ou 'only'
+
+    /** Com uma locação, a linha do tempo vira a faixa do carro dela, com a barra marcada. */
+    #[Locked]
+    public ?int $rentalId = null;
+
+    public function updatedVehicleIds(): void
+    {
+        $this->resetPage();
+    }
+
     public function render(VehicleSchedule $schedule): View
     {
         $days = config()->integer('fleetdue.timeline_days');
-        $start = CarbonImmutable::today();
+        $rental = is_null($this->rentalId) ? null : Rental::query()->find($this->rentalId);
+        $start = $this->firstDay($rental, $days);
         $window = new Period($start, $start->addDays($days));
 
-        $vehicles = $this->paginateInRange($schedule->fleet($window)->orderBy('brand')->orderBy('model')->orderBy('plate'), $this->perPage);
+        // Lido da locação a cada desenho: trocar o carro na ficha troca a faixa.
+        $vehicleIds = is_null($this->rentalId) ? $this->vehicleIds : [$rental?->vehicle_id];
+        $now = $this->hourOf(CarbonImmutable::now(), $start);
+
+        $fleet = $schedule->fleet($window)
+            ->unless(is_null($vehicleIds), fn (Builder $query): Builder => $query->whereKey($vehicleIds))
+            ->orderBy('brand')->orderBy('model')->orderBy('plate');
+
+        $vehicles = $this->paginateInRange($fleet, $this->perPage);
         $occupations = $schedule->occupations($vehicles->getCollection()->modelKeys(), $window);
 
         return view('livewire.availability.timeline', [
@@ -51,8 +80,24 @@ final class Timeline extends Component
             ]),
             'days' => $this->days($start, $days),
             'hours' => $days * 24,
-            'now' => $this->hourOf(CarbonImmutable::now(), $start),
+            'now' => $now >= 0 && $now < $days * 24 ? $now : null,
         ]);
+    }
+
+    /**
+     * A janela começa hoje. A da faixa começa no dia da locação, quando ela já acabou ou ainda está longe.
+     */
+    private function firstDay(?Rental $rental, int $days): CarbonImmutable
+    {
+        $today = CarbonImmutable::today();
+
+        if (is_null($rental) || $rental->isOverdue()) {
+            return $today;
+        }
+
+        $visible = $rental->ends_at->greaterThan($today) && $rental->starts_at->lessThan($today->addDays($days));
+
+        return $visible ? $today : $rental->starts_at->startOfDay();
     }
 
     /**
@@ -91,7 +136,25 @@ final class Timeline extends Component
                 Plate::format($plate),
             ),
             'url' => $isRental ? route('rentals.show', $occupation->id) : route('maintenances.index'),
+            'due' => $isRental ? $this->dueHour($occupation, $start) : null,
+            'current' => $isRental && $occupation->id === $this->rentalId,
         ];
+    }
+
+    /**
+     * Hora cheia em que o balcão tem de agir: o carro na rua volta, o reservado sai. A régua compara com ela.
+     */
+    private function dueHour(Rental $rental, CarbonImmutable $start): ?int
+    {
+        $moment = match (true) {
+            $rental->isOverdue() => null,
+            $rental->status === RentalStatus::Open => $rental->ends_at,
+            $rental->status === RentalStatus::Reserved => $rental->starts_at,
+            default => null,
+        };
+
+        // Arredonda para cima: o que vence às 10:45 ainda não venceu às 10:00.
+        return is_null($moment) ? null : (int) ceil(($moment->getTimestamp() - $start->getTimestamp()) / 3600);
     }
 
     /**
@@ -120,7 +183,7 @@ final class Timeline extends Component
     }
 
     /**
-     * @return list<array{date: string, number: string, weekday: string, today: bool, weekend: bool}>
+     * @return list<array{date: string, short: string, number: string, weekday: string, today: bool, weekend: bool}>
      */
     private function days(CarbonImmutable $start, int $count): array
     {
@@ -129,9 +192,10 @@ final class Timeline extends Component
 
             return [
                 'date' => $day->format('Y-m-d'),
+                'short' => $day->isoFormat('ddd DD/MM'),
                 'number' => $day->format('d'),
                 'weekday' => $day->isoFormat('ddd'),
-                'today' => $offset === 0,
+                'today' => $day->isToday(),
                 'weekend' => $day->isWeekend(),
             ];
         }, range(0, $count - 1));
