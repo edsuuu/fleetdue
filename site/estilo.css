@@ -1,10 +1,15 @@
 /* Só o arranjo da página. Cor, fonte e componentes vêm de tokens.css e components.css, os mesmos do app. */
-body { --pad: var(--space-4); }
+body { --pad: var(--space-3); }
 h1, h2, h3, p, figure { margin: 0; }
 h1 { font-size: var(--size-xl); font-weight: 800; }
 h2 { font-size: var(--size-lg); font-weight: 800; }
 h3 { font-size: var(--size-md); }
 p { max-width: 68ch; }
+
+@media (min-width: 768px) {
+    body { --pad: var(--space-4); }
+}
+
 .inteiro { white-space: nowrap; }
 
 /* O alto: marca, título e placa de orientação na mesma linha. No celular o título desce. */
@@ -41,6 +46,7 @@ main > * + * { margin-top: var(--space-7); }
 
 /* O exemplo que anda. Os contadores são a faixa azul embaixo da frota. */
 .frota { background: var(--color-surface); }
+.frota :is(.timeline-foot, .timeline-scrub) { padding-left: var(--pad); }
 .frota .timeline-scrub .timeline-label { flex-wrap: nowrap; }
 .frota .duas-faixas { grid-template-rows: repeat(2, 2rem); }
 .frota .board { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-radius: 0; }
@@ -54,6 +60,10 @@ main > * + * { margin-top: var(--space-7); }
 
 @media (pointer: coarse), (max-width: 767.98px) {
     .frota .duas-faixas { grid-template-rows: repeat(2, var(--touch-target)); }
+}
+
+@container (max-width: 47.99rem) {
+    .frota :is(.timeline-foot, .timeline-scrub) { padding-right: var(--pad); }
 }
 
 @media (min-width: 640px) {
@@ -95,7 +105,7 @@ main > * + * { margin-top: var(--space-7); }
 
 .corpo img, .corpo video { display: block; width: 100%; height: auto; border: var(--stroke) solid var(--color-line); border-radius: var(--round-card); background: var(--color-surface); }
 .corpo a[hidden] { display: none; }
-.corpo img.celular { max-width: 20rem; }
+.corpo img.celular { max-width: 24rem; }
 figcaption { margin-top: var(--space-2); }
 
 /* O fecho é a última coluna da linha: a conta e o instalar embaixo do último dia. */
