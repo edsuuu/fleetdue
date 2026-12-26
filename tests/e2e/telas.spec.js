@@ -422,7 +422,7 @@ const abrirDialogo = (botao, gravar) => async (pagina) => {
 };
 const buscarCarro = (dias, categoria) => async (pagina) => {
     await pagina.getByLabel('Início').fill(campoData(dias));
-    await pagina.getByLabel('Fim').fill(campoData(dias + 1));
+    await pagina.getByLabel('Fim', { exact: true }).fill(campoData(dias + 1));
 
     if (categoria) {
         await pagina.getByLabel('Categoria').selectOption({ label: categoria });
@@ -537,7 +537,7 @@ const TELAS = [
     {
         nome: 'disponibilidade-erro', rota: '/disponibilidade', async preparar(pagina) {
             await pagina.getByLabel('Início').fill(campoData(3));
-            await pagina.getByLabel('Fim').fill(campoData(2));
+            await pagina.getByLabel('Fim', { exact: true }).fill(campoData(2));
             await clicar('Buscar')(pagina);
             await expect(pagina.locator('.field-error').first()).toBeVisible();
         },

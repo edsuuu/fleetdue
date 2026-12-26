@@ -331,7 +331,7 @@ test('cliente, CNH vencida, limites de foto, um minuto, manutenção e LGPD', as
     // Alterar período, trocar de carro e cancelar; o período volta a ficar livre.
     const futuro = sistema.consultar("select r.id from rentals r join vehicles v on v.id = r.vehicle_id where v.model = 'Mobi' and r.status = 'reserved' order by r.starts_at desc")[0].id;
     await pagina.goto(`/locacoes/${futuro}`);
-    await pagina.getByLabel('Fim').fill(`${campoData(22).slice(0, 10)}T10:00`);
+    await pagina.getByLabel('Fim', { exact: true }).fill(`${campoData(22).slice(0, 10)}T10:00`);
     await pagina.getByRole('button', { name: 'Gravar período' }).click();
     await expect.poll(() => sistema.consultar('select ends_at from rentals where id = ?', futuro)[0].ends_at).toContain(campoData(22).slice(0, 10));
     const antes = sistema.consultar('select vehicle_id from rentals where id = ?', futuro)[0].vehicle_id;
@@ -363,7 +363,7 @@ test('cliente, CNH vencida, limites de foto, um minuto, manutenção e LGPD', as
     await expect(livre).toBeHidden();
     await pagina.goto('/disponibilidade');
     await pagina.getByLabel('Início').fill(campoData(40, 1));
-    await pagina.getByLabel('Fim').fill(campoData(40, 3));
+    await pagina.getByLabel('Fim', { exact: true }).fill(campoData(40, 3));
     await pagina.getByRole('button', { name: 'Buscar' }).click();
     const livres = pagina.getByRole('region', { name: 'Carros livres' });
     await expect(livres).toBeVisible();

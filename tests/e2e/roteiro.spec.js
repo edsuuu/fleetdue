@@ -115,7 +115,7 @@ test('da reserva à devolução, com prints e vídeo', async ({ browser }) => {
 
     await pagina.getByRole('link', { name: 'Buscar carro livre' }).click();
     await pagina.getByLabel('Início').fill(campoData(30));
-    await pagina.getByLabel('Fim').fill(campoData(32));
+    await pagina.getByLabel('Fim', { exact: true }).fill(campoData(32));
     await pagina.getByRole('button', { name: 'Buscar' }).click();
     const livres = pagina.getByRole('region', { name: 'Carros livres' });
     await expect(livres).toBeVisible();
@@ -127,7 +127,7 @@ test('da reserva à devolução, com prints e vídeo', async ({ browser }) => {
     const inicio = campoData(0);
     const fim = campoData(1);
     await pagina.getByLabel('Início').fill(inicio);
-    await pagina.getByLabel('Fim').fill(fim);
+    await pagina.getByLabel('Fim', { exact: true }).fill(fim);
     await pagina.getByRole('button', { name: 'Buscar' }).click();
     await expect(livres).toContainText('T-Cross');
     await expect(livres).not.toContainText(placaAtrasada);
