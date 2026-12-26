@@ -34,7 +34,7 @@
                     @if ($user['self'])
                         <span class="soft">Sua conta</span>
                     @else
-                        <div class="page-actions justify-end">
+                        <div class="page-actions">
                             <x-forms.button wire:click="askPassword({{ $user['id'] }})" variant="outline" aria-label="Redefinir senha de {{ $user['name'] }}">Redefinir senha</x-forms.button>
 
                             @if ($user['active'])

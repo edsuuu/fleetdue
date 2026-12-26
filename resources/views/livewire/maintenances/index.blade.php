@@ -62,7 +62,7 @@
                         <td data-label="Custo"><x-money :cents="$maintenance['cost_cents']" /></td>
                     @else
                         <td data-label="Ações">
-                            <span class="flex flex-wrap justify-end gap-1">
+                            <span class="flex flex-wrap gap-1">
                                 <x-forms.button wire:click="finish({{ $maintenance['id'] }})" aria-label="Concluir manutenção do {{ $maintenance['plate'] }}">Concluir</x-forms.button>
                                 <x-forms.button variant="outline" wire:click="edit({{ $maintenance['id'] }})" aria-label="Remarcar manutenção do {{ $maintenance['plate'] }}">Remarcar</x-forms.button>
                                 <x-forms.button variant="ghost" wire:click="cancel({{ $maintenance['id'] }})" wire:confirm="Cancelar esta manutenção? O período fica livre." aria-label="Cancelar manutenção do {{ $maintenance['plate'] }}">Cancelar</x-forms.button>

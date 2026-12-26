@@ -53,7 +53,7 @@
                     <td data-label="Vencimento" class="mono whitespace-nowrap">{{ $fine['due_on'] }}</td>
                     <td data-label="Estado"><x-status :state="$fine['state']">{{ $fine['status']->label() }}</x-status></td>
                     <td data-label="Ações">
-                        <span class="flex flex-wrap justify-end gap-1">
+                        <span class="flex flex-wrap gap-1">
                             @if (! is_null($fine['next']))
                                 <x-forms.button variant="outline" wire:click="{{ $fine['next'][0] }}({{ $fine['id'] }})" wire:confirm="{{ $fine['next'][1] }}: a multa não volta ao estado anterior. Continuar?" aria-label="{{ $fine['next'][1] }}: auto {{ $fine['notice_number'] }}">{{ $fine['next'][1] }}</x-forms.button>
                             @endif
