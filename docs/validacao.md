@@ -109,7 +109,7 @@ Também corrigidos: botão "Buscar" fora da linha quando um campo mostra erro; t
 - Na ficha da locação, modelo e categoria muito compridos quebram em cinco ou seis linhas ao lado da placa.
 - Em 1024 px a lista de locações vira blocos e fica comprida.
 
-`docs/evidencias/design/` tem 31 telas ou estados nas sete larguras e nos dois temas, da execução 51908937536, e a primeira dobra de `/hoje` em cor e em cinza. Pessoas, CPF, CNH, placas e e-mails das fotos são inventados pelo gerador de dados do projeto; os e-mails são de `example.com`, `example.org` ou `example.net`.
+`docs/evidencias/design/` tem 31 telas ou estados em 375 e 1440 px, nos dois temas, da execução 51908937536 (as outras larguras saem do artefato `telas` do CI), e a primeira dobra de `/hoje` em cor e em cinza. Pessoas, CPF, CNH, placas e e-mails das fotos são inventados pelo gerador de dados do projeto; os e-mails são de `example.com`, `example.org` ou `example.net`.
 
 ### Não testado no painel novo
 
