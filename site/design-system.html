@@ -4,28 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Balcão e pátio: design system do fleetdue</title>
+<title>Design system do fleetdue</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <style>
     /* Só a moldura desta página. Os componentes vêm de components.css, os mesmos do app. */
-    .page { max-width: 62rem; margin: 0 auto; padding: var(--space-4); }
-    .intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
-    section { margin-top: var(--space-7); }
-    section > h2 { margin: 0 0 var(--space-4); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-field-border); font-size: var(--size-lg); }
+    .page { padding: 0 var(--space-4) var(--space-7); }
+    .page > * { max-width: 100rem; margin-inline: auto; }
+    .intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-5); }
+    .intro p { margin: var(--space-1) 0 0; }
+    section { margin-top: var(--space-6); padding-top: var(--space-4); border-top: var(--stroke) solid var(--color-ink); }
+    section > h2 { margin: 0 0 var(--space-4); font-size: var(--size-lg); }
+    section > :not(h2) { min-width: 0; margin-block: 0 var(--space-4); }
+    section > p, .stack > p { max-width: 75ch; }
+    @media (min-width: 1100px) {
+        .page { padding-inline: var(--space-6); }
+        section { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: var(--space-6); }
+        section > h2 { grid-row: 1 / span 12; }
+        section > :not(h2) { grid-column: 2; }
+    }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-    .grid2 { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
-    .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-    .swatches { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); margin: 0; padding: 0; list-style: none; }
-    .swatch { overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--round-control); background: var(--color-surface); }
-    .swatch i { display: block; height: 3.5rem; border-bottom: 1px solid var(--color-line); }
-    .swatch div { padding: var(--space-2); overflow-wrap: anywhere; font-size: var(--size-xs); }
-    .box { display: inline-grid; place-items: center; background: var(--color-reserved-bg); color: var(--color-reserved); font-size: var(--size-xs); }
-    pre { margin: var(--space-3) 0 0; padding: var(--space-3); overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--round-control); background: var(--color-surface); font-family: var(--font-mono); font-size: var(--size-xs); }
-    details { margin-top: var(--space-3); }
-    summary { padding-block: var(--space-3); cursor: pointer; font-weight: 500; }
-    .demo-move { display: inline-block; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-field-border); border-radius: var(--round-control); background: var(--color-surface); }
+    .grid2 { display: grid; gap: var(--space-5) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); }
+    .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
+    .stack > p { margin: 0; }
+    .chip { display: inline-block; width: 2.75rem; height: 1.5rem; margin-right: var(--space-2); border: var(--stroke) solid var(--color-field-border); border-radius: var(--round-badge); vertical-align: middle; }
+    .size-box { display: inline-grid; place-items: center; background: var(--color-reserved-bg); color: var(--color-reserved); font-size: var(--size-xs); }
+    pre { margin: 0; padding: var(--space-3); overflow-x: auto; border: var(--stroke) solid var(--color-line); border-radius: var(--round-control); background: var(--color-surface); font-family: var(--font-mono); font-size: var(--size-xs); }
+    summary { padding-block: var(--space-3); cursor: pointer; font-weight: 700; }
+    .on-band { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3); background: var(--color-plate-band); color: var(--color-plate-band-ink); }
+    .on-band :focus-visible, .on-band .force-focus { outline-color: currentColor; outline-offset: -5px; }
+    .on-band .counter-item { flex-direction: column; align-items: start; justify-content: center; }
+    .bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-3); }
+    .bars .timeline-bar { height: 2.75rem; }
+    .demo-move { display: inline-block; padding: var(--space-3) var(--space-4); border: var(--stroke) solid var(--color-field-border); border-radius: var(--round-control); background: var(--color-surface); }
     .demo-move.play { animation: rise var(--dur) var(--ease); }
     .demo-move.play.slow { animation-duration: var(--dur-fast); }
     .static-toasts .toasts { position: static; width: auto; }
@@ -37,8 +49,8 @@
 <main id="conteudo" tabindex="-1" class="page">
     <header class="intro">
         <div>
-            <h1 class="title">Balcão e pátio</h1>
-            <p class="soft">Design system do fleetdue. Ferramenta de trabalho: densa, calma, legível de pé no balcão e ao sol no pátio.</p>
+            <h1 class="title">fleetdue: placa, hora e linha</h1>
+            <p class="soft">Design system do fleetdue. A letra e o azul das placas de estrada, o amarelo só no que passou da hora, e a frota numa linha do tempo.</p>
         </div>
 
         <div role="group" aria-label="Tema" class="segmented">
@@ -51,13 +63,13 @@
     <section aria-labelledby="h-marca">
         <h2 id="h-marca">Marca</h2>
         <div class="grid2">
-            <div class="card stack">
+            <div class="stack">
                 <div><span class="sign" style="font-size: clamp(2.5rem, 14vw, 3.5rem)"><span>fleet</span><span class="sign-due">due</span></span></div>
-                <p class="soft" style="margin:0">Placa de estrada em duas cores. Azul para a frota, amarelo para o que tem hora de voltar. Sempre em minúsculas.</p>
+                <p class="soft">Placa de estrada em duas cores. Azul para a frota, amarelo para o que tem hora de voltar. Sempre em minúsculas.</p>
             </div>
-            <div class="card stack">
+            <div class="stack">
                 <div class="row" style="align-items: end"><svg viewBox="0 0 32 32" aria-hidden="true" width="96" height="96"><rect width="32" height="32" rx="7" style="fill: var(--color-plate-band)"/><rect x="7" y="5" width="4" height="22" rx="1" style="fill: var(--color-signal)"/><rect x="13" y="7" width="13" height="6" rx="1" style="fill: var(--color-plate-face)"/><rect x="13" y="16" width="8" height="6" rx="1" style="fill: var(--color-plate-face)"/></svg><svg viewBox="0 0 32 32" aria-hidden="true" width="48" height="48"><rect width="32" height="32" rx="7" style="fill: var(--color-plate-band)"/><rect x="7" y="5" width="4" height="22" rx="1" style="fill: var(--color-signal)"/><rect x="13" y="7" width="13" height="6" rx="1" style="fill: var(--color-plate-face)"/><rect x="13" y="16" width="8" height="6" rx="1" style="fill: var(--color-plate-face)"/></svg><svg viewBox="0 0 32 32" aria-hidden="true" width="32" height="32"><rect width="32" height="32" rx="7" style="fill: var(--color-plate-band)"/><rect x="7" y="5" width="4" height="22" rx="1" style="fill: var(--color-signal)"/><rect x="13" y="7" width="13" height="6" rx="1" style="fill: var(--color-plate-face)"/><rect x="13" y="16" width="8" height="6" rx="1" style="fill: var(--color-plate-face)"/></svg><svg viewBox="0 0 32 32" aria-hidden="true" width="16" height="16"><rect width="32" height="32" rx="7" style="fill: var(--color-plate-band)"/><rect x="7" y="5" width="4" height="22" rx="1" style="fill: var(--color-signal)"/><rect x="13" y="7" width="13" height="6" rx="1" style="fill: var(--color-plate-face)"/><rect x="13" y="16" width="8" height="6" rx="1" style="fill: var(--color-plate-face)"/></svg></div>
-                <p class="soft" style="margin:0">O F do nome é a própria linha do tempo: a haste amarela é a hora de agora e as barras são duas locações, cada uma com sua hora de voltar.</p>
+                <p class="soft">O F do nome é a própria linha do tempo: a haste amarela é a hora de agora e as barras são duas locações, cada uma com sua hora de voltar.</p>
             </div>
         </div>
 <details><summary>HTML</summary><pre>&lt;span class="sign"&gt;&lt;span&gt;fleet&lt;/span&gt;&lt;span class="sign-due"&gt;due&lt;/span&gt;&lt;/span&gt;
@@ -66,38 +78,37 @@
 
     <section aria-labelledby="h-cores">
         <h2 id="h-cores">Cores</h2>
-        <p class="soft">Valores e contraste são lidos de <span class="mono">tokens.css</span> no tema atual. O amarelo aparece só no que pede atenção agora.</p>
-        <ul class="swatches" id="swatches"></ul>
-        <noscript><p class="notice notice-attention">Sem JavaScript as amostras não são desenhadas. Os valores estão em tokens.css.</p></noscript>
+        <p class="soft">Lidas de <span class="mono">tokens.css</span>, com o contraste medido aqui nos dois temas. O amarelo é só do que passou da hora ou pede atenção agora. O vermelho é só de erro e recusa.</p>
+        <div class="table-wrap" role="region" aria-label="Tokens de cor" tabindex="0">
+            <table class="table">
+                <thead><tr><th scope="col">Token</th><th scope="col">Papel</th><th scope="col">Claro</th><th scope="col">Escuro</th><th scope="col">Contraste, claro e escuro</th></tr></thead>
+                <tbody id="tokens"></tbody>
+            </table>
+        </div>
+        <noscript><p class="notice notice-attention">Sem JavaScript a tabela não é preenchida. Os valores estão em tokens.css.</p></noscript>
     </section>
 
     <section aria-labelledby="h-tipo">
-        <h2 id="h-tipo">Tipografia e medidas</h2>
+        <h2 id="h-tipo">Letra e medidas</h2>
         <div class="grid2">
-            <div class="card stack">
-                <div style="font-size: var(--size-xl); font-weight: 700; line-height: var(--leading-title)">Archivo 700, 28 px</div>
-                <div style="font-size: var(--size-lg); font-weight: 700">Archivo 700, 20 px</div>
-                <div style="font-size: var(--size-md)">Archivo 400, 16 px, corpo no celular. Ação, devolução, avaria.</div>
-                <div style="font-size: var(--size-sm)">Archivo 400, 14 px, corpo no desktop.</div>
-                <div style="font-size: var(--size-xs); font-weight: 500">Archivo 500, 12 px, rótulos de coluna.</div>
-                <div class="mono">IBM Plex Mono: ABC1D23 · 10/01/2027 10:00 · R$&nbsp;1.234,56</div>
+            <div class="stack">
+                <div class="title">Overpass 800, 28 px: título</div>
+                <div class="subtitle"><strong>Overpass 700, 20 px: subtítulo</strong></div>
+                <div>Overpass 400, 16 px: texto em qualquer largura. A devolução é às 10:00, sem avaria.</div>
+                <div>Acentos: ã, õ, ç, é, à, ü. Ã, Õ, Ç, É, À, Ü.</div>
+                <div style="font-size: var(--size-xs); font-weight: 700">Overpass 700, 14 px: o menor texto, só em rótulo de coluna e selo</div>
+                <div class="mono">Overpass Mono: ABC1D23 · 10/01/2027 10:00 · R$&nbsp;1.234,56</div>
             </div>
-            <div class="card stack">
+            <div class="stack">
                 <div class="row" aria-label="Espaços de 4 a 48 px">
-                    <span class="box" style="width: var(--space-1); height: var(--space-1)"></span>
-                    <span class="box" style="width: var(--space-2); height: var(--space-2)"></span>
-                    <span class="box" style="width: var(--space-3); height: var(--space-3)"></span>
-                    <span class="box" style="width: var(--space-4); height: var(--space-4)"></span>
-                    <span class="box" style="width: var(--space-5); height: var(--space-5)">24</span>
-                    <span class="box" style="width: var(--space-6); height: var(--space-6)">32</span>
-                    <span class="box" style="width: var(--space-7); height: var(--space-7)">48</span>
+                    <span class="size-box" style="width: var(--space-1); height: var(--space-1)"></span><span class="size-box" style="width: var(--space-2); height: var(--space-2)"></span><span class="size-box" style="width: var(--space-3); height: var(--space-3)"></span><span class="size-box" style="width: var(--space-4); height: var(--space-4)"></span><span class="size-box" style="width: var(--space-5); height: var(--space-5)">24</span><span class="size-box" style="width: var(--space-6); height: var(--space-6)">32</span><span class="size-box" style="width: var(--space-7); height: var(--space-7)">48</span>
                 </div>
                 <div class="row">
-                    <span class="box" style="width: 5rem; height: 3rem; border-radius: var(--round-badge)">4 selo</span>
-                    <span class="box" style="width: 6rem; height: 3rem; border-radius: var(--round-control)">8 campo</span>
-                    <span class="box" style="width: 6rem; height: 3rem; border-radius: var(--round-card)">12 cartão</span>
+                    <span class="size-box" style="width: 7rem; height: 3rem; border-radius: var(--round-control)">3: controle</span>
+                    <span class="size-box" style="width: 7rem; height: 3rem; border-radius: var(--round-card)">6: placa</span>
                 </div>
-                <div class="soft">Borda de 1 px. Sombra só no que fica sobreposto (menu, aviso, diálogo).</div>
+                <div class="card">Cartão: raio 6, borda de 1,5 px, sem sombra.</div>
+                <p class="soft">Todo controle tem 44 px de altura. Menu, diálogo e aviso se separam do fundo pela borda na cor do texto.</p>
             </div>
         </div>
     </section>
@@ -105,7 +116,7 @@
     <section aria-labelledby="h-placa">
         <h2 id="h-placa">Placa, estado, dinheiro e combustível</h2>
         <div class="grid2">
-            <div class="card stack">
+            <div class="stack">
                 <div class="row">
                     <span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC1D23</span></span>
                     <span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC-1234</span></span>
@@ -132,7 +143,7 @@
                     <span class="mono">5/8</span>
                 </span>
             </div>
-            <div class="card">
+            <div class="stack">
                 <fieldset class="fuel-input">
                     <legend>Combustível (oitavos no tanque)</legend>
                     <div class="fuel-options">
@@ -159,20 +170,53 @@
 
     <section aria-labelledby="h-botoes">
         <h2 id="h-botoes">Botões</h2>
-        <div class="card stack">
+        <p class="soft">Cada linha é um botão nos cinco estados. Sob o mouse a face puxa 10% para a cor do texto; pressionada, 18%. Desligado é cinza com borda tracejada.</p>
+        <div class="stack">
             <div class="row">
-                <button type="button" class="btn btn-primary">Reservar</button>
-                <button type="button" class="btn btn-outline">Voltar</button>
-                <button type="button" class="btn btn-filled">Gerar novos</button>
-                <button type="button" class="btn btn-ghost">Fechar</button>
-                <button type="button" class="btn btn-danger">Cancelar reserva</button>
+                <button type="button" class="btn btn-primary">Normal</button>
+                <button type="button" class="btn btn-primary force-hover">Sob o mouse</button>
+                <button type="button" class="btn btn-primary force-focus">Foco</button>
+                <button type="button" class="btn btn-primary force-active">Pressionado</button>
+                <button type="button" class="btn btn-primary" disabled>Desabilitado</button>
             </div>
             <div class="row">
-                <button type="button" class="btn btn-primary" disabled>Desativado</button>
+                <button type="button" class="btn btn-outline">Normal</button>
+                <button type="button" class="btn btn-outline force-hover">Sob o mouse</button>
+                <button type="button" class="btn btn-outline force-focus">Foco</button>
+                <button type="button" class="btn btn-outline force-active">Pressionado</button>
+                <button type="button" class="btn btn-outline" disabled>Desabilitado</button>
+            </div>
+            <div class="row">
+                <button type="button" class="btn btn-filled">Normal</button>
+                <button type="button" class="btn btn-filled force-hover">Sob o mouse</button>
+                <button type="button" class="btn btn-filled force-focus">Foco</button>
+                <button type="button" class="btn btn-filled force-active">Pressionado</button>
+                <button type="button" class="btn btn-filled" disabled>Desabilitado</button>
+            </div>
+            <div class="row">
+                <button type="button" class="btn btn-ghost">Normal</button>
+                <button type="button" class="btn btn-ghost force-hover">Sob o mouse</button>
+                <button type="button" class="btn btn-ghost force-focus">Foco</button>
+                <button type="button" class="btn btn-ghost force-active">Pressionado</button>
+                <button type="button" class="btn btn-ghost" disabled>Desabilitado</button>
+            </div>
+            <div class="row">
+                <button type="button" class="btn btn-danger">Normal</button>
+                <button type="button" class="btn btn-danger force-hover">Sob o mouse</button>
+                <button type="button" class="btn btn-danger force-focus">Foco</button>
+                <button type="button" class="btn btn-danger force-active">Pressionado</button>
+                <button type="button" class="btn btn-danger" disabled>Desabilitado</button>
+            </div>
+            <div class="row">
+                <a class="link" href="#h-botoes">Link</a>
+                <a class="link force-hover" href="#h-botoes">Link sob o mouse</a>
+                <a class="link force-focus" href="#h-botoes">Link com foco</a>
+                <a class="link force-active" href="#h-botoes">Link pressionado</a>
+            </div>
+            <div class="row">
                 <button type="button" class="btn btn-primary" data-loading>Reservando</button>
                 <span class="spinner" role="status" aria-label="Carregando"></span>
             </div>
-            <p class="soft">Passe o mouse, use Tab para ver o foco e clique para o estado ativo. <span class="mono">data-loading</span> é posto pelo Livewire em quem disparou o pedido.</p>
         </div>
 <details><summary>Código Blade</summary><pre>&lt;x-forms.button type="submit"&gt;Reservar&lt;/x-forms.button&gt;
 &lt;x-forms.button variant="outline"&gt;Voltar&lt;/x-forms.button&gt;
@@ -181,16 +225,20 @@
 
     <section aria-labelledby="h-campos">
         <h2 id="h-campos">Campos</h2>
-        <div class="card grid2">
+        <div class="grid2">
+            <div class="field"><label><span class="field-label">Normal</span><input class="control" value="Cliente inventado"></label></div>
+            <div class="field"><label><span class="field-label">Sob o mouse</span><input class="control force-hover" value="Cliente inventado"></label></div>
+            <div class="field"><label><span class="field-label">Foco</span><input class="control force-focus" value="Cliente inventado"></label></div>
+            <div class="field"><label><span class="field-label">Pressionado</span><input class="control force-active" value="Cliente inventado"></label></div>
+            <div class="field"><label><span class="field-label">Desabilitado</span><input class="control" value="Cliente inventado" disabled></label></div>
             <div class="field"><label><span class="field-label">Cliente</span><select class="control"><option>Escolha o cliente</option><option>Cliente inventado</option></select></label></div>
             <div class="field"><label><span class="field-label">Início</span><input class="control" type="datetime-local" value="2027-01-10T10:00"></label></div>
             <div class="field">
                 <label><span class="field-label">Fim</span><input class="control" type="datetime-local" value="2027-01-09T10:00" aria-invalid="true" aria-describedby="erro-fim"></label>
                 <p class="field-error" id="erro-fim">O fim precisa ser depois do início e de agora.</p>
             </div>
-            <div class="field"><label><span class="field-label">Desativado</span><input class="control" value="Não editável" disabled></label></div>
             <div class="field"><label><span class="field-label">Observações</span><textarea class="control" rows="3" placeholder="Risco na porta dianteira"></textarea></label></div>
-            <div class="field"><label class="check"><input type="checkbox" checked> <span>Manter conectado</span></label></div>
+            <div class="field"><label class="check"><input type="checkbox" checked> <span>Manter conectado</span></label><label class="check"><input type="checkbox" disabled> <span>Caixa desabilitada</span></label></div>
         </div>
 <details><summary>Código Blade</summary><pre>&lt;x-forms.input wire:model="starts_at" label="Início" type="datetime-local" required /&gt;
 &lt;x-forms.select wire:model="customer_id" label="Cliente"&gt;...&lt;/x-forms.select&gt;
@@ -200,7 +248,7 @@
 
     <section aria-labelledby="h-vistoria">
         <h2 id="h-vistoria">Vistoria: itens conferidos e fotos</h2>
-        <div class="card stack">
+        <div class="stack">
             <fieldset class="checklist">
                 <legend>Conferido no carro</legend>
                 <label class="check"><input type="checkbox" checked> <span>Estepe</span></label>
@@ -230,9 +278,9 @@
 
     <section aria-labelledby="h-devolucao">
         <h2 id="h-devolucao">Devolução: ocupação atingida, avaria e recibo</h2>
-        <div class="card stack">
+        <div class="stack">
             <div class="reached">
-                <p style="margin:0"><a class="link" href="#h-devolucao">Reserva nº 12</a>, Cliente inventado <span class="soft mono">13/01/2027 09:00 a 15/01/2027 09:00</span></p>
+                <p><a class="link" href="#h-devolucao">Reserva nº 12</a>, Cliente inventado <span class="soft mono">13/01/2027 09:00 a 15/01/2027 09:00</span></p>
                 <div class="field"><label><span class="field-label">O que fazer com a reserva nº 12</span><select class="control"><option>Trocar para Fiat Argo, ABC1D23 (Econômico)</option><option>Cancelar a reserva</option></select></label></div>
             </div>
             <div class="damage-row">
@@ -250,14 +298,7 @@
     </section>
 
     <section aria-labelledby="h-tabela">
-        <h2 id="h-tabela">Cabeçalho de página e tabela</h2>
-        <header class="page-header">
-            <div>
-                <h3 class="title">Locações</h3>
-                <p>Título, frase curta e a ação principal.</p>
-            </div>
-            <div class="page-actions"><button type="button" class="btn btn-primary">Nova reserva</button></div>
-        </header>
+        <h2 id="h-tabela">Tabela</h2>
         <div class="table-wrap" role="region" aria-label="Locações de exemplo" tabindex="0">
             <table class="table">
                 <thead><tr><th scope="col">Nº</th><th scope="col">Cliente</th><th scope="col">Placa</th><th scope="col">Fim</th><th scope="col">Estado</th><th scope="col">Valor estimado</th></tr></thead>
@@ -267,13 +308,9 @@
                 </tbody>
             </table>
         </div>
-        <p class="soft">Quando a tabela não cabe (menos de 832 px de largura útil), cada linha vira um bloco com o nome da coluna ao lado do valor.</p>
+        <p class="soft">Quando a tabela não cabe (menos de 960 px de largura útil), cada linha vira um bloco com o nome da coluna ao lado do valor.</p>
         <nav class="pagination" aria-label="Paginação"><button type="button" class="btn btn-outline" disabled>Anterior</button><span class="soft">Página 1 de 3</span><button type="button" class="btn btn-outline">Próxima</button></nav>
-<details><summary>Código Blade</summary><pre>&lt;x-page-header title="Locações"&gt;
-    &lt;x-slot:actions&gt;...&lt;/x-slot:actions&gt;
-&lt;/x-page-header&gt;
-
-&lt;x-table label="Locações" :columns="['Nº', 'Cliente']"&gt;
+<details><summary>Código Blade</summary><pre>&lt;x-table label="Locações" :columns="['Nº', 'Cliente']"&gt;
     &lt;tr&gt;&lt;td data-label="Nº"&gt;12&lt;/td&gt;&lt;td data-label="Cliente"&gt;...&lt;/td&gt;&lt;/tr&gt;
 &lt;/x-table&gt;</pre></details>
     </section>
@@ -304,6 +341,7 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
 
     <section aria-labelledby="h-menu">
         <h2 id="h-menu">Faixa do balcão</h2>
+        <p class="soft">É o menu do sistema. Cada contador filtra a linha do tempo e abre a lista dele.</p>
         <div class="counter">
             <span class="brand">
                 <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" style="fill: var(--color-plate-band)"/><rect x="7" y="5" width="4" height="22" rx="1" style="fill: var(--color-signal)"/><rect x="13" y="7" width="13" height="6" rx="1" style="fill: var(--color-plate-face)"/><rect x="13" y="16" width="8" height="6" rx="1" style="fill: var(--color-plate-face)"/></svg>
@@ -311,19 +349,96 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
             </span>
             <nav class="counter-board" aria-label="Balcão, exemplo">
                 <ul class="counter-items">
-                    <li><a class="counter-item" href="#h-menu"><strong class="counter-number">1</strong><span>Retiradas</span></a></li>
-                    <li><a class="counter-item" href="#h-menu"><strong class="counter-number">1</strong><span>Devoluções</span></a></li>
-                    <li><a class="counter-item is-attention" href="#h-menu"><strong class="counter-number">1</strong><span>Atrasadas</span></a></li>
-                    <li><a class="counter-item" href="#h-menu"><strong class="counter-number">0</strong><span>Não retiradas</span></a></li>
-                    <li><a class="counter-item" href="#h-menu" aria-current="page"><strong class="counter-number">2</strong><span>Oficina</span></a></li>
-                    <li><a class="counter-item is-attention" href="#h-menu"><strong class="counter-number">2</strong><span>Revisões</span></a></li>
-                    <li><a class="counter-item" href="#h-menu"><strong class="counter-number">3</strong><span>Multas</span></a></li>
+                    <li><a class="counter-item" href="#h-contador"><strong class="counter-number">1</strong><span>Retiradas</span></a></li>
+                    <li><a class="counter-item" href="#h-contador"><strong class="counter-number">1</strong><span>Devoluções</span></a></li>
+                    <li><a class="counter-item is-attention" href="#h-contador"><strong class="counter-number">1</strong><span>Atrasadas</span></a></li>
+                    <li><a class="counter-item is-zero" href="#h-contador"><strong class="counter-number">0</strong><span>Não retiradas</span></a></li>
+                    <li><a class="counter-item" href="#h-contador" aria-current="page"><strong class="counter-number">2</strong><span>Oficina</span></a></li>
+                    <li><a class="counter-item is-attention" href="#h-contador"><strong class="counter-number">2</strong><span>Revisões</span></a></li>
+                    <li><a class="counter-item" href="#h-contador"><strong class="counter-number">3</strong><span>Multas</span></a></li>
                 </ul>
             </nav>
-            <div class="counter-actions"><a class="btn counter-new" href="#h-menu">Nova reserva</a><button type="button" class="btn menu-trigger">Cadastros</button></div>
+            <div class="counter-actions">
+                <a class="btn counter-new" href="#h-menu">Nova reserva</a>
+                <div class="menu">
+                    <button type="button" class="btn menu-trigger" id="menu-trigger" aria-expanded="false" aria-controls="menu-example">Cadastros</button>
+                    <div class="menu-panel" id="menu-example" hidden>
+                        <nav aria-label="Cadastros, exemplo">
+                            <a class="menu-item" href="#h-menu" aria-current="page">Clientes</a>
+                            <a class="menu-item" href="#h-cadastros">Tarifas</a>
+                            <a class="menu-item" href="#h-cadastros">Usuários</a>
+                        </nav>
+                        <div class="menu-who"><strong>Pessoa Inventada</strong><span class="soft">pessoa@example.com</span></div>
+                        <button type="button" class="menu-item">Sair</button>
+                    </div>
+                </div>
+            </div>
         </div>
-        <p class="soft">É o menu do sistema. Cada contador filtra a linha do tempo e abre a lista dele; amarelo é o que pede atenção, branco é o escolhido. Clientes, Tarifas e Usuários ficam em Cadastros, os dois últimos só para o gerente.</p>
 <details><summary>Código Blade</summary><pre>&lt;x-layout title="Hoje" layout="counter"&gt;...&lt;/x-layout&gt;</pre></details>
+    </section>
+
+    <section aria-labelledby="h-contador">
+        <h2 id="h-contador">Contador</h2>
+        <p class="soft">Zero fica quieto, sem borda e com o número fino. Com número tem borda. Em alerta é amarelo. O escolhido é uma placa branca e, se também está em alerta, guarda a haste amarela.</p>
+        <div class="stack">
+            <div class="on-band">
+                <a class="counter-item is-zero" href="#h-contador"><strong class="counter-number">0</strong><span>Zero</span></a>
+                <a class="counter-item" href="#h-contador"><strong class="counter-number">3</strong><span>Com número</span></a>
+                <a class="counter-item is-attention" href="#h-contador"><strong class="counter-number">2</strong><span>Em alerta</span></a>
+                <a class="counter-item" href="#h-contador" aria-current="page"><strong class="counter-number">3</strong><span>Escolhido</span></a>
+                <a class="counter-item is-attention" href="#h-contador" aria-current="page"><strong class="counter-number">2</strong><span>Escolhido em alerta</span></a>
+            </div>
+            <div class="on-band">
+                <a class="counter-item" href="#h-contador"><strong class="counter-number">3</strong><span>Normal</span></a>
+                <a class="counter-item force-hover" href="#h-contador"><strong class="counter-number">3</strong><span>Sob o mouse</span></a>
+                <a class="counter-item force-focus" href="#h-contador"><strong class="counter-number">3</strong><span>Foco</span></a>
+                <a class="counter-item force-active" href="#h-contador"><strong class="counter-number">3</strong><span>Pressionado</span></a>
+                <a class="counter-item" role="link" aria-disabled="true"><strong class="counter-number">3</strong><span>Desabilitado</span></a>
+            </div>
+            <div class="on-band">
+                <a class="counter-item is-attention" href="#h-contador"><strong class="counter-number">2</strong><span>Normal</span></a>
+                <a class="counter-item is-attention force-hover" href="#h-contador"><strong class="counter-number">2</strong><span>Sob o mouse</span></a>
+                <a class="counter-item is-attention force-focus" href="#h-contador"><strong class="counter-number">2</strong><span>Foco</span></a>
+                <a class="counter-item is-attention force-active" href="#h-contador"><strong class="counter-number">2</strong><span>Pressionado</span></a>
+            </div>
+        </div>
+<details><summary>HTML</summary><pre>&lt;a class="counter-item is-attention" href="/hoje?lista=overdue"&gt;&lt;strong class="counter-number"&gt;2&lt;/strong&gt;&lt;span&gt;Atrasadas&lt;/span&gt;&lt;/a&gt;</pre></details>
+    </section>
+
+    <section aria-labelledby="h-cadastros">
+        <h2 id="h-cadastros">Menu de cadastros</h2>
+        <p class="soft">Abre pelo botão da faixa. Clientes, Tarifas e Usuários, os dois últimos só para o gerente, e a conta da pessoa embaixo.</p>
+        <div class="stack">
+            <div class="card" style="width: min(20rem, 100%); padding: var(--space-1)">
+                <a class="menu-item" href="#h-cadastros">Normal</a>
+                <a class="menu-item force-hover" href="#h-cadastros">Sob o mouse</a>
+                <a class="menu-item force-focus" href="#h-cadastros">Foco</a>
+                <a class="menu-item force-active" href="#h-cadastros">Pressionado</a>
+                <a class="menu-item" href="#h-cadastros" aria-current="page">Tela aberta</a>
+                <a class="menu-item" role="link" aria-disabled="true">Desabilitado</a>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="h-orientacao">
+        <h2 id="h-orientacao">Placa de orientação</h2>
+        <p class="soft">Azul de estrada com o fio branco por dentro. Leva a poucos destinos, e é a navegação da página do projeto.</p>
+        <div class="stack">
+            <div><nav class="guide" aria-label="Página, exemplo">
+                <a class="guide-item" href="#h-orientacao">Telas</a>
+                <a class="guide-item" href="#h-orientacao">Instalar</a>
+                <a class="guide-item" href="#h-orientacao">Código</a>
+            </nav></div>
+            <div><div class="guide">
+                <a class="guide-item" href="#h-orientacao">Normal</a>
+                <a class="guide-item force-hover" href="#h-orientacao">Sob o mouse</a>
+                <a class="guide-item force-focus" href="#h-orientacao">Foco</a>
+                <a class="guide-item force-active" href="#h-orientacao">Pressionado</a>
+                <a class="guide-item" href="#h-orientacao" aria-current="true">Escolhido</a>
+                <a class="guide-item" role="link" aria-disabled="true">Desabilitado</a>
+            </div></div>
+        </div>
+<details><summary>HTML</summary><pre>&lt;nav class="guide" aria-label="Página"&gt;&lt;a class="guide-item" href="#telas"&gt;Telas&lt;/a&gt;&lt;/nav&gt;</pre></details>
     </section>
 
     <section aria-labelledby="h-quadro">
@@ -351,24 +466,92 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
 &lt;div class="agenda"&gt;&lt;section class="agenda-list"&gt;... &lt;a class="agenda-row"&gt;...&lt;/a&gt;&lt;/section&gt;&lt;/div&gt;</pre></details>
     </section>
 
-    <section aria-labelledby="h-linha">
-        <h2 id="h-linha">Linha do tempo da frota</h2>
-        <div class="timeline" style="--hours: 336; --days: 14; --at: 10">
-            <ul class="timeline-legend" aria-label="Legenda">
-                <li><span class="status status-reserved">R · Reservada</span></li>
-                <li><span class="status status-open">N · Na rua</span></li>
-                <li><span class="status status-late">A · Atrasada</span></li>
-                <li><span class="status status-maintenance timeline-hatch">M · Manutenção</span></li>
-                <li><span class="status status-late">O · Oficina atrasada</span></li>
-                <li><span class="status status-closed">E · Encerrada</span></li>
-                <li class="soft"><span class="timeline-now-key" aria-hidden="true"></span>agora</li>
-            </ul>
+    <section aria-labelledby="h-barra">
+        <h2 id="h-barra">Barra de locação</h2>
+        <p class="soft">Cinco estados, sempre com palavra ou, na barra estreita, com a inicial. A atrasada é amarela com contorno de 2 px. A manutenção é hachurada.</p>
+        <div class="stack">
+            <div class="bars">
+                <a class="timeline-bar status-reserved" href="#h-barra"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Reservada</span></span></a>
+                <a class="timeline-bar status-open" href="#h-barra"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text"><span>Na rua</span></span></a>
+                <a class="timeline-bar status-late" href="#h-barra"><span class="timeline-code" aria-hidden="true">A</span><span class="timeline-text"><span>Atrasada</span></span></a>
+                <a class="timeline-bar status-closed" href="#h-barra"><span class="timeline-code" aria-hidden="true">E</span><span class="timeline-text"><span>Encerrada</span></span></a>
+                <a class="timeline-bar status-maintenance" href="#h-barra"><span class="timeline-code" aria-hidden="true">M</span><span class="timeline-text"><span>Manutenção</span></span></a>
+            </div>
+            <div class="bars" style="grid-template-columns: repeat(5, 2.75rem)">
+                <a class="timeline-bar status-reserved" href="#h-barra" aria-label="Reservada, estreita"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Reservada</span></span></a>
+                <a class="timeline-bar status-open" href="#h-barra" aria-label="Na rua, estreita"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text"><span>Na rua</span></span></a>
+                <a class="timeline-bar status-late" href="#h-barra" aria-label="Atrasada, estreita"><span class="timeline-code" aria-hidden="true">A</span><span class="timeline-text"><span>Atrasada</span></span></a>
+                <a class="timeline-bar status-closed" href="#h-barra" aria-label="Encerrada, estreita"><span class="timeline-code" aria-hidden="true">E</span><span class="timeline-text"><span>Encerrada</span></span></a>
+                <a class="timeline-bar status-maintenance" href="#h-barra" aria-label="Manutenção, estreita"><span class="timeline-code" aria-hidden="true">M</span><span class="timeline-text"><span>Manutenção</span></span></a>
+            </div>
+            <div class="bars">
+                <a class="timeline-bar status-reserved" href="#h-barra"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text"><span>Normal</span></span></a>
+                <a class="timeline-bar status-reserved force-hover" href="#h-barra"><span class="timeline-code" aria-hidden="true">S</span><span class="timeline-text"><span>Sob o mouse</span></span></a>
+                <a class="timeline-bar status-reserved force-focus" href="#h-barra"><span class="timeline-code" aria-hidden="true">F</span><span class="timeline-text"><span>Foco</span></span></a>
+                <a class="timeline-bar status-reserved force-active" href="#h-barra"><span class="timeline-code" aria-hidden="true">P</span><span class="timeline-text"><span>Pressionado</span></span></a>
+                <a class="timeline-bar status-reserved" role="link" aria-disabled="true"><span class="timeline-code" aria-hidden="true">D</span><span class="timeline-text"><span>Desabilitado</span></span></a>
+            </div>
+            <div class="bars">
+                <a class="timeline-bar status-late" href="#h-barra"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text"><span>Normal</span></span></a>
+                <a class="timeline-bar status-late force-hover" href="#h-barra"><span class="timeline-code" aria-hidden="true">S</span><span class="timeline-text"><span>Sob o mouse</span></span></a>
+                <a class="timeline-bar status-late force-focus" href="#h-barra"><span class="timeline-code" aria-hidden="true">F</span><span class="timeline-text"><span>Foco</span></span></a>
+                <a class="timeline-bar status-late force-active" href="#h-barra"><span class="timeline-code" aria-hidden="true">P</span><span class="timeline-text"><span>Pressionado</span></span></a>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="h-regua">
+        <h2 id="h-regua">Régua da hora</h2>
+        <p class="soft">Um campo de faixa do próprio navegador, com um traço por dia. O pegador anda na vertical da linha amarela, uma hora por passo, e o que vence até a hora escolhida fica amarelo.</p>
+        <div class="timeline" id="ruler-example" style="--hours: 168; --days: 7; --at: 10">
             <div class="timeline-row timeline-scrub">
-                <span class="timeline-label">Agora</span>
-                <input type="range" id="regua" min="0" max="335" value="10" aria-label="Hora do exemplo">
+                <label class="timeline-label" for="regua">Agora: <span class="mono" id="regua-hora">seg 05/01 10:00</span></label>
+                <input type="range" id="regua" min="0" max="167" value="10" aria-valuetext="seg 05/01 10:00">
             </div>
             <div class="timeline-row timeline-head" aria-hidden="true">
                 <span class="timeline-label soft">Veículo</span>
+                <div class="timeline-track">
+                    <span class="timeline-day is-today"><span class="timeline-weekday">seg</span><span>05</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">ter</span><span>06</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qua</span><span>07</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qui</span><span>08</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">sex</span><span>09</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">sáb</span><span>10</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">dom</span><span>11</span></span>
+                </div>
+            </div>
+            <ul class="timeline-rows">
+                <li class="timeline-row">
+                    <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC1D23</span></span><span class="timeline-name">Carro de exemplo A</span></span>
+                    <div class="timeline-track">
+                        <span class="timeline-now" aria-hidden="true"></span>
+                        <a href="#h-regua" class="timeline-bar status-open" style="grid-column: 1 / 59" data-due="58" aria-label="Na rua, volta 07/01 10:00" title="Na rua, volta 07/01 10:00"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text" aria-hidden="true"><span>Na rua</span><span class="timeline-who">volta 07/01 10:00</span></span></a>
+                        <a href="#h-regua" class="timeline-bar status-reserved" style="grid-column: 83 / 155" data-due="82" aria-label="Reservada, sai 08/01 10:00" title="Reservada, sai 08/01 10:00"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text" aria-hidden="true"><span>Reservada</span><span class="timeline-who">sai 08/01 10:00</span></span></a>
+                    </div>
+                </li>
+                <li class="timeline-row">
+                    <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">DEF4G56</span></span><span class="timeline-name">Carro de exemplo B</span></span>
+                    <div class="timeline-track">
+                        <span class="timeline-now" aria-hidden="true"></span>
+                        <a href="#h-regua" class="timeline-bar status-reserved" style="grid-column: 27 / 99" data-due="26" aria-label="Reservada, sai 06/01 02:00" title="Reservada, sai 06/01 02:00"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text" aria-hidden="true"><span>Reservada</span><span class="timeline-who">sai 06/01 02:00</span></span></a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+        <div class="timeline" style="--hours: 168; --days: 7; --at: 84">
+            <div class="timeline-row timeline-scrub"><label class="timeline-label" for="regua-0">Normal</label><input type="range" id="regua-0" class="" min="0" max="167" value="84"></div>
+            <div class="timeline-row timeline-scrub"><label class="timeline-label" for="regua-1">Sob o mouse</label><input type="range" id="regua-1" class="force-hover" min="0" max="167" value="84"></div>
+            <div class="timeline-row timeline-scrub"><label class="timeline-label" for="regua-2">Foco</label><input type="range" id="regua-2" class="force-focus" min="0" max="167" value="84"></div>
+            <div class="timeline-row timeline-scrub"><label class="timeline-label" for="regua-3">Pressionado</label><input type="range" id="regua-3" class="force-active" min="0" max="167" value="84"></div>
+            <div class="timeline-row timeline-scrub"><label class="timeline-label" for="regua-4">Desabilitado</label><input type="range" id="regua-4" class="" min="0" max="167" value="84" disabled></div>
+        </div>
+    </section>
+
+    <section aria-labelledby="h-linha">
+        <h2 id="h-linha">Linha do tempo da frota</h2>
+        <div class="timeline" role="region" aria-label="Carros por dia, exemplo" tabindex="0" style="--hours: 336; --days: 14; --at: 10">
+            <div class="timeline-row timeline-head" aria-hidden="true">
+                <span class="timeline-label"><span class="timeline-car">Frota</span></span>
                 <div class="timeline-track">
                     <span class="timeline-day is-today"><span class="timeline-weekday">seg</span><span>05</span></span>
                     <span class="timeline-day"><span class="timeline-weekday">ter</span><span>06</span></span>
@@ -388,7 +571,7 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
             </div>
             <ul class="timeline-rows">
                 <li class="timeline-row">
-                    <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC1D23</span></span><span class="timeline-name">Carro de exemplo A</span></span>
+                    <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC1D23</span></span></span><span class="timeline-name">Carro de exemplo A</span></span>
                     <div class="timeline-track">
                         <span class="timeline-now" aria-hidden="true"></span>
                         <a href="#h-linha" class="timeline-bar status-open" style="grid-column: 1 / 59" aria-label="Na rua Cliente Inventado: locação nº 1" title="Na rua Cliente Inventado: locação nº 1"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text" aria-hidden="true"><span>Na rua</span> <span class="timeline-who">Cliente Inventado</span></span></a>
@@ -396,7 +579,7 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
                     </div>
                 </li>
                 <li class="timeline-row">
-                    <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">DEF4G56</span></span><span class="timeline-name">Carro de exemplo B</span></span>
+                    <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">DEF4G56</span></span></span><span class="timeline-name">Carro de exemplo B</span></span>
                     <div class="timeline-track">
                         <span class="timeline-now" aria-hidden="true"></span>
                         <a href="#h-linha" class="timeline-bar status-late" style="grid-column: 1 / 337" aria-label="Atrasada Pessoa Atrasada: locação nº 3" title="Atrasada Pessoa Atrasada: locação nº 3"><span class="timeline-code" aria-hidden="true">A</span><span class="timeline-text" aria-hidden="true"><span>Atrasada</span> <span class="timeline-who">Pessoa Atrasada</span></span></a>
@@ -404,7 +587,7 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
                     </div>
                 </li>
                 <li class="timeline-row">
-                    <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">GHI7J89</span></span><span class="timeline-name">Carro de exemplo C</span></span>
+                    <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">GHI7J89</span></span></span><span class="timeline-name">Carro de exemplo C</span></span>
                     <div class="timeline-track">
                         <span class="timeline-now" aria-hidden="true"></span>
                         <a href="#h-linha" class="timeline-bar status-maintenance" style="grid-column: 33 / 57" aria-label="Manutenção Troca de óleo: manutenção nº 1" title="Manutenção Troca de óleo: manutenção nº 1"><span class="timeline-code" aria-hidden="true">M</span><span class="timeline-text" aria-hidden="true"><span>Manutenção</span> <span class="timeline-who">Troca de óleo</span></span></a>
@@ -412,7 +595,7 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
                     </div>
                 </li>
                 <li class="timeline-row">
-                    <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">JKL0M12</span></span><span class="timeline-name">Carro de exemplo D</span></span>
+                    <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">JKL0M12</span></span></span><span class="timeline-name">Carro de exemplo D</span></span>
                     <div class="timeline-track">
                         <span class="timeline-now" aria-hidden="true"></span>
                         <span class="timeline-free soft">livre</span>
@@ -420,16 +603,24 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
                 </li>
             </ul>
         </div>
-        <p class="soft">Uma coluna por hora; barras que se cruzam vão para outra faixa. O texto só entra quando cabe: estreita, a barra mostra a inicial do estado. A régua é um range nativo: o pegador fica na vertical da linha amarela, e as setas do teclado andam uma hora.</p>
-<details><summary>Código Blade</summary><pre>&lt;x-timeline :days="$days" :rows="$rows" :hours="$hours" :now="$now" /&gt;
-
-&lt;!-- só na página: --at, em horas, move a linha e a régua --&gt;
-&lt;div class="timeline-row timeline-scrub"&gt;&lt;span class="timeline-label"&gt;Agora&lt;/span&gt;&lt;input type="range" max="335"&gt;&lt;/div&gt;</pre></details>
+        <div class="timeline-foot">
+            <ul class="timeline-legend" aria-label="Legenda">
+                <li><span class="status status-reserved">R · Reservada</span></li>
+                <li><span class="status status-open">N · Na rua</span></li>
+                <li><span class="status status-late">A · Atrasada</span></li>
+                <li><span class="status status-maintenance timeline-hatch">M · Manutenção</span></li>
+                <li><span class="status status-late">O · Oficina atrasada</span></li>
+                <li><span class="status status-closed">E · Encerrada</span></li>
+                <li class="soft"><span class="timeline-now-key" aria-hidden="true"></span>agora</li>
+            </ul>
+        </div>
+        <p class="soft">Uma coluna por hora; barras que se cruzam vão para outra faixa. O texto só entra quando cabe: estreita, a barra mostra a inicial do estado. Quando os dias não cabem, só a linha do tempo rola de lado, com as placas presas à esquerda. Cada carro ocupa 40 px com mouse e 48 px com toque.</p>
+<details><summary>Código Blade</summary><pre>&lt;x-timeline :days="$days" :rows="$rows" :hours="$hours" :now="$now" /&gt;</pre></details>
     </section>
 
     <section aria-labelledby="h-movimento">
         <h2 id="h-movimento">Movimento</h2>
-        <div class="card stack">
+        <div class="stack">
             <p class="soft">120 ms para resposta ao toque, 200 ms para o que entra na tela, curva <span class="mono">cubic-bezier(.2, .7, .2, 1)</span>. Com movimento reduzido no sistema, a duração é zero e nada se desloca.</p>
             <div class="row">
                 <span class="demo-move play slow">Resposta, 120 ms</span>
@@ -457,12 +648,18 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
 
 <script>
     const root = document.documentElement;
-    const names = ['paper', 'surface', 'ink', 'ink-soft', 'line', 'field-border', 'plate', 'signal', 'danger', 'reserved-bg', 'open-bg', 'maintenance-bg', 'late-bg', 'closed-bg'];
-    const pairs = { ink: 'paper', 'ink-soft': 'paper', 'field-border': 'paper', plate: 'paper', danger: 'paper', signal: 'on-signal', 'reserved-bg': 'reserved', 'open-bg': 'open', 'maintenance-bg': 'maintenance', 'late-bg': 'late', 'closed-bg': 'closed' };
+    // token: [papel, com quem o contraste é medido]
+    const tokens = {
+        paper: ['Fundo'], surface: ['Superfície: campo, tabela, menu'], ink: ['Texto', 'paper'], 'ink-soft': ['Texto suave e borda de campo', 'paper'], line: ['Fio entre linhas'],
+        plate: ['Ação, link e foco', 'paper'], 'on-plate': ['Texto sobre a ação', 'plate'], 'plate-band': ['Azul da placa e da faixa', 'plate-band-ink'],
+        signal: ['Passou da hora', 'on-signal'], 'on-signal': ['Contorno e texto do amarelo', 'signal'], danger: ['Erro e recusa', 'danger-bg'],
+        'reserved-bg': ['Reservada', 'reserved'], 'open-bg': ['Na rua', 'open'], 'maintenance-bg': ['Manutenção', 'maintenance'], 'closed-bg': ['Encerrada e desligado', 'closed'],
+    };
 
-    // O navegador resolve o light-dark() para a cor do tema atual.
-    const resolve = (name) => {
+    // O navegador resolve o light-dark() pelo color-scheme do elemento.
+    const resolve = (name, scheme) => {
         const probe = document.body.appendChild(document.createElement('i'));
+        probe.style.colorScheme = scheme;
         probe.style.color = `var(--color-${name})`;
         const value = getComputedStyle(probe).color.match(/\d+/g).slice(0, 3).map(Number);
         probe.remove();
@@ -472,24 +669,36 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
     const ratio = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return ((hi + .05) / (lo + .05)).toFixed(1); };
     const hex = (rgb) => '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join('');
 
-    const paint = () => {
-        document.getElementById('swatches').innerHTML = names.map((name) => {
-            const color = resolve(name);
-            const note = pairs[name] ? `<br>${ratio(color, resolve(pairs[name]))}:1 com ${pairs[name]}` : '';
-            return `<li class="swatch"><i style="background: var(--color-${name})"></i><div><strong>${name}</strong><br><span class="mono">${hex(color)}</span>${note}</div></li>`;
-        }).join('');
-    };
+    document.getElementById('tokens').innerHTML = Object.entries(tokens).map(([name, [role, pair]]) => {
+        const colors = ['light', 'dark'].map((scheme) => resolve(name, scheme));
+        const contrast = pair ? ['light', 'dark'].map((scheme, i) => ratio(colors[i], resolve(pair, scheme)).replace('.', ',')).join(' e ') + ` com ${pair}` : 'não leva texto';
+        const cells = colors.map((color, i) => `<td data-label="${['Claro', 'Escuro'][i]}"><span><i class="chip" style="background: ${hex(color)}"></i><span class="mono">${hex(color)}</span></span></td>`).join('');
+
+        return `<tr><td data-label="Token"><strong>${name}</strong></td><td data-label="Papel">${role}</td>${cells}<td data-label="Contraste">${contrast}</td></tr>`;
+    }).join('');
 
     document.querySelectorAll('[data-theme-set]').forEach((button) => button.addEventListener('click', () => {
         const theme = button.dataset.themeSet;
         theme === 'system' ? delete root.dataset.theme : root.dataset.theme = theme;
         document.querySelectorAll('[data-theme-set]').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-        paint();
     }));
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
-    paint();
 
-    document.getElementById('regua').addEventListener('input', ({ target }) => target.closest('.timeline').style.setProperty('--at', target.value));
+    const weekdays = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+    document.getElementById('regua').addEventListener('input', ({ target }) => {
+        const at = Number(target.value);
+        const day = Math.floor(at / 24);
+        const text = `${weekdays[day]} ${String(5 + day).padStart(2, '0')}/01 ${String(at % 24).padStart(2, '0')}:00`;
+        const example = document.getElementById('ruler-example');
+        example.style.setProperty('--at', at);
+        example.querySelectorAll('[data-due]').forEach((bar) => bar.classList.toggle('is-due', at >= Number(bar.dataset.due)));
+        document.getElementById('regua-hora').textContent = text;
+        target.setAttribute('aria-valuetext', text);
+    });
+    document.getElementById('menu-trigger').addEventListener('click', ({ currentTarget }) => {
+        const panel = document.getElementById('menu-example');
+        panel.hidden = !panel.hidden;
+        currentTarget.setAttribute('aria-expanded', String(!panel.hidden));
+    });
     document.getElementById('replay').addEventListener('click', () => document.querySelectorAll('.demo-move').forEach((demo) => {
         demo.classList.remove('play');
         void demo.offsetWidth;
@@ -502,6 +711,26 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
         toast.textContent = 'Perfil atualizado.';
         document.getElementById('toasts').replaceChildren(toast);
     });
+
+    // Os estados das amostras saem das mesmas regras do sistema: cada :hover, :active e foco ganha uma cópia com classe.
+    const states = { ':hover': '.force-hover', ':active': '.force-active', ':focus-visible': '.force-focus' };
+    const copyStates = (parent) => {
+        for (let i = parent.cssRules.length - 1; i >= 0; i--) {
+            const rule = parent.cssRules[i];
+            const forced = rule.selectorText?.replace(/:hover|:active|:focus-visible/g, (state) => states[state]);
+
+            if (forced && forced !== rule.selectorText) {
+                parent.insertRule(rule.cssText.replace(rule.selectorText, forced), i + 1);
+            } else if (!rule.selectorText && rule.cssRules) {
+                copyStates(rule);
+            }
+        }
+    };
+    try {
+        [...document.styleSheets].forEach(copyStates);
+    } catch {
+        // Aberta direto do disco, o Chrome não deixa ler as regras: as amostras ficam todas no estado normal.
+    }
 </script>
 </body>
 </html>
