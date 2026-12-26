@@ -684,8 +684,12 @@ test('painel: a linha do tempo fica presa sem cobrir o foco, e os dias rolam pel
         expect(top, `${width} x ${height}`).toBeLessThanOrEqual(0);
         expect(Math.abs(bottom - Math.min(bottom - top, height - 224)), `${width} x ${height}`).toBeLessThan(2);
 
+        // Voltando pelo teclado, a linha focada chega por cima, do lado que a parte presa cobre.
         const ultima = pagina.locator('.agenda-row').last();
-        await ultima.evaluate((linha) => linha.focus());
+        await pagina.locator('.panel-more .link').first().evaluate((link) => link.focus());
+        await pagina.evaluate(() => window.scrollTo(0, 1500));
+        await pagina.keyboard.press('Shift+Tab');
+        await expect(ultima).toBeFocused();
         await expect.poll(async () => (await ultima.boundingBox()).y - (await topo()).bottom, `foco em ${width} x ${height}`).toBeGreaterThanOrEqual(-1);
     }
 
