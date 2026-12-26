@@ -5,6 +5,7 @@ h1 { font-size: var(--size-xl); font-weight: 800; }
 h2 { font-size: var(--size-lg); font-weight: 800; }
 h3 { font-size: var(--size-md); }
 p { max-width: 68ch; }
+.inteiro { white-space: nowrap; }
 
 /* O alto: marca, título e placa de orientação na mesma linha. No celular o título desce. */
 .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-2) var(--pad) var(--space-3); background: var(--color-surface); }
@@ -25,6 +26,8 @@ main:focus { outline: none; }
 main > *, .quadro { container-type: inline-size; }
 main > * + * { margin-top: var(--space-7); }
 .linha { --row-pad: 2px; border-width: var(--stroke) 0; border-radius: 0; }
+/* O Firefox arredonda as 336 colunas e a barra que vai até o fim passa 2 px da janela. */
+.linha:not([role='region']) { overflow-x: clip; }
 .linha h2.timeline-label, .fecho .timeline-label { display: flex; }
 .corpo { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-4) var(--space-3); padding: var(--space-5) var(--pad); }
 .notas { display: grid; align-content: start; gap: var(--space-1); }
@@ -58,7 +61,7 @@ main > * + * { margin-top: var(--space-7); }
 }
 
 @media (min-width: 1024px) {
-    .frota .board { grid-template-columns: clamp(15rem, 24cqi, 26rem) repeat(4, minmax(0, 1fr)); }
+    .frota .board { grid-template-columns: calc(clamp(15rem, 24cqi, 26rem) + .625rem) repeat(4, minmax(0, 1fr)); }
     .frota .proxima { grid-column: auto; }
 }
 

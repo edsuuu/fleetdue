@@ -135,7 +135,7 @@
             </div>
 
             <div class="board" role="group" aria-label="Resumo do dia no exemplo">
-                <p class="board-item proxima"><strong class="board-count" data-conta="hora">qua 06/01 16:00</strong><span>Próxima devolução: <span data-conta="carro">Hyundai HB20</span></span></p>
+                <p class="board-item proxima"><strong class="board-count" data-conta="hora">qua 06/01 16:00</strong><span>Próxima devolução: <span class="inteiro" data-conta="carro">Hyundai HB20</span></span></p>
                 <p class="board-item"><strong class="board-count" data-conta="saem">1</strong><span>Retiradas hoje</span></p>
                 <p class="board-item"><strong class="board-count" data-conta="voltam">1</strong><span>Devoluções hoje</span></p>
                 <p class="board-item is-attention"><strong class="board-count" data-conta="atrasadas">1</strong><span>Atrasadas</span></p>
@@ -145,7 +145,7 @@
 
         <div class="quadro">
             <div class="corpo">
-                <div>
+                <div class="notas">
                     <h2 id="h-duplo">Dois clientes, um carro</h2>
                     <p>O banco recusa duas ocupações do mesmo carro no mesmo horário, mesmo com dois atendentes salvando juntos. Escolha um pedido:</p>
                 </div>
@@ -352,10 +352,10 @@
         <section class="notas" id="instalar" aria-labelledby="h-instalar">
             <h2 id="h-instalar">No computador da locadora</h2>
             <p>PHP 8.4, Composer 2 e Node 22. O banco é um arquivo; nada mais para instalar.</p>
-            <pre tabindex="0"><code>git clone https://github.com/edsuuu/fleetdue.git
+            <pre tabindex="0"><code>git clone https://github.com/<wbr>edsuuu/fleetdue.git
 cd fleetdue
 composer setup
-php artisan db:seed --class=DemoSeeder
+php artisan db:seed <span class="inteiro">--class=DemoSeeder</span>
 php artisan fleetdue:servir</code></pre>
             <p><a class="link" href="https://github.com/edsuuu/fleetdue#readme">Passo a passo, celular e produção</a></p>
         </section>
