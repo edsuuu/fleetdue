@@ -35,7 +35,9 @@
                         <li class="soft"><span class="timeline-now-key" aria-hidden="true"></span>agora</li>
                     </ul>
 
-                    {{ $rows->links() }}
+                    @if ($rows->hasPages())
+                        {{ $rows->links() }}
+                    @endif
 
                     @if ($table === 'folded')
                         <details class="timeline-as-table" wire:ignore.self>
