@@ -391,15 +391,10 @@ Não testados: axe-core nestas telas, celular físico, câmera real, Safari, Fir
 ### Depende do dono
 
 - **Feito:** publicar em `edsuuu/fleetdue`, ligar o GitHub Pages (origem "GitHub Actions") e o relato privado de vulnerabilidade. O CI ([51915946046](https://github.com/edsuuu/fleetdue/actions/runs/51915946046)) e a página ([51915946068](https://github.com/edsuuu/fleetdue/actions/runs/51915946068)) passam. Sem o relato privado, o contato de `SECURITY.md` e `CODE_OF_CONDUCT.md` não existe.
-- **Não enviar a `main` antiga**, que ficou só no computador de trabalho; o histórico publicado não tem caminho de máquina. O dela tem caminhos de máquina em versões antigas de `docs/plano.md` e `docs/arquitetura.md` e não foi reescrito, porque isso depende do dono. O que vai ao ar é uma cópia com um commit só:
-
-  ```bash
-  bash bin/preparar-publicacao.sh ../fleetdue-publicar
-  cd ../fleetdue-publicar && EXIGIR_MIDIA=1 bash bin/conferir-repo.sh
-  ```
-
-  Depois do `APROVADO`, o dono liga o remoto e faz o push de lá. O desenvolvimento segue nessa cópia.
-- `bin/conferir-repo.sh` confere também o histórico, por último. Nesta pasta ele termina em `REPROVADO` de propósito; na cópia, passa.
+- **Feito em 23/12/2026:** publicar sem o histórico antigo, que tem caminhos de máquina em versões antigas de `docs/plano.md` e `docs/arquitetura.md`. A árvore dele foi para um commit só, `27a020c`, o primeiro da `main` publicada, e o desenvolvimento seguiu dela. Em 26/12/2026 a `main` tem 22 commits, nenhum com caminho de máquina.
+- **Não rodar `bin/preparar-publicacao.sh` para enviar de novo.** Ele cria um repositório sem parentesco com a `main` publicada: o push seria recusado e, forçado, apagaria os commits que estão lá. Mudança nova entra por branch e pull request.
+- O histórico antigo ficou só no computador de trabalho, no ramo `historico-local`, que não deve ser enviado.
+- `bin/conferir-repo.sh` confere também o histórico, por último. Na pasta de trabalho ele termina em `REPROVADO` de propósito, por causa do `historico-local`; num clone do GitHub, que não traz esse ramo, essa parte passa.
 
 ### Como foi conferido
 

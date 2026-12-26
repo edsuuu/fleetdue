@@ -181,9 +181,9 @@ Conferido no navegador com o servidor do README, na porta 4201, por um roteiro q
 
 A página do projeto agora diz "para imprimir em A4, rubricar e assinar", e cada folha leva rubricas e "Página X de Y" no rodapé. Conferido com `npx playwright test` (`6 passed`) e na imagem do PDF de 2 folhas, guardado em `docs/evidencias/contrato-a4.pdf`.
 
-### D2. O histórico do Git tem caminho de máquina (bloqueia a publicação)
+### D2. O histórico do Git tem caminho de máquina (resolvido em 23/12/2026)
 
-54 commits trazem o caminho pessoal em versões antigas de `docs/plano.md` e `docs/arquitetura.md`. `bin/conferir-repo.sh` só olhava a árvore atual; agora confere o histórico e reprova. O que se publica é a cópia de um commit só feita por `bin/preparar-publicacao.sh`. Passos em [`decisoes.md`](decisoes.md), "Depende do dono".
+54 commits do histórico antigo trazem o caminho pessoal em versões antigas de `docs/plano.md` e `docs/arquitetura.md`. `bin/conferir-repo.sh` só olhava a árvore atual; agora confere o histórico e reprova. Esse histórico não foi publicado: a `main` do GitHub começou em 23/12/2026 num commit só, `27a020c`, e em 26/12/2026 tem 22 commits, nenhum com caminho de máquina. O antigo ficou só no computador de trabalho, e por isso o script ainda reprova naquela pasta. Detalhes em [`decisoes.md`](decisoes.md), "Depende do dono".
 
 ### D3. "Recusado" saía sem a cor de erro na página do projeto (leve)
 
