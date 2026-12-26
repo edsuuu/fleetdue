@@ -279,7 +279,7 @@ A auditoria guarda IP e navegador do funcionário que alterou um registro. Fica 
 - **Sinalização viária**: amarelo só para o que pede atenção agora. A linha de "agora" na linha do tempo e o "due" da assinatura usam esse amarelo.
 - **Quadro de chaves**: uma linha por veículo, o tempo na horizontal. Vira a linha do tempo, que é a tela-assinatura.
 
-Sem gradiente, sem sombra em cartão, sem ilustração genérica, sem emoji. Estado nunca só por cor: todo selo tem texto, e na linha do tempo manutenção é hachurada e atraso tem borda.
+Sem gradiente, sem sombra, sem ilustração genérica, sem emoji. Estado nunca só por cor: todo selo tem texto, e na linha do tempo manutenção é hachurada e atraso é amarelo com contorno.
 
 T2 segue a skill `front-end-design-system`: anota de 2 a 4 referências reais em `docs/referencias.md`, monta `site/design-system.html` e só então estiliza as telas. Pode ajustar valores abaixo se o teste de contraste continuar passando, com registro em `docs/decisoes.md`.
 
@@ -289,16 +289,16 @@ Fonte única: `site/tokens.css`. Contraste calculado no planejamento (WCAG 2.x).
 
 | Token | Claro | Escuro | Uso | Contraste claro / escuro |
 |---|---|---|---|---|
-| `--color-paper` | `#f7f7f7` | `#111416` | fundo da página | |
-| `--color-surface` | `#ffffff` | `#1a1e21` | cartão, tabela, campo | |
-| `--color-ink` | `#15191c` | `#eceeed` | texto | 16,5 no papel / 14,4 na superfície |
-| `--color-ink-soft` | `#545c63` | `#a3abb2` | texto secundário | 6,4 no papel / 7,2 na superfície |
-| `--color-line` | `#dadada` | `#2c3236` | divisória decorativa | |
-| `--color-field-border` | `#737b82` | `#7f878e` | borda de campo | 4,0 no papel / 4,6 na superfície |
-| `--color-plate` | `#0a3d91` | `#8db4f5` | ação principal, link, foco | 9,4 no papel / 8,0 na superfície |
-| `--color-on-plate` | `#ffffff` | `#0d1113` | texto sobre `plate` | 10,1 / 9,0 |
-| `--color-signal` | `#f2b705` | `#f2b705` | atenção, com texto `#15191c` | 9,7 |
-| `--color-danger` | `#b3261e` | `#f7b0a9` | erro, ação destrutiva | 6,1 no papel / 9,4 na superfície |
+| `--color-paper` | `#f8f9fa` | `#101418` | fundo da página | |
+| `--color-surface` | `#ffffff` | `#171c21` | tabela, campo, menu | |
+| `--color-ink` | `#15191c` | `#e9edf1` | texto | 16,8 no papel / 14,6 na superfície |
+| `--color-ink-soft` | `#4a5560` | `#a7b0ba` | texto secundário | 7,2 no papel / 7,8 na superfície |
+| `--color-line` | `#c9ced4` | `#2b323a` | divisória decorativa | |
+| `--color-field-border` | `ink-soft` | `ink-soft` | borda de campo | 7,2 no papel / 7,8 na superfície |
+| `--color-plate` | `#0a3d91` | `#8fb4ff` | ação principal, link, foco | 9,5 no papel / 8,3 na superfície |
+| `--color-on-plate` | `#ffffff` | `#0b1220` | texto sobre `plate` | 10,1 / 9,0 |
+| `--color-signal` | `#f2b705` | `#f2b705` | passou da hora, com texto e contorno de 2 px em `on-signal` `#15191c` | texto 9,7; sozinho no papel, 1,7 / 10,2 |
+| `--color-danger` | `#b3261e` | `#f7b0a9` | erro, recusa, ação destrutiva; aviso de erro em `danger-bg` `#fde4e1` / `#3d1512` | 6,2 no papel / 9,6 na superfície |
 
 Estados, texto sobre fundo:
 
@@ -307,19 +307,19 @@ Estados, texto sobre fundo:
 | `reserved` (reservado) | `#0a3d91` em `#dde8f8` | `#b3ccf7` em `#14274a` | 8,1 / 9,1 |
 | `open` (na rua) | `#14532d` em `#dcf2e3` | `#8fe0ab` em `#12301d` | 7,8 / 9,2 |
 | `maintenance` | `#7a3d00` em `#fdebc8` | `#f7cf8a` em `#3a2606` | 7,2 / 9,8 |
-| `late` (atrasado) | `#8f1d14` em `#fde4e1` | `#f7b0a9` em `#3d1512` | 7,4 / 8,9 |
+| `late` (atrasado) | `#15191c` em `#f2b705`, contorno de 2 px | igual | 9,7 / 9,7 |
 | `closed`, `cancelled` | `#454c52` em `#e7e7e7` | `#c9ced2` em `#2a2f33` | 7,0 / 8,5 |
 
 | Grupo | Valores |
 |---|---|
-| Fonte | `--font-ui`: Archivo 400, 500, 700. `--font-mono`: IBM Plex Mono 400, 500, para placa, número de contrato, datas e valores em tabela, com `tabular-nums`. As duas são OFL e existem no Bunny Fonts |
-| Tamanho | 12, 14, 16, 20, 28 px. Corpo 14 no desktop e 16 no celular. Altura de linha 1,45 no texto e 1,2 em título |
+| Fonte | `--font-ui`: Overpass 400, 700, 800, na tela inteira. `--font-mono`: Overpass Mono 400, 500, para placa, número de contrato, datas e dinheiro. Número alinhado usa `tabular-nums`. As duas são OFL e estão em `site/fonts/` |
+| Tamanho | 14 (rótulo de coluna e selo), 16 (texto, em qualquer largura), 20 (contador e subtítulo), 28 px (título). Altura de linha 1,45 no texto e 1,2 em título |
 | Espaço | 4, 8, 12, 16, 24, 32, 48 px |
-| Raio | 4 (selo, placa), 8 (campo, botão), 12 (cartão) |
-| Borda e sombra | 1 px. Sombra só em sobreposição: `0 8px 24px rgb(0 0 0 / .12)` |
+| Raio | 3 (barra, selo, campo, botão), 6 (placa, cartão) |
+| Borda e sombra | `--stroke`, 1,5 px. Nenhuma sombra: menu, diálogo e aviso têm a borda na cor do texto |
 | Movimento | `--dur-fast` 120 ms, `--dur` 200 ms, `--ease` `cubic-bezier(.2, .7, .2, 1)`. Com `prefers-reduced-motion: reduce`, duração 0 e sem deslocamento |
 | Foco | contorno de 2 px em `--color-plate`, afastado 2 px, em todo elemento focável |
-| Toque | alvo mínimo de 44 px em telas de toque; linha de tabela com 40 px no desktop |
+| Toque | 44 px de altura em todo controle, com mouse ou toque; linha de carro com 40 px com mouse e 48 px com toque |
 | Larguras | 375, 768 e 1280 px. Retirada e devolução são pensadas primeiro em 375 |
 
 ### Componentes

@@ -7,7 +7,7 @@ Consultadas em 22/12/2026. Nada de código, imagem ou texto foi copiado; só ide
 <https://pt.wikipedia.org/wiki/Placas_de_identificação_de_veículos_no_Mercosul>
 
 - **Tirado:** faixa azul no topo com "BRASIL", caracteres pretos em fundo branco para carro particular, faixa de 30 mm numa placa de 400 × 130 mm.
-- **Inventado:** o componente `x-plate` (IBM Plex Mono no lugar da fonte FE-Schrift, sem bandeira nem emblema), o azul `#0a3d91` e a faixa no cartão de entrada.
+- **Inventado:** o componente `x-plate` (Overpass Mono no lugar da fonte FE-Schrift, sem bandeira nem emblema), o azul `#0a3d91` e a faixa no cartão de entrada.
 
 ## 2. Carbon Design System, tabela de dados
 
@@ -29,4 +29,4 @@ Os valores de cor, fonte, espaço, raio e movimento vêm da tabela de tokens em 
 
 ## Fontes
 
-Archivo e IBM Plex Mono, licença SIL OFL 1.1 (textos em `site/fonts/`). Os arquivos `woff2` do subconjunto latino saíram dos pacotes `@fontsource/archivo@5.3.1` e `@fontsource/ibm-plex-mono@5.3.2` do npm, sem virar dependência do projeto.
+Overpass e Overpass Mono, a letra das placas de estrada, licença SIL OFL 1.1 (textos em `site/fonts/`). Os arquivos `woff2` do subconjunto latino saíram dos pacotes `@fontsource/overpass@6.0.0` e `@fontsource/overpass-mono@6.0.0` do npm, sem virar dependência do projeto.

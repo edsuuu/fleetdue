@@ -497,3 +497,19 @@ Pedido do dono em 24/12/2026: cada projeto com desenho próprio. O plano está e
 - "Todas as locações", "Todas as manutenções", "Todas as multas" e "Frota" ficam no pé da metade de baixo, sempre, em vez de um link no fim de cada lista.
 - Alvo de 44 px em toque e também em janela menor que 1024 px, pelo token `--control-height`: Firefox e WebKit de teste não informam `pointer: coarse`. As nove opções de combustível quebram em duas fileiras no celular por isso.
 - O job `telas` continua um só para os três motores e passou a rodar também `regras`, porque a navegação mudou. As fotos ficam 14 dias no artefato `telas`. Para repetir só uma parte: `gh workflow run ci.yml --ref <branch> -f testes="telas -g painel"`.
+
+### Etapa 2: design system
+
+- Conferido dentro dos pacotes `@fontsource/overpass@6.0.0` e `@fontsource/overpass-mono@6.0.0`: licença OFL 1.1 nos dois; "ã, õ, ç, é, à, ü" e as outras vogais acentuadas, maiúsculas e minúsculas, presentes em todos os pesos usados.
+- Algarismo tabular: a Overpass sai de fábrica com algarismo de largura variável (o 1 é mais estreito), mas tem o recurso `tnum`, com os dez algarismos na mesma largura nos pesos 400, 700 e 800. Tabela, contador e quadro ligam `tabular-nums`. Placa, hora e dinheiro ficam na Overpass Mono.
+- A Overpass Mono tem o peso 500. Ficam 400 e 500, como planejado.
+- A Overpass não entra com peso 500: o que era 500 virou 700 (botão, rótulo de campo, erro) ou 400 (contador, nome do carro, aviso).
+- A maiúscula da Overpass fica um décimo de letra acima do meio da linha. `ascent-override` e `descent-override` no `@font-face` corrigem isso. Navegador que não os conhece mostra o texto cerca de 1,5 px mais alto, sem perder nada.
+- Os tokens `late` e `late-bg` saíram: atrasada usa `signal` e `on-signal`. O fundo do aviso de erro virou `danger-bg`, para o vermelho ter um nome só. Entrou `--stroke`, a borda de 1,5 px.
+- "Horário já passou", nas listas do painel, também virou selo amarelo: é hora vencida, não erro.
+- Os estados dos controles saem de uma regra só: cada peça declara a cor da face em `--face`, e o mouse e o clique puxam essa cor para a do texto. Desligado é cinza com borda tracejada. Link desligado é link sem `href`.
+- O escolhido no menu de cadastros, nas abas e no tema é azul cheio. A borda grossa de um lado só, nas abas e nos avisos, saiu.
+- "BRASIL" na placa subiu de 9 para 14 px, o menor tamanho permitido. A placa continua cabendo na linha de 40 px.
+- A partir de 768 px o contador põe o número em cima do nome, para os sete caberem numa linha com texto de 16 px.
+- A tabela vira blocos abaixo de 60rem de largura útil, e não 52rem: a letra maior precisa de mais espaço.
+- Em `design-system.html` os estados "sob o mouse", "foco" e "pressionado" são cópias das próprias regras de `components.css`, feitas por script. O axe mede o contraste deles junto com o resto.
