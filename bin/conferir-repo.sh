@@ -136,7 +136,7 @@ echo "login com a conta de demonstração chegou em /hoje"
 passo 'histórico do Git'
 git log --all -p -m --text >"$tmp/historico"
 if linhas=$(LC_ALL=C grep -acE '(^|[^A-Za-z0-9_.-])/[U]sers/' "$tmp/historico"); then
-    falhar "caminho de máquina em $linhas linhas do histórico; não envie este repositório, publique a cópia de bin/preparar-publicacao.sh"
+    falhar "caminho de máquina em $linhas linhas do histórico, somando todos os ramos e tags da pasta de origem; não envie o ramo ou a tag que traz esse caminho"
 fi
 
 echo 'APROVADO'
