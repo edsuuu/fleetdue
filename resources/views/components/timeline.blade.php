@@ -1,20 +1,10 @@
 @props(['days', 'rows', 'hours', 'now'])
 
 {{-- Grade de uma coluna por hora. A barra diz onde começa e termina; o navegador põe em outra faixa a que se cruza. --}}
-<div {{ $attributes->class('timeline') }} style="--hours: {{ $hours }}; --days: {{ count($days) }}">
-    <ul class="timeline-legend" aria-label="Legenda">
-        <li><span class="status status-reserved">R · Reservada</span></li>
-        <li><span class="status status-open">N · Na rua</span></li>
-        <li><span class="status status-late">A · Atrasada</span></li>
-        <li><span class="status status-maintenance timeline-hatch">M · Manutenção</span></li>
-        <li><span class="status status-late">O · Oficina atrasada</span></li>
-        <li><span class="status status-closed">E · Encerrada</span></li>
-        <li class="soft"><span class="timeline-now-key" aria-hidden="true"></span>agora</li>
-    </ul>
-
-    <div class="timeline-row timeline-head" aria-hidden="true">
-        <span class="timeline-label soft">Veículo</span>
-        <div class="timeline-track">
+<div {{ $attributes->class('timeline') }} role="region" aria-label="Carros por dia" tabindex="0" style="--hours: {{ $hours }}; --days: {{ count($days) }}">
+    <div class="timeline-row timeline-head">
+        <span class="timeline-label"><a href="{{ route('fleet.index') }}" wire:navigate class="timeline-car link">Frota</a></span>
+        <div class="timeline-track" aria-hidden="true">
             @foreach ($days as $day)
                 <span @class(['timeline-day', 'is-today' => $day['today'], 'is-weekend' => $day['weekend']])>
                     <span class="timeline-weekday">{{ $day['weekday'] }}</span>
@@ -28,7 +18,7 @@
         @foreach ($rows as $row)
             <li class="timeline-row" wire:key="timeline-{{ $row['vehicle_id'] }}">
                 <span class="timeline-label">
-                    <x-plate :value="$row['plate']" />
+                    <a href="{{ route('today', ['carro' => $row['vehicle_id']]) }}" wire:navigate class="timeline-car"><x-plate :value="$row['plate']" /></a>
                     <span class="timeline-name"><x-vehicle-name :value="$row['name']" />@if ($row['inactive']) <span class="soft">(inativo)</span>@endif</span>
                 </span>
                 <div class="timeline-track">

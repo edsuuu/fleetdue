@@ -1,3 +1,3 @@
-<x-layout title="Devolução" layout="sidebar">
+<x-layout title="Devolução" layout="counter">
     <livewire:return.form :rental-id="(int) request()->route('rental')" />
 </x-layout>

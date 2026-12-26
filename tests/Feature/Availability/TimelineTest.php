@@ -135,3 +135,24 @@ test('frota grande é paginada e sem frota a tela diz o que fazer', function ():
         ->and(timelineBars(2))->toHaveCount(3)
         ->and(timelineBars(9))->toHaveCount(3);
 });
+
+test('o filtro de carros vale para a frota inteira e volta para a primeira página', function (): void {
+    $fleet = Vehicle::factory()->count(5)->create();
+    $busy = Vehicle::factory()->create(['active' => false]);
+    Maintenance::factory()->for($busy)->create();
+
+    $shown = fn (?array $ids): array => Livewire::actingAs(User::factory()->create())->test(Timeline::class, ['vehicleIds' => $ids])
+        ->viewData('rows')->pluck('vehicle_id')->sort()->values()->all();
+
+    expect($shown(null))->toHaveCount(6)
+        ->and($shown([$fleet[1]->id, $busy->id]))->toBe([$fleet[1]->id, $busy->id])
+        ->and($shown([]))->toBe([]);
+
+    $timeline = Livewire::withQueryParams(['page' => 2])->test(Timeline::class, ['perPage' => 2]);
+    expect($timeline->viewData('rows')->currentPage())->toBe(2);
+
+    $component = $timeline->instance();
+    $component->updatedVehicleIds();
+
+    expect($component->getPage())->toBe(1);
+});

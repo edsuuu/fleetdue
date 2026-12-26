@@ -30,31 +30,12 @@
     <body>
         <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
-        @if ($layout === 'sidebar')
-            <div class="app" x-data="{ sidebarOpen: false }" x-on:keydown.escape.window="sidebarOpen = false">
-                <x-sidebar />
+        @if ($layout === 'counter')
+            <x-counter />
 
-                <div class="app-column">
-                    <header class="topbar">
-                        <button
-                            type="button"
-                            x-on:click="sidebarOpen = true"
-                            x-bind:aria-expanded="sidebarOpen.toString()"
-                            aria-controls="menu-lateral"
-                            aria-label="Abrir menu"
-                            class="btn btn-ghost btn-icon"
-                        >
-                            <x-icon name="bars-2" />
-                        </button>
-
-                        <x-app-logo :href="route('home')" wire:navigate />
-                    </header>
-
-                    <main id="conteudo" tabindex="-1" class="main">
-                        {{ $slot }}
-                    </main>
-                </div>
-            </div>
+            <main id="conteudo" tabindex="-1" class="main">
+                {{ $slot }}
+            </main>
         @else
             <main id="conteudo" tabindex="-1" class="auth">
                 {{ $slot }}

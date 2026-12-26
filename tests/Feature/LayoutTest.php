@@ -28,17 +28,20 @@ test('visitante também tem um main e o link de pular', function (): void {
     expect(mb_substr_count($html, '<main'))->toBe(1);
 });
 
-test('o menu só mostra a área que já tem rota', function (): void {
+test('a faixa do balcão tem os sete contadores, a reserva e o menu de cadastros', function (): void {
     $this->seed(RolesSeeder::class);
 
-    $html = (string) $this->actingAs(User::factory()->create()->assignRole('Gerente'))->get(route('rentals.index'))->getContent();
+    $html = (string) $this->actingAs(User::factory()->create()->assignRole('Gerente'))->get(route('rentals.index'))->assertOk()->getContent();
 
-    foreach ([
-        'Hoje' => 'today', 'Disponibilidade' => 'availability', 'Clientes' => 'customers.index',
-        'Frota' => 'fleet.index', 'Manutenções' => 'maintenances.index', 'Multas' => 'fines.index',
-    ] as $label => $route) {
-        expect(preg_match('~class="nav-item"[^>]*>\s*'.$label.'\s*<~u', $html) === 1)->toBe(Route::has($route), $label);
+    foreach (['pickups' => 'Retiradas', 'returns' => 'Devoluções', 'overdue' => 'Atrasadas', 'missed' => 'Não retiradas', 'maintenance' => 'Oficina', 'service' => 'Revisões', 'fines' => 'Multas'] as $key => $label) {
+        expect($html)->toMatch('~href="[^"]*/hoje\?lista='.$key.'"[^>]*>\s*<strong[^>]*>0</strong>\s*<span>'.$label.'</span>~u');
     }
+
+    foreach (['Clientes', 'Tarifas', 'Usuários'] as $label) {
+        expect($html)->toMatch('~class="menu-item"[^>]*>\s*'.$label.'\s*<~u');
+    }
+
+    expect($html)->toMatch('~href="[^"]*/locacoes/nova"[^>]*>\s*Nova reserva~');
 });
 
 test('tarifas e usuários só aparecem no menu do gerente', function (): void {
@@ -60,6 +63,13 @@ test('a área aberta fica marcada no menu', function (): void {
 
     expect(mb_substr_count($html, 'aria-current="page"'))->toBe(1)
         ->and($html)->toMatch('~aria-current="page"[^>]*>\s*Nova reserva~');
+});
+
+test('o contador escolhido fica marcado', function (): void {
+    $html = (string) $this->actingAs(User::factory()->create())->get('/hoje?lista=overdue')->assertOk()->getContent();
+
+    expect(mb_substr_count($html, 'aria-current="page"'))->toBe(1)
+        ->and($html)->toMatch('~lista=overdue"[^>]*aria-current="page"~');
 });
 
 test('página de erro usa o mesmo leiaute, em português', function (): void {

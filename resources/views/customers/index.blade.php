@@ -1,3 +1,3 @@
-<x-layout title="Clientes" layout="sidebar">
+<x-layout title="Clientes" layout="counter">
     <livewire:customers.index />
 </x-layout>

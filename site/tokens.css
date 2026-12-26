@@ -88,6 +88,13 @@
     color-scheme: dark;
 }
 
+/* Aparelho de toque e janela pequena: botão e campo com 44 px. */
+@media (pointer: coarse), (max-width: 1023.98px) {
+    :root {
+        --control-height: var(--touch-target);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     :root {
         --dur-fast: 0ms;

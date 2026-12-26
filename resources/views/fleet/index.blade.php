@@ -1,3 +1,3 @@
-<x-layout title="Frota" layout="sidebar">
+<x-layout title="Frota" layout="counter">
     <livewire:fleet.index />
 </x-layout>

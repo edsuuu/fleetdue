@@ -13,8 +13,10 @@ use App\Models\Rental;
 use App\Models\Vehicle;
 use App\Services\VehicleSchedule;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Reactive;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -29,13 +31,29 @@ final class Timeline extends Component
     #[Locked]
     public int $perPage = 20;
 
+    /** @var list<int>|null nulo é a frota inteira */
+    #[Reactive]
+    public ?array $vehicleIds = null;
+
+    #[Locked]
+    public string $table = 'folded'; // 'folded', 'none' ou 'only'
+
+    public function updatedVehicleIds(): void
+    {
+        $this->resetPage();
+    }
+
     public function render(VehicleSchedule $schedule): View
     {
         $days = config()->integer('fleetdue.timeline_days');
         $start = CarbonImmutable::today();
         $window = new Period($start, $start->addDays($days));
 
-        $vehicles = $this->paginateInRange($schedule->fleet($window)->orderBy('brand')->orderBy('model')->orderBy('plate'), $this->perPage);
+        $fleet = $schedule->fleet($window)
+            ->unless(is_null($this->vehicleIds), fn (Builder $query): Builder => $query->whereKey($this->vehicleIds))
+            ->orderBy('brand')->orderBy('model')->orderBy('plate');
+
+        $vehicles = $this->paginateInRange($fleet, $this->perPage);
         $occupations = $schedule->occupations($vehicles->getCollection()->modelKeys(), $window);
 
         return view('livewire.availability.timeline', [

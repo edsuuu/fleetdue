@@ -1,3 +1,3 @@
-<x-layout title="Perfil" layout="sidebar">
+<x-layout title="Perfil" layout="counter">
     <livewire:settings.profile />
 </x-layout>

@@ -1,3 +1,3 @@
-<x-layout title="Manutenções" layout="sidebar">
+<x-layout title="Manutenções" layout="counter">
     <livewire:maintenances.index />
 </x-layout>

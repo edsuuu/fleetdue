@@ -24,12 +24,10 @@
     .box { display: inline-grid; place-items: center; background: var(--color-reserved-bg); color: var(--color-reserved); font-size: var(--size-xs); }
     pre { margin: var(--space-3) 0 0; padding: var(--space-3); overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--round-control); background: var(--color-surface); font-family: var(--font-mono); font-size: var(--size-xs); }
     details { margin-top: var(--space-3); }
-    summary { padding-block: var(--space-1); cursor: pointer; font-weight: 500; }
+    summary { padding-block: var(--space-3); cursor: pointer; font-weight: 500; }
     .demo-move { display: inline-block; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-field-border); border-radius: var(--round-control); background: var(--color-surface); }
     .demo-move.play { animation: rise var(--dur) var(--ease); }
     .demo-move.play.slow { animation-duration: var(--dur-fast); }
-    .sidebar-demo .sidebar { position: static; height: auto; visibility: visible; translate: none; width: 100%; max-width: 16rem; border: 1px solid var(--color-line); border-radius: var(--round-card); box-shadow: none; }
-    .sidebar-demo .sidebar-close { display: none; }
     .static-toasts .toasts { position: static; width: auto; }
 </style>
 </head>
@@ -305,22 +303,27 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
     </section>
 
     <section aria-labelledby="h-menu">
-        <h2 id="h-menu">Menu lateral</h2>
-        <div class="sidebar-demo">
-            <div class="sidebar">
-                <div class="sidebar-head">
-                    <span class="brand">
-                        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" style="fill: var(--color-plate-band)"/><rect x="7" y="5" width="4" height="22" rx="1" style="fill: var(--color-signal)"/><rect x="13" y="7" width="13" height="6" rx="1" style="fill: var(--color-plate-face)"/><rect x="13" y="16" width="8" height="6" rx="1" style="fill: var(--color-plate-face)"/></svg>
-                        fleetdue
-                    </span>
-                </div>
-                <nav aria-label="Menu de exemplo">
-                    <div><p class="nav-title">Balcão</p><ul class="nav-group"><li><a class="nav-item" href="#h-menu">Hoje</a></li><li><a class="nav-item" href="#h-menu" aria-current="page">Locações</a></li><li><a class="nav-item" href="#h-menu">Clientes</a></li></ul></div>
-                    <div><p class="nav-title">Pátio</p><ul class="nav-group"><li><a class="nav-item" href="#h-menu">Frota</a></li><li><a class="nav-item" href="#h-menu">Manutenções</a></li></ul></div>
-                </nav>
-            </div>
+        <h2 id="h-menu">Faixa do balcão</h2>
+        <div class="counter">
+            <span class="brand">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" style="fill: var(--color-plate-band)"/><rect x="7" y="5" width="4" height="22" rx="1" style="fill: var(--color-signal)"/><rect x="13" y="7" width="13" height="6" rx="1" style="fill: var(--color-plate-face)"/><rect x="13" y="16" width="8" height="6" rx="1" style="fill: var(--color-plate-face)"/></svg>
+                <span class="truncate-text">fleetdue</span>
+            </span>
+            <nav class="counter-board" aria-label="Balcão, exemplo">
+                <ul class="counter-items">
+                    <li><a class="counter-item" href="#h-menu"><strong class="counter-number">1</strong><span>Retiradas</span></a></li>
+                    <li><a class="counter-item" href="#h-menu"><strong class="counter-number">1</strong><span>Devoluções</span></a></li>
+                    <li><a class="counter-item is-attention" href="#h-menu"><strong class="counter-number">1</strong><span>Atrasadas</span></a></li>
+                    <li><a class="counter-item" href="#h-menu"><strong class="counter-number">0</strong><span>Não retiradas</span></a></li>
+                    <li><a class="counter-item" href="#h-menu" aria-current="page"><strong class="counter-number">2</strong><span>Oficina</span></a></li>
+                    <li><a class="counter-item is-attention" href="#h-menu"><strong class="counter-number">2</strong><span>Revisões</span></a></li>
+                    <li><a class="counter-item" href="#h-menu"><strong class="counter-number">3</strong><span>Multas</span></a></li>
+                </ul>
+            </nav>
+            <div class="counter-actions"><a class="btn counter-new" href="#h-menu">Nova reserva</a><button type="button" class="btn menu-trigger">Cadastros</button></div>
         </div>
-        <p class="soft">Um item só aparece quando a rota existe; Tarifas e Usuários, só para o gerente. Abaixo de 1024 px o menu vira gaveta.</p>
+        <p class="soft">É o menu do sistema. Cada contador filtra a linha do tempo e abre a lista dele; amarelo é o que pede atenção, branco é o escolhido. Clientes, Tarifas e Usuários ficam em Cadastros, os dois últimos só para o gerente.</p>
+<details><summary>Código Blade</summary><pre>&lt;x-layout title="Hoje" layout="counter"&gt;...&lt;/x-layout&gt;</pre></details>
     </section>
 
     <section aria-labelledby="h-quadro">

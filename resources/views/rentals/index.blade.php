@@ -1,3 +1,3 @@
-<x-layout title="Locações" layout="sidebar">
+<x-layout title="Locações" layout="counter">
     <livewire:rentals.index />
 </x-layout>

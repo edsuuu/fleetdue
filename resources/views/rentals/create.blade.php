@@ -1,3 +1,3 @@
-<x-layout title="Nova reserva" layout="sidebar">
+<x-layout title="Nova reserva" layout="counter">
     <livewire:rentals.create />
 </x-layout>
