@@ -267,7 +267,6 @@ Ver `docs/objetivo.md`.
 
 ## Depende do dono
 
-- Publicar em `edsuuu/fleetdue`, ligar o GitHub Pages e o relato privado de vulnerabilidade.
 - Nome definitivo do produto.
 - Revisão jurídica do contrato e da cláusula de privacidade.
 - Dados reais da locadora e do encarregado para o contrato.

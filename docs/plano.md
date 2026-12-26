@@ -284,4 +284,4 @@ Testes inteiros, documentos, fotos novas e revisão das telas por quem não escr
 - Firefox e WebKit desenham a régua de jeito diferente (`::-moz-range-*`, `::-webkit-slider-*`). As regras já existem para a página e são reaproveitadas.
 - A faixa com sete contadores, botão e menu não cabe numa linha em 1024 px. Lá ela quebra em duas: marca, botão e menu em cima; contadores embaixo.
 - Overpass é mais larga que Archivo. Textos que cabiam por pouco em 320 e 1280 px podem quebrar; a medida do teste acusa.
-- O job `midia` precisa de `ffmpeg` no runner. Não testado.
+- O job `midia` precisa de `ffmpeg` no runner. Passou na execução [51906299972](https://github.com/edsuuu/fleetdue/actions/runs/51906299972).

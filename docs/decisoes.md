@@ -1,5 +1,7 @@
 # fleetdue: decisões tomadas sem consulta
 
+> **Nota de 26/12/2026.** Cada entrada vale para a data dela. O que elas dizem não ter rodado por falta de publicação já rodou: o CI ([51915946046](https://github.com/edsuuu/fleetdue/actions/runs/51915946046)) e a página ([51915946068](https://github.com/edsuuu/fleetdue/actions/runs/51915946068)). O estado atual está em [validacao.md](validacao.md).
+
 Registro do planejamento de 22/12/2026. Motivos técnicos estão em `arquitetura.md`.
 
 ## Produto
@@ -388,8 +390,8 @@ Não testados: axe-core nestas telas, celular físico, câmera real, Safari, Fir
 
 ### Depende do dono
 
-- Publicar em `edsuuu/fleetdue`, ligar o GitHub Pages (origem "GitHub Actions") e o relato privado de vulnerabilidade. Sem este último, o contato de `SECURITY.md` e `CODE_OF_CONDUCT.md` não existe.
-- **Não enviar esta `main`.** O histórico dela tem caminhos de máquina em versões antigas de `docs/plano.md` e `docs/arquitetura.md` e não foi reescrito, porque isso depende do dono. O que vai ao ar é uma cópia com um commit só:
+- **Feito:** publicar em `edsuuu/fleetdue`, ligar o GitHub Pages (origem "GitHub Actions") e o relato privado de vulnerabilidade. O CI ([51915946046](https://github.com/edsuuu/fleetdue/actions/runs/51915946046)) e a página ([51915946068](https://github.com/edsuuu/fleetdue/actions/runs/51915946068)) passam. Sem o relato privado, o contato de `SECURITY.md` e `CODE_OF_CONDUCT.md` não existe.
+- **Não enviar a `main` antiga**, que ficou só no computador de trabalho; o histórico publicado não tem caminho de máquina. O dela tem caminhos de máquina em versões antigas de `docs/plano.md` e `docs/arquitetura.md` e não foi reescrito, porque isso depende do dono. O que vai ao ar é uma cópia com um commit só:
 
   ```bash
   bash bin/preparar-publicacao.sh ../fleetdue-publicar

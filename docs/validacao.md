@@ -78,6 +78,8 @@ Conferido em 26/12/2026, na branch `work/design`. Pedido: cada projeto com desen
 | 5. Fecho | `63c78e2` | [51908937536](https://github.com/edsuuu/fleetdue/actions/runs/51908937536) | `550 passed (5606 assertions)` | `243 passed (15.5m)` |
 | 5. Última execução | `b4c8fa5` | [51913162378](https://github.com/edsuuu/fleetdue/actions/runs/51913162378) | `550 passed (5606 assertions)` | `243 passed (19.4m)` |
 
+`work/design` entrou na `main` no commit `c3b8432`, com o mesmo resultado no CI ([51915946046](https://github.com/edsuuu/fleetdue/actions/runs/51915946046)), e a página nova foi publicada ([51915946068](https://github.com/edsuuu/fleetdue/actions/runs/51915946068)).
+
 Depois de `63c78e2` nenhuma tela mudou: só `docs/` e os testes. Duas execuções da etapa 5 reprovaram. A [51906748505](https://github.com/edsuuu/fleetdue/actions/runs/51906748505) reprovou em 3 de 243: o espaço novo entre "A partir de" e "Diária (R$)" cortava o valor em 320 px, nos três motores. O campo voltou à largura que tinha. A [51911169074](https://github.com/edsuuu/fleetdue/actions/runs/51911169074), só com documentos novos, reprovou em 1 de 243, no Firefox: a placa sorteada `FIM8C75` também atendia pela busca do campo "Fim". Era defeito do teste, que agora procura o nome exato. O roteiro passou com essa correção na execução [51913161605](https://github.com/edsuuu/fleetdue/actions/runs/51913161605).
 
 | O que mais rodou na etapa 5 | Resultado |
@@ -120,7 +122,6 @@ Também corrigidos: botão "Buscar" fora da linha quando um campo mostra erro; t
 
 ### Depende do dono
 
-- Juntar `work/design` na `main`. A página do projeto sai da `main`, então juntar também publica a página nova.
 - Dizer se ficam os sete contadores. A ficha de desenho falava em cinco; os sete já existiam.
 
 ## Fora do E2E
@@ -145,7 +146,7 @@ Conferido no navegador com o servidor do README, na porta 4201, por um roteiro q
 
 | Nº | Critério | Estado | Comando | Saída observada |
 |---|---|---|---|---|
-| 1 | Clone limpo mais os três comandos do README chegam à tela "Hoje"; o README explica celular e produção | passou | `composer setup`, `db:seed --class=DemoSeeder`, `fleetdue:servir` num clone local; `bin/conferir-repo.sh`; `php artisan test tests/Feature/Setup/ServeLimitsTest.php` | setup e seed com código 0, login chegou em `/hoje`; 3 testes. Servidor usado nas portas 4200, 4201 e 4203, não na 8000. Clone do GitHub não testado (repositório não publicado) |
+| 1 | Clone limpo mais os três comandos do README chegam à tela "Hoje"; o README explica celular e produção | passou | `composer setup`, `db:seed --class=DemoSeeder`, `fleetdue:servir` num clone local; `bin/conferir-repo.sh`; `php artisan test tests/Feature/Setup/ServeLimitsTest.php` | setup e seed com código 0, login chegou em `/hoje`; 3 testes. Servidor usado nas portas 4200, 4201 e 4203, não na 8000. O clone do GitHub funcionou sem credencial em 26/12/2026, no commit `c3b8432`; os três comandos não foram refeitos a partir dele |
 | 2 | Nenhum caminho grava duas locações sobrepostas no mesmo veículo | passou | `php artisan test tests/Feature/Scheduling` | 41 testes, com 8 processos e 1 vencedor. E2E: segunda reserva recusada; ao fim de `regras.spec.js`, 0 sobreposições no banco |
 | 3 | Período semiaberto: uma começa no minuto em que a outra termina | passou | `php artisan test tests/Feature/Scheduling/NoOverlapTest.php` | 20 testes |
 | 4 | Manutenção ocupa a agenda como uma locação | passou | `php artisan test tests/Feature/Scheduling tests/Feature/Maintenance`; `npm run e2e` | 41 + 28 testes. E2E: manutenção sobre reserva recusada; em data livre, carro fora da busca |
@@ -171,8 +172,8 @@ Conferido no navegador com o servidor do README, na porta 4201, por um roteiro q
 | 24 | Visitante só vê o login; atendente não abre o que é do gerente | passou | `php artisan test tests/Feature/Rates/AccessTest.php tests/Feature/Users/AccessTest.php`; `npm run e2e` | 11 + 18 testes. E2E: 16 rotas vão para `/login`, `/register` 404, atendente recebe 403 em tarifas, usuários e logs |
 | 25 | Teclado com foco visível, AA, movimento reduzido, axe sem grave, retirada e devolução em 375 px | passou | `php artisan test tests/Unit/DesignTokensTest.php`; `npm run e2e` | 28 testes. axe sem `serious` nem `critical` em 20 telas (1440 e 375 px, claro e escuro) e nos estados do roteiro; 0 s de animação com `reduce`; Tab alcança tudo em 6 telas no E2E e em outras 12 à parte, e faz uma reserva |
 | 26 | Nenhuma requisição fora do próprio servidor | passou | `npm run e2e` | cerca de 1.490 requisições em `regras.spec.js` e 246 no roteiro, 0 externas, inclusive no visualizador de logs |
-| 27 | Arquivos de comunidade, CI e comandos do CI passando | passou | `bash bin/conferir-repo.sh` | APROVADO na cópia de publicação (`composer check`: análise, estilo, 524 testes); nesta pasta reprova pelo histórico (D2). CI no GitHub não testado |
-| 28 | `site/index.html` sem build, com prints e vídeo reais, sem link quebrado | passou | `EXIGIR_MIDIA=1 bash bin/conferir-repo.sh`; página aberta por `file://` | 8 imagens e vídeo carregam em 375, 768 e 1440 px, claro e escuro, sem rolagem lateral. Vídeo de 61,6 s, 1280x800, conferido quadro a quadro por amostra. Links para o GitHub não testados (repositório não publicado) |
+| 27 | Arquivos de comunidade, CI e comandos do CI passando | passou | `bash bin/conferir-repo.sh` | APROVADO na cópia de publicação (`composer check`: análise, estilo, 524 testes); nesta pasta reprova pelo histórico (D2). CI no GitHub: [51915946046](https://github.com/edsuuu/fleetdue/actions/runs/51915946046), com PHP 8.4 e 8.5 |
+| 28 | `site/index.html` sem build, com prints e vídeo reais, sem link quebrado | passou | `EXIGIR_MIDIA=1 bash bin/conferir-repo.sh`; página aberta por `file://` | 8 imagens e vídeo carregam em 375, 768 e 1440 px, claro e escuro, sem rolagem lateral. Vídeo de 61,6 s, 1280x800, conferido quadro a quadro por amostra. Os links da página para o GitHub respondem 200, conferidos em 26/12/2026 |
 
 ## Defeitos corrigidos depois da conferência
 
@@ -200,4 +201,4 @@ A página usava `notice-error`, classe que não existe; agora usa `notice-danger
 - Safari de verdade (o teste usa o motor WebKit do Playwright), leitor de tela, zoom de 200% e impressão em papel.
 - Windows. No Linux e no PHP 8.5, só o que o CI roda: `composer check` e `telas`.
 - Produção: PHP-FPM, proxy HTTPS, `TRUSTED_PROXIES` e domínio real.
-- Clone pela URL do GitHub.
+- Os três comandos do README a partir do clone do GitHub. O clone em si funciona.
