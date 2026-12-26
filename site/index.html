@@ -21,38 +21,34 @@
 
 <header class="topo">
     <span class="sign"><span>fleet</span><span class="sign-due">due</span></span>
-    <nav aria-label="Página">
-        <a class="link" href="#telas">Telas</a>
-        <a class="link" href="#instalar">Instalar</a>
-        <a class="link" href="https://github.com/edsuuu/fleetdue">Código</a>
+    <div class="topo-texto">
+        <h1 id="h-abre">Todo carro tem hora de voltar</h1>
+        <p>Sistema de código aberto para locadora de veículos pequena, da reserva à devolução.</p>
+    </div>
+    <nav class="guide" aria-label="Página">
+        <a class="guide-item" href="#telas">Telas</a>
+        <a class="guide-item" href="#instalar">Instalar</a>
+        <a class="guide-item" href="https://github.com/edsuuu/fleetdue">Código</a>
     </nav>
 </header>
 
 <main id="conteudo" tabindex="-1">
-    <section class="abre" aria-labelledby="h-abre">
-        <h1 id="h-abre">Todo carro tem <em>hora de voltar</em></h1>
-        <p class="chamada">Sistema de código aberto para locadora de veículos pequena, da reserva à devolução. <span data-com-script hidden>Arraste a hora e veja o que sai, o que volta e o que atrasa.</span></p>
-
-        <div class="frota" id="frota">
-            <div class="board" role="group" aria-label="Resumo do dia no exemplo">
-                <p class="board-item proxima"><strong class="board-count" data-conta="hora">qua 06/01 16:00</strong><span>Próxima devolução: <span data-conta="carro">Hyundai HB20</span></span></p>
-                <p class="board-item"><strong class="board-count" data-conta="saem">1</strong><span>Retiradas hoje</span></p>
-                <p class="board-item"><strong class="board-count" data-conta="voltam">1</strong><span>Devoluções hoje</span></p>
-                <p class="board-item is-attention"><strong class="board-count" data-conta="atrasadas">1</strong><span>Atrasadas</span></p>
-                <p class="board-item"><strong class="board-count" data-conta="oficina">0</strong><span>Em manutenção</span></p>
-            </div>
-
-            <div class="timeline" style="--hours: 336; --days: 14; --at: 58" role="group" aria-label="Exemplo de linha do tempo da frota, de 04 a 17 de janeiro">
-                <div class="timeline-row timeline-scrub" data-com-script hidden>
+    <section aria-labelledby="h-abre">
+        <div class="frota" id="frota" style="--hours: 336; --days: 14; --at: 58">
+            <div class="timeline timeline-ruler" data-com-script hidden>
+                <div class="timeline-row timeline-scrub">
                     <div class="timeline-label">
                         <button type="button" class="btn btn-primary btn-icon" id="passar" aria-label="Passar o tempo" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path class="toca" d="M4 2v12l10-6z"/><path class="para" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
-                        <span class="agora"><span class="soft">Agora</span><span class="mono" id="agora">qua 06/01 10:00</span></span>
+                        <span>Agora <span class="mono" id="agora">qua 06/01 10:00</span></span>
                     </div>
                     <input type="range" id="hora" min="0" max="335" value="58" aria-label="Hora do exemplo">
                 </div>
-                <div class="timeline-row timeline-head" aria-hidden="true">
-                    <span class="timeline-label soft">Veículo</span>
-                    <div class="timeline-track">
+            </div>
+
+            <div class="timeline linha" role="region" aria-label="Exemplo de linha do tempo da frota, de 04 a 17 de janeiro" tabindex="0">
+                <div class="timeline-row timeline-head">
+                    <span class="timeline-label"><span class="timeline-car">Frota</span></span>
+                    <div class="timeline-track" aria-hidden="true">
                         <span class="timeline-day"><span class="timeline-weekday">seg</span><span>04</span></span>
                         <span class="timeline-day"><span class="timeline-weekday">ter</span><span>05</span></span>
                         <span class="timeline-day is-today"><span class="timeline-weekday">qua</span><span>06</span></span>
@@ -71,7 +67,7 @@
                 </div>
                 <ul class="timeline-rows">
                     <li class="timeline-row">
-                        <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC1D23</span></span><span class="timeline-name">Fiat Mobi</span></span>
+                        <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC1D23</span></span></span><span class="timeline-name">Fiat Mobi</span></span>
                         <div class="timeline-track">
                             <span class="timeline-now" aria-hidden="true"></span>
                             <span class="timeline-bar status-open" style="grid-column: 11 / 82" data-de="10" data-ate="81"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text"><span>Na rua</span><span class="timeline-who">volta 07/01 09:00</span></span></span>
@@ -80,7 +76,7 @@
                         </div>
                     </li>
                     <li class="timeline-row">
-                        <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">DEF4G56</span></span><span class="timeline-name">Jeep Compass</span></span>
+                        <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">DEF4G56</span></span></span><span class="timeline-name">Jeep Compass</span></span>
                         <div class="timeline-track duas-faixas">
                             <span class="timeline-now" aria-hidden="true"></span>
                             <span class="timeline-bar status-late" style="grid-column: 10 / 337" data-de="9" data-ate="42" data-voltou="105"><span class="timeline-code" aria-hidden="true">A</span><span class="timeline-text"><span>Atrasada</span><span class="timeline-who">era para 05/01 18:00</span></span></span>
@@ -89,7 +85,7 @@
                         </div>
                     </li>
                     <li class="timeline-row">
-                        <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">GHI7J89</span></span><span class="timeline-name">Hyundai HB20</span></span>
+                        <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">GHI7J89</span></span></span><span class="timeline-name">Hyundai HB20</span></span>
                         <div class="timeline-track">
                             <span class="timeline-now" aria-hidden="true"></span>
                             <span class="timeline-bar status-open" style="grid-column: 34 / 65" data-de="33" data-ate="64"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text"><span>Na rua</span><span class="timeline-who">volta 06/01 16:00</span></span></span>
@@ -98,7 +94,7 @@
                         </div>
                     </li>
                     <li class="timeline-row">
-                        <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">JKL0M12</span></span><span class="timeline-name">VW T-Cross</span></span>
+                        <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">JKL0M12</span></span></span><span class="timeline-name">VW T-Cross</span></span>
                         <div class="timeline-track">
                             <span class="timeline-now" aria-hidden="true"></span>
                             <span class="timeline-bar status-reserved" style="grid-column: 63 / 155" data-de="62" data-ate="154"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Reservada</span><span class="timeline-who">sai 06/01 14:00</span></span></span>
@@ -106,7 +102,7 @@
                         </div>
                     </li>
                     <li class="timeline-row">
-                        <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">MNO3P45</span></span><span class="timeline-name">Toyota Corolla</span></span>
+                        <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">MNO3P45</span></span></span><span class="timeline-name">Toyota Corolla</span></span>
                         <div class="timeline-track">
                             <span class="timeline-now" aria-hidden="true"></span>
                             <span class="timeline-bar status-closed" style="grid-column: 15 / 57" data-de="14" data-ate="56" data-oficina><span class="timeline-code" aria-hidden="true">E</span><span class="timeline-text"><span>Encerrada</span><span class="timeline-who">oficina</span></span></span>
@@ -115,7 +111,7 @@
                         </div>
                     </li>
                     <li class="timeline-row">
-                        <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">QRS6T78</span></span><span class="timeline-name">Renault Kwid</span></span>
+                        <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">QRS6T78</span></span></span><span class="timeline-name">Renault Kwid</span></span>
                         <div class="timeline-track">
                             <span class="timeline-now" aria-hidden="true"></span>
                             <span class="timeline-bar status-closed" style="grid-column: 15 / 39" data-de="14" data-ate="38"><span class="timeline-code" aria-hidden="true">E</span><span class="timeline-text"><span>Encerrada</span><span class="timeline-who">voltou 05/01 14:00</span></span></span>
@@ -124,6 +120,9 @@
                         </div>
                     </li>
                 </ul>
+            </div>
+
+            <div class="timeline-foot">
                 <ul class="timeline-legend" aria-label="Legenda">
                     <li><span class="status status-reserved">R: Reservada</span></li>
                     <li><span class="status status-open">N: Na rua</span></li>
@@ -132,32 +131,43 @@
                     <li><span class="status status-closed">E: Encerrada</span></li>
                     <li class="soft"><span class="timeline-now-key" aria-hidden="true"></span>agora</li>
                 </ul>
+                <p class="soft" data-com-script hidden>Arraste a hora e veja o que sai, o que volta e o que atrasa.</p>
+            </div>
+
+            <div class="board" role="group" aria-label="Resumo do dia no exemplo">
+                <p class="board-item proxima"><strong class="board-count" data-conta="hora">qua 06/01 16:00</strong><span>Próxima devolução: <span data-conta="carro">Hyundai HB20</span></span></p>
+                <p class="board-item"><strong class="board-count" data-conta="saem">1</strong><span>Retiradas hoje</span></p>
+                <p class="board-item"><strong class="board-count" data-conta="voltam">1</strong><span>Devoluções hoje</span></p>
+                <p class="board-item is-attention"><strong class="board-count" data-conta="atrasadas">1</strong><span>Atrasadas</span></p>
+                <p class="board-item"><strong class="board-count" data-conta="oficina">0</strong><span>Em manutenção</span></p>
             </div>
         </div>
-    </section>
-
-    <section class="pedido-duplo" aria-labelledby="h-duplo">
-        <h2 id="h-duplo">Dois clientes, um carro</h2>
-        <p class="chamada">O banco recusa duas ocupações do mesmo carro no mesmo horário, mesmo com dois atendentes salvando juntos. Escolha um pedido:</p>
 
         <div class="quadro">
-            <fieldset class="pedidos">
-                <legend>Novo pedido no balcão</legend>
-                <label><input type="radio" name="pedido" id="p-cruza" checked> Mobi, de 08 a 10</label>
-                <label><input type="radio" name="pedido" id="p-encosta"> Mobi, de 11 a 13</label>
-                <label><input type="radio" name="pedido" id="p-atraso"> Compass, de 15 a 17</label>
-            </fieldset>
-
-            <div class="respostas" aria-live="polite">
-                <p class="notice notice-danger r-cruza"><strong>Recusado.</strong> Veículo indisponível: ocupado por locação nº 12 de 07/01/2027 09:00 a 11/01/2027 09:00.</p>
-                <p class="notice notice-success r-encosta"><strong>Reservado.</strong> Um carro pode sair às 09:00 do mesmo dia em que o anterior volta às 09:00.</p>
-                <p class="notice notice-danger r-atraso"><strong>Recusado.</strong> Veículo indisponível: carro ainda não voltou (locação nº 9, prevista para 05/01/2027 18:00). Nem para daqui a dez dias.</p>
+            <div class="corpo">
+                <div>
+                    <h2 id="h-duplo">Dois clientes, um carro</h2>
+                    <p>O banco recusa duas ocupações do mesmo carro no mesmo horário, mesmo com dois atendentes salvando juntos. Escolha um pedido:</p>
+                </div>
+                <div>
+                    <fieldset class="pedidos">
+                        <legend>Novo pedido no balcão</legend>
+                        <label><input type="radio" name="pedido" id="p-cruza" checked> Mobi, de 08 a 10</label>
+                        <label><input type="radio" name="pedido" id="p-encosta"> Mobi, de 11 a 13</label>
+                        <label><input type="radio" name="pedido" id="p-atraso"> Compass, de 15 a 17</label>
+                    </fieldset>
+                    <div class="respostas" aria-live="polite">
+                        <p class="notice notice-danger r-cruza"><strong>Recusado.</strong> Veículo indisponível: ocupado por locação nº 12 de 07/01/2027 09:00 a 11/01/2027 09:00.</p>
+                        <p class="notice notice-success r-encosta"><strong>Reservado.</strong> Um carro pode sair às 09:00 do mesmo dia em que o anterior volta às 09:00.</p>
+                        <p class="notice notice-danger r-atraso"><strong>Recusado.</strong> Veículo indisponível: carro ainda não voltou (locação nº 9, prevista para 05/01/2027 18:00). Nem para daqui a dez dias.</p>
+                    </div>
+                </div>
             </div>
 
-            <div class="timeline" style="--hours: 336; --days: 14; --at: 58" role="group" aria-label="Exemplo de pedido na linha do tempo, de 04 a 17 de janeiro">
-                <div class="timeline-row timeline-head" aria-hidden="true">
+            <div class="timeline linha" style="--hours: 336; --days: 14; --at: 58" role="group" aria-label="Exemplo de pedido na linha do tempo, de 04 a 17 de janeiro">
+                <div class="timeline-row timeline-head">
                     <span class="timeline-label soft">Veículo</span>
-                    <div class="timeline-track">
+                    <div class="timeline-track" aria-hidden="true">
                         <span class="timeline-day"><span class="timeline-weekday">seg</span><span>04</span></span>
                         <span class="timeline-day"><span class="timeline-weekday">ter</span><span>05</span></span>
                         <span class="timeline-day is-today"><span class="timeline-weekday">qua</span><span>06</span></span>
@@ -176,7 +186,7 @@
                 </div>
                 <ul class="timeline-rows">
                     <li class="timeline-row">
-                        <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC1D23</span></span><span class="timeline-name">Fiat Mobi</span></span>
+                        <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC1D23</span></span></span><span class="timeline-name">Fiat Mobi</span></span>
                         <div class="timeline-track">
                             <span class="timeline-now" aria-hidden="true"></span>
                             <span class="timeline-bar status-reserved" style="grid-column: 82 / 178"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Reservada</span><span class="timeline-who">07 a 11</span></span></span>
@@ -185,7 +195,7 @@
                         </div>
                     </li>
                     <li class="timeline-row">
-                        <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">DEF4G56</span></span><span class="timeline-name">Jeep Compass</span></span>
+                        <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">DEF4G56</span></span></span><span class="timeline-name">Jeep Compass</span></span>
                         <div class="timeline-track">
                             <span class="timeline-now" aria-hidden="true"></span>
                             <span class="timeline-bar status-late" style="grid-column: 10 / 337"><span class="timeline-code" aria-hidden="true">A</span><span class="timeline-text"><span>Atrasada</span><span class="timeline-who">era para voltar em 05</span></span></span>
@@ -195,85 +205,161 @@
                 </ul>
             </div>
         </div>
-    </section>
 
-    <section class="telas" id="telas" aria-labelledby="h-telas">
-        <h2 id="h-telas">Do balcão ao pátio</h2>
-        <ol>
-            <li class="larga">
-                <h3>O dia</h3>
+        <div class="corpo" id="telas">
+            <div class="notas">
+                <h2>O dia no balcão</h2>
                 <p>Retiradas, devoluções, atrasos, oficina, revisões e multas pendentes.</p>
-                <a href="midia/01-hoje.png"><img src="midia/01-hoje.png" width="2560" height="1600" alt="Tela Hoje, com os números do dia e a linha do tempo da frota" loading="lazy" onerror="this.parentNode.hidden=true"></a>
-            </li>
-            <li class="maior">
                 <h3>Quem está livre</h3>
                 <p>Carros disponíveis no período inteiro, com o valor estimado.</p>
-                <a href="midia/02-disponibilidade.png"><img src="midia/02-disponibilidade.png" width="2560" height="1600" alt="Busca de disponibilidade por período e categoria" loading="lazy" onerror="this.parentNode.hidden=true"></a>
-            </li>
-            <li class="menor">
                 <h3>Reserva</h3>
                 <p>O preço combinado fica copiado na locação, mesmo que a tarifa mude.</p>
-                <a href="midia/03-reserva.png"><img src="midia/03-reserva.png" width="2560" height="1600" alt="Ficha de uma reserva" loading="lazy" onerror="this.parentNode.hidden=true"></a>
-            </li>
-            <li class="menor">
+            </div>
+            <figure>
+                <video controls preload="metadata" playsinline poster="midia/01-hoje.png" aria-label="Vídeo do sistema, da reserva à devolução">
+                    <source src="midia/roteiro.mp4" type="video/mp4" onerror="this.closest('figure').hidden=true">
+                </video>
+                <figcaption class="soft">Da reserva à devolução, gravado no sistema rodando com dados inventados.</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section aria-labelledby="h-retirada">
+        <div class="timeline linha" style="--hours: 336; --days: 14; --at: 62">
+            <div class="timeline-row timeline-head">
+                <h2 class="timeline-label" id="h-retirada">Retirada</h2>
+                <div class="timeline-track" aria-hidden="true">
+                    <span class="timeline-day"><span class="timeline-weekday">seg</span><span>04</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">ter</span><span>05</span></span>
+                    <span class="timeline-day is-today"><span class="timeline-weekday">qua</span><span>06</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qui</span><span>07</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">sex</span><span>08</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">sáb</span><span>09</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">dom</span><span>10</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">seg</span><span>11</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">ter</span><span>12</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qua</span><span>13</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qui</span><span>14</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">sex</span><span>15</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">sáb</span><span>16</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">dom</span><span>17</span></span>
+                </div>
+            </div>
+            <div class="timeline-rows" role="group" aria-label="VW T-Cross no exemplo: na rua, volta 10/01 10:00">
+                <div class="timeline-row">
+                    <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">JKL0M12</span></span></span><span class="timeline-name">VW T-Cross</span></span>
+                    <div class="timeline-track">
+                        <span class="timeline-now" aria-hidden="true"></span>
+                        <span class="timeline-bar status-open" style="grid-column: 63 / 155"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text"><span>Na rua</span><span class="timeline-who">volta 10/01 10:00</span></span></span>
+                        <span class="timeline-bar status-reserved" style="grid-column: 203 / 275"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Reservada</span><span class="timeline-who">sai 12/01 10:00</span></span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="corpo">
+            <div class="notas">
                 <h3>Vistoria no celular</h3>
                 <p>Quilometragem, combustível, itens e fotos, sem a localização do GPS.</p>
                 <a href="midia/04-vistoria.png"><img class="celular" src="midia/04-vistoria.png" width="750" height="1624" alt="Vistoria de retirada numa tela de celular" loading="lazy" onerror="this.parentNode.hidden=true"></a>
-            </li>
-            <li class="maior">
+            </div>
+            <div class="notas">
                 <h3>Contrato</h3>
                 <p>Dados, vistoria com fotos e condições, para imprimir em A4, rubricar e assinar.</p>
                 <a href="midia/05-contrato.png"><img src="midia/05-contrato.png" width="2560" height="1600" alt="Contrato de locação pronto para imprimir" loading="lazy" onerror="this.parentNode.hidden=true"></a>
-            </li>
-            <li class="larga">
-                <h3>Devolução</h3>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="h-devolucao">
+        <div class="timeline linha" style="--hours: 336; --days: 14; --at: 104">
+            <div class="timeline-row timeline-head">
+                <h2 class="timeline-label" id="h-devolucao">Devolução com vistoria</h2>
+                <div class="timeline-track" aria-hidden="true">
+                    <span class="timeline-day"><span class="timeline-weekday">seg</span><span>04</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">ter</span><span>05</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qua</span><span>06</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qui</span><span>07</span></span>
+                    <span class="timeline-day is-today"><span class="timeline-weekday">sex</span><span>08</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">sáb</span><span>09</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">dom</span><span>10</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">seg</span><span>11</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">ter</span><span>12</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qua</span><span>13</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qui</span><span>14</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">sex</span><span>15</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">sáb</span><span>16</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">dom</span><span>17</span></span>
+                </div>
+            </div>
+            <div class="timeline-rows" role="group" aria-label="Jeep Compass no exemplo: atrasada, era para 05/01 18:00">
+                <div class="timeline-row">
+                    <span class="timeline-label"><span class="timeline-car"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">DEF4G56</span></span></span><span class="timeline-name">Jeep Compass</span></span>
+                    <div class="timeline-track">
+                        <span class="timeline-now" aria-hidden="true"></span>
+                        <span class="timeline-bar status-late" style="grid-column: 10 / 337"><span class="timeline-code" aria-hidden="true">A</span><span class="timeline-text"><span>Atrasada</span><span class="timeline-who">era para 05/01 18:00</span></span></span>
+                        <span class="timeline-bar status-reserved" style="grid-column: 130 / 202"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Reservada</span><span class="timeline-who">sai 09/01 09:00</span></span></span>
+                        <span class="timeline-bar status-reserved" style="grid-column: 250 / 322"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Reservada</span><span class="timeline-who">sai 14/01 09:00</span></span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="corpo">
+            <div class="notas">
                 <p>Se o atraso alcançou a reserva seguinte, a conta só fecha com essa reserva resolvida.</p>
-                <a href="midia/06-devolucao.png"><img src="midia/06-devolucao.png" width="2560" height="1600" alt="Tela de devolução com a prévia do valor" loading="lazy" onerror="this.parentNode.hidden=true"></a>
-            </li>
-            <li class="menor">
                 <h3>Multa que chega depois</h3>
                 <p>Placa, data e hora apontam o contrato e o cliente.</p>
-                <a href="midia/07-multas.png"><img src="midia/07-multas.png" width="2560" height="1600" alt="Lista de multas ligadas às locações" loading="lazy" onerror="this.parentNode.hidden=true"></a>
-            </li>
-            <li class="maior">
                 <h3>Dados do cliente</h3>
                 <p>CPF mascarado na lista; abrir o dado completo fica registrado.</p>
-                <a href="midia/08-clientes.png"><img src="midia/08-clientes.png" width="2560" height="1600" alt="Lista de clientes com CPF mascarado" loading="lazy" onerror="this.parentNode.hidden=true"></a>
-            </li>
-        </ol>
-        <figure>
-            <video controls preload="metadata" playsinline poster="midia/01-hoje.png" aria-label="Vídeo do sistema, da reserva à devolução">
-                <source src="midia/roteiro.mp4" type="video/mp4" onerror="this.closest('figure').hidden=true">
-            </video>
-            <figcaption class="soft">Da reserva à devolução, gravado no sistema rodando com dados inventados.</figcaption>
-        </figure>
+            </div>
+            <a href="midia/06-devolucao.png"><img src="midia/06-devolucao.png" width="2560" height="1600" alt="Tela de devolução com a prévia do valor" loading="lazy" onerror="this.parentNode.hidden=true"></a>
+        </div>
     </section>
 
-    <section class="conta" aria-labelledby="h-conta">
-        <div>
+    <div class="fecho">
+        <div class="timeline linha" style="--hours: 336; --days: 14" aria-hidden="true">
+            <div class="timeline-row timeline-head">
+                <span class="timeline-label mono">dom 17/01</span>
+                <div class="timeline-track" aria-hidden="true">
+                    <span class="timeline-day"><span class="timeline-weekday">seg</span><span>04</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">ter</span><span>05</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qua</span><span>06</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qui</span><span>07</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">sex</span><span>08</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">sáb</span><span>09</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">dom</span><span>10</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">seg</span><span>11</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">ter</span><span>12</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qua</span><span>13</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">qui</span><span>14</span></span>
+                    <span class="timeline-day"><span class="timeline-weekday">sex</span><span>15</span></span>
+                    <span class="timeline-day is-weekend"><span class="timeline-weekday">sáb</span><span>16</span></span>
+                    <span class="timeline-day is-today"><span class="timeline-weekday">dom</span><span>17</span></span>
+                </div>
+            </div>
+        </div>
+        <section class="notas" aria-labelledby="h-conta">
             <h2 id="h-conta">A conta aparece antes de fechar</h2>
             <p>Devolução com 2 dias e 3 horas, 350 km, três oitavos de tanque a menos e um para-choque riscado. Diária de R$&nbsp;120,00, 100 km por dia, R$&nbsp;1,50 por km excedente e R$&nbsp;40,00 por oitavo.</p>
-        </div>
-        <ul class="receipt card">
-            <li><span class="receipt-what">Diárias<span class="soft">2 × R$ 120,00</span></span><span class="money">R$ 240,00</span></li>
-            <li><span class="receipt-what">Horas extras<span class="soft">3 × R$ 20,00</span></span><span class="money">R$ 60,00</span></li>
-            <li><span class="receipt-what">Quilômetros excedentes<span class="soft">150 × R$ 1,50</span></span><span class="money">R$ 225,00</span></li>
-            <li><span class="receipt-what">Combustível faltante<span class="soft">3 × R$ 40,00</span></span><span class="money">R$ 120,00</span></li>
-            <li><span class="receipt-what">Para-choque riscado<span class="soft">avaria</span></span><span class="money">R$ 150,00</span></li>
-            <li class="receipt-total"><strong>Total</strong><strong class="money">R$ 795,00</strong></li>
-        </ul>
-    </section>
-
-    <section class="instalar" id="instalar" aria-labelledby="h-instalar">
-        <h2 id="h-instalar">No computador da locadora</h2>
-        <p>PHP 8.4, Composer 2 e Node 22. O banco é um arquivo; nada mais para instalar.</p>
-        <pre tabindex="0"><code>git clone https://github.com/edsuuu/fleetdue.git
+            <ul class="receipt">
+                <li><span class="receipt-what">Diárias<span class="soft">2 × R$ 120,00</span></span><span class="money">R$ 240,00</span></li>
+                <li><span class="receipt-what">Horas extras<span class="soft">3 × R$ 20,00</span></span><span class="money">R$ 60,00</span></li>
+                <li><span class="receipt-what">Quilômetros excedentes<span class="soft">150 × R$ 1,50</span></span><span class="money">R$ 225,00</span></li>
+                <li><span class="receipt-what">Combustível faltante<span class="soft">3 × R$ 40,00</span></span><span class="money">R$ 120,00</span></li>
+                <li><span class="receipt-what">Para-choque riscado<span class="soft">avaria</span></span><span class="money">R$ 150,00</span></li>
+                <li class="receipt-total"><strong>Total</strong><strong class="money">R$ 795,00</strong></li>
+            </ul>
+        </section>
+        <section class="notas" id="instalar" aria-labelledby="h-instalar">
+            <h2 id="h-instalar">No computador da locadora</h2>
+            <p>PHP 8.4, Composer 2 e Node 22. O banco é um arquivo; nada mais para instalar.</p>
+            <pre tabindex="0"><code>git clone https://github.com/edsuuu/fleetdue.git
 cd fleetdue
 composer setup
 php artisan db:seed --class=DemoSeeder
 php artisan fleetdue:servir</code></pre>
-        <p><a class="link" href="https://github.com/edsuuu/fleetdue#readme">Passo a passo, celular e produção</a></p>
-    </section>
+            <p><a class="link" href="https://github.com/edsuuu/fleetdue#readme">Passo a passo, celular e produção</a></p>
+        </section>
+    </div>
 </main>
 
 <footer class="rodape">

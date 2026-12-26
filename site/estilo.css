@@ -1,33 +1,55 @@
 /* Só o arranjo da página. Cor, fonte e componentes vêm de tokens.css e components.css, os mesmos do app. */
-body { font-size: var(--size-md); }
-.topo, main > section, .rodape { width: min(100rem, 100% - 2 * clamp(var(--space-4), 3vw, var(--space-7))); margin-inline: auto; }
-.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); }
-.topo nav, .rodape { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
-.topo nav a, .rodape a { display: inline-block; min-width: var(--touch-target); padding-block: var(--space-3); }
-main > section + section { margin-top: clamp(5rem, 10vw, 9rem); }
+body { --pad: var(--space-4); }
+h1, h2, h3, p, figure { margin: 0; }
+h1 { font-size: var(--size-xl); font-weight: 800; }
+h2 { font-size: var(--size-lg); font-weight: 800; }
+h3 { font-size: var(--size-md); }
+p { max-width: 68ch; }
 
-h1 { margin: var(--space-3) 0; font-size: clamp(3rem, 6.7vw, 8rem); line-height: .95; letter-spacing: -.045em; }
-h1 em { font-style: normal; box-shadow: inset 0 -.16em var(--color-signal); }
-h2 { margin: 0 0 var(--space-4); font-size: clamp(2.25rem, 5.5vw, 5rem); line-height: 1; letter-spacing: -.035em; }
-h3 { margin: 0; font-size: var(--size-lg); }
-.chamada { max-width: 68ch; margin: 0 0 var(--space-4); }
+/* O alto: marca, título e placa de orientação na mesma linha. No celular o título desce. */
+.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-2) var(--pad) var(--space-3); background: var(--color-surface); }
+.topo-texto { flex-basis: 100%; order: 1; }
+.topo .guide-item { padding-inline: var(--space-2); }
 
-/* A frota: o quadro azul do dia e a linha do tempo são uma placa só. */
-.frota .board { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-radius: var(--round-card) var(--round-card) 0 0; }
-.frota .board-item { margin: 0; padding-block: var(--space-2); }
-.frota .proxima { grid-column: 1 / -1; }
-.frota .proxima .board-count { font-size: min(var(--size-xl), 7.5vw); white-space: nowrap; }
-.frota .timeline { border-top: 0; border-radius: 0 0 var(--round-card) var(--round-card); }
-.frota .timeline-bar { transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+@media (min-width: 1024px) {
+    .topo { flex-wrap: nowrap; }
+    .topo-texto { flex: 1; order: 0; }
+    .topo .sign { font-size: var(--size-xl); }
+    .topo .guide { flex: none; }
+    .topo .guide-item { padding-inline: var(--space-4); }
+}
+
+/* A linha do tempo não tem caixa: vai de borda a borda e abre cada seção com o dia dela em azul.
+   O texto e as fotos seguem as colunas da linha: carro à esquerda, dias à direita. */
+main:focus { outline: none; }
+main > *, .quadro { container-type: inline-size; }
+main > * + * { margin-top: var(--space-7); }
+.linha { --row-pad: 2px; border-width: var(--stroke) 0; border-radius: 0; }
+.linha h2.timeline-label, .fecho .timeline-label { display: flex; }
+.corpo { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-4) var(--space-3); padding: var(--space-5) var(--pad); }
+.notas { display: grid; align-content: start; gap: var(--space-1); }
+.notas > * + h3, .notas > a { margin-top: var(--space-3); }
+
+@container (min-width: 48rem) {
+    .linha .timeline-row { grid-template-columns: clamp(15rem, 24cqi, 26rem) minmax(0, 1fr); padding-right: 0; padding-left: var(--pad); }
+    .corpo { grid-template-columns: clamp(15rem, 24cqi, 26rem) minmax(0, 1fr); }
+    .corpo > :first-child { padding-right: var(--space-4); }
+}
+
+/* O exemplo que anda. Os contadores são a faixa azul embaixo da frota. */
+.frota { background: var(--color-surface); }
+.frota .timeline-scrub .timeline-label { flex-wrap: nowrap; }
 .frota .duas-faixas { grid-template-rows: repeat(2, 2rem); }
+.frota .board { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-radius: 0; }
+.frota .board-item { padding: var(--space-2) var(--space-3); }
+.frota .board-count { font-size: var(--size-lg); }
+.frota .proxima { grid-column: 1 / -1; }
+.frota [hidden], .btn[aria-pressed='true'] .toca, .btn[aria-pressed='false'] .para { display: none; }
 /* Só a barra estica, na hora em que o carro passa do combinado. A etiqueta da legenda não se mexe. */
 .frota.anda .timeline-bar.status-late { animation: estica .5s var(--ease); }
-.frota .agora { display: grid; font-size: var(--size-md); line-height: 1.2; white-space: nowrap; }
-.frota .agora .soft { font-size: var(--size-xs); }
-.frota [hidden], .btn[aria-pressed='true'] .toca, .btn[aria-pressed='false'] .para { display: none; }
 @keyframes estica { from { clip-path: inset(0 90% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 767.98px) {
     .frota .duas-faixas { grid-template-rows: repeat(2, var(--touch-target)); }
 }
 
@@ -35,19 +57,20 @@ h3 { margin: 0; font-size: var(--size-lg); }
     .frota .board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-@media (min-width: 1000px) {
-    .frota .board { grid-template-columns: 2fr repeat(4, minmax(0, 1fr)); }
+@media (min-width: 1024px) {
+    .frota .board { grid-template-columns: clamp(15rem, 24cqi, 26rem) repeat(4, minmax(0, 1fr)); }
     .frota .proxima { grid-column: auto; }
 }
 
 /* A demonstração funciona sem JavaScript: o rádio marcado escolhe o pedido que aparece. */
 .pedidos { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; margin: 0 0 var(--space-3); padding: 0; border: 0; }
-.pedidos legend { margin-bottom: var(--space-2); font-weight: 700; }
-.pedidos label { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-target); padding: var(--space-2) var(--space-4); border: var(--stroke) solid var(--color-field-border); border-radius: var(--round-control); background: var(--color-surface); cursor: pointer; }
-.pedidos label:has(:checked) { border-color: var(--color-plate); box-shadow: inset 0 0 0 1px var(--color-plate); }
-.pedidos input { accent-color: var(--color-plate); }
-.respostas { min-height: 4.5rem; margin-bottom: var(--space-3); }
-.respostas p { margin: 0; }
+.pedidos legend { margin-bottom: var(--space-2); padding: 0; font-weight: 700; }
+.pedidos label { display: flex; flex: 1 1 14rem; align-items: center; gap: var(--space-2); min-height: var(--touch-target); padding: var(--space-2) var(--space-3); border: var(--stroke) solid var(--color-field-border); border-radius: var(--round-control); background: var(--color-surface); cursor: pointer; }
+.pedidos label:hover { border-color: var(--color-ink); }
+.pedidos label:has(:checked) { border-color: var(--color-reserved); background: var(--color-reserved-bg); color: var(--color-reserved); }
+.pedidos label:has(:focus-visible) { outline: 2px solid var(--color-plate); outline-offset: 2px; }
+.pedidos input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--color-plate); outline: none; }
+.respostas p { margin: 0; max-width: none; }
 .respostas p, .pedido { display: none !important; }
 .quadro:has(#p-cruza:checked) .r-cruza,
 .quadro:has(#p-encosta:checked) .r-encosta,
@@ -67,35 +90,27 @@ h3 { margin: 0; font-size: var(--size-lg); }
     90% { translate: .3rem 0; }
 }
 
-.telas ol { display: grid; gap: var(--space-7) var(--space-5); margin: 0; padding: 0; list-style: none; }
-.telas li { display: grid; align-content: start; gap: var(--space-2); min-width: 0; padding-top: var(--space-3); border-top: 2px solid var(--color-ink); }
-.telas p, .telas figure { margin: 0; }
-.telas img, .telas video { display: block; width: 100%; height: auto; border: var(--stroke) solid var(--color-line); border-radius: var(--round-card); background: var(--color-surface); }
-.telas a[hidden] { display: none; }
-.telas img.celular { max-width: 20rem; }
-.telas figure { margin-top: var(--space-7); }
+.corpo img, .corpo video { display: block; width: 100%; height: auto; border: var(--stroke) solid var(--color-line); border-radius: var(--round-card); background: var(--color-surface); }
+.corpo a[hidden] { display: none; }
+.corpo img.celular { max-width: 20rem; }
+figcaption { margin-top: var(--space-2); }
 
-@media (max-width: 480px) {
-    .pedidos label { flex: 1 1 9rem; padding-inline: var(--space-2); font-size: var(--size-sm); }
-}
-
-.conta { display: grid; gap: var(--space-5); align-items: start; }
-.conta p { max-width: 48ch; }
-.conta .receipt { width: 100%; }
-pre { max-width: 44rem; white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--space-4); border: var(--stroke) solid var(--color-line); border-left: 6px solid var(--color-plate); border-radius: var(--round-control); background: var(--color-surface); font-family: var(--font-mono); font-size: var(--size-sm); }
+/* O fecho é a última coluna da linha: a conta e o instalar embaixo do último dia. */
+.fecho { display: grid; grid-template-columns: minmax(0, 1fr); }
+.fecho .notas { gap: var(--space-3); padding: var(--space-5) var(--pad); }
+.fecho .receipt { max-width: none; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--space-4) var(--space-3); border: var(--stroke) solid var(--color-field-border); border-radius: var(--round-control); background: var(--color-surface); font-family: var(--font-mono); font-size: var(--size-md); }
 pre code { font: inherit; }
-@media (max-width: 480px) {
-    /* O endereço do clone cabe inteiro na linha. */
-    pre { padding-inline: var(--space-3); font-size: var(--size-xs); }
-}
-.rodape { margin-top: calc(var(--space-7) * 2); padding-block: var(--space-4); border-top: var(--stroke) solid var(--color-line); }
 
-@media (min-width: 900px) {
-    .telas ol { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    .telas .larga { grid-column: 1 / -1; }
-    .telas .maior { grid-column: span 8; }
-    .telas .menor { grid-column: span 4; }
-    /* Na coluna estreita a tela larga entra recortada, sem o menu, para o texto continuar legível. */
-    .telas .menor img:not(.celular) { aspect-ratio: 4 / 5; object-fit: cover; object-position: 37.5% 0; }
-    .conta { grid-template-columns: 5fr 6fr; gap: var(--space-7); }
+@media (max-width: 480px) {
+    pre { font-size: var(--size-xs); }
 }
+
+@media (min-width: 1024px) {
+    .fecho { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fecho .linha { grid-column: 1 / -1; }
+    .fecho .notas + .notas { border-left: var(--stroke) solid var(--color-line); }
+}
+
+.rodape { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); padding: var(--space-2) var(--pad); border-top: var(--stroke) solid var(--color-field-border); }
+.rodape a { display: inline-block; }
