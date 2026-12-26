@@ -19,10 +19,8 @@ h3 { margin: 0; font-size: var(--size-lg); }
 .frota .proxima .board-count { font-size: min(var(--size-xl), 7.5vw); white-space: nowrap; }
 .frota .timeline { border-top: 0; border-radius: 0 0 var(--round-card) var(--round-card); }
 .frota .timeline-bar { transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
-.frota .timeline-bar:hover { border-width: 1px; }
 .frota .duas-faixas { grid-template-rows: repeat(2, 2rem); }
 /* Só a barra estica, na hora em que o carro passa do combinado. A etiqueta da legenda não se mexe. */
-.frota .status-late { border-width: 2px; }
 .frota.anda .timeline-bar.status-late { animation: estica .5s var(--ease); }
 .frota .agora { display: grid; font-size: var(--size-md); line-height: 1.2; white-space: nowrap; }
 .frota .agora .soft { font-size: var(--size-xs); }
@@ -45,7 +43,7 @@ h3 { margin: 0; font-size: var(--size-lg); }
 /* A demonstração funciona sem JavaScript: o rádio marcado escolhe o pedido que aparece. */
 .pedidos { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; margin: 0 0 var(--space-3); padding: 0; border: 0; }
 .pedidos legend { margin-bottom: var(--space-2); font-weight: 700; }
-.pedidos label { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-target); padding: var(--space-2) var(--space-4); border: 1px solid var(--color-field-border); border-radius: var(--round-control); background: var(--color-surface); cursor: pointer; }
+.pedidos label { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-target); padding: var(--space-2) var(--space-4); border: var(--stroke) solid var(--color-field-border); border-radius: var(--round-control); background: var(--color-surface); cursor: pointer; }
 .pedidos label:has(:checked) { border-color: var(--color-plate); box-shadow: inset 0 0 0 1px var(--color-plate); }
 .pedidos input { accent-color: var(--color-plate); }
 .respostas { min-height: 4.5rem; margin-bottom: var(--space-3); }
@@ -72,7 +70,7 @@ h3 { margin: 0; font-size: var(--size-lg); }
 .telas ol { display: grid; gap: var(--space-7) var(--space-5); margin: 0; padding: 0; list-style: none; }
 .telas li { display: grid; align-content: start; gap: var(--space-2); min-width: 0; padding-top: var(--space-3); border-top: 2px solid var(--color-ink); }
 .telas p, .telas figure { margin: 0; }
-.telas img, .telas video { display: block; width: 100%; height: auto; border: 1px solid var(--color-line); border-radius: var(--round-card); background: var(--color-surface); }
+.telas img, .telas video { display: block; width: 100%; height: auto; border: var(--stroke) solid var(--color-line); border-radius: var(--round-card); background: var(--color-surface); }
 .telas a[hidden] { display: none; }
 .telas img.celular { max-width: 20rem; }
 .telas figure { margin-top: var(--space-7); }
@@ -84,13 +82,13 @@ h3 { margin: 0; font-size: var(--size-lg); }
 .conta { display: grid; gap: var(--space-5); align-items: start; }
 .conta p { max-width: 48ch; }
 .conta .receipt { width: 100%; }
-pre { max-width: 44rem; white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--space-4); border: 1px solid var(--color-line); border-left: 6px solid var(--color-plate); border-radius: var(--round-control); background: var(--color-surface); font-family: var(--font-mono); font-size: var(--size-sm); }
+pre { max-width: 44rem; white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--space-4); border: var(--stroke) solid var(--color-line); border-left: 6px solid var(--color-plate); border-radius: var(--round-control); background: var(--color-surface); font-family: var(--font-mono); font-size: var(--size-sm); }
 pre code { font: inherit; }
 @media (max-width: 480px) {
     /* O endereço do clone cabe inteiro na linha. */
     pre { padding-inline: var(--space-3); font-size: var(--size-xs); }
 }
-.rodape { margin-top: calc(var(--space-7) * 2); padding-block: var(--space-4); border-top: 1px solid var(--color-line); }
+.rodape { margin-top: calc(var(--space-7) * 2); padding-block: var(--space-4); border-top: var(--stroke) solid var(--color-line); }
 
 @media (min-width: 900px) {
     .telas ol { grid-template-columns: repeat(12, minmax(0, 1fr)); }

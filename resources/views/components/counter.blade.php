@@ -13,7 +13,7 @@
             <ul class="counter-items">
                 @foreach ($counters as $counter)
                     <li>
-                        <a href="{{ $counter['url'] }}" wire:navigate @class(['counter-item', 'is-attention' => $counter['attention']]) @if ($counter['current']) aria-current="page" @endif>
+                        <a href="{{ $counter['url'] }}" wire:navigate @class(['counter-item', 'is-attention' => $counter['attention'], 'is-zero' => $counter['count'] === 0]) @if ($counter['current']) aria-current="page" @endif>
                             <strong class="counter-number">{{ $counter['count'] }}</strong>
                             <span>{{ $counter['label'] }}</span>
                         </a>
