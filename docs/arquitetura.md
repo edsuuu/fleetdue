@@ -324,7 +324,7 @@ Estados, texto sobre fundo:
 
 ### Componentes
 
-`x-plate` (placa), `x-status` (selo de estado), `x-money`, `x-fuel` (8 segmentos, mostra e edita), `x-page-header`, `x-table`, `x-empty`, formulários e aviso do template, `x-timeline` (T5), grade de fotos (T6). A marca é `x-app-logo-icon`; a assinatura (`.sign`) e a régua do tempo (`.timeline-scrub`) são usadas só na página do projeto. Tema claro e escuro pelo seletor que o template já tem.
+`x-plate` (placa), `x-status` (selo de estado), `x-money`, `x-fuel` (8 segmentos, mostra e edita), `x-page-header`, `x-table`, `x-empty`, formulários e aviso do template, `x-timeline` (T5), grade de fotos (T6). A marca é `x-app-logo-icon`; a assinatura (`.sign`) é usada só na página do projeto. A régua da hora (`.timeline-scrub`) está na página e na linha do tempo do sistema. Tema claro e escuro pelo seletor que o template já tem.
 
 ### Telas e rotas
 

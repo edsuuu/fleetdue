@@ -511,7 +511,22 @@ Pedido do dono em 24/12/2026: cada projeto com desenho próprio. O plano está e
 - O escolhido no menu de cadastros, nas abas e no tema é azul cheio. A borda grossa de um lado só, nas abas e nos avisos, saiu.
 - "BRASIL" na placa subiu de 9 para 14 px, o menor tamanho permitido. A placa continua cabendo na linha de 40 px.
 - A partir de 768 px o contador põe o número em cima do nome, para os sete caberem numa linha com texto de 16 px.
-- A tabela vira blocos abaixo de 67rem de largura útil, e não 52rem: a letra maior precisa de mais espaço.
+- A tabela vira blocos abaixo de 69rem de largura útil, e não 52rem: a letra maior precisa de mais espaço.
 - Em `design-system.html` os estados "sob o mouse", "foco" e "pressionado" são cópias das próprias regras de `components.css`, feitas por script. O axe mede o contraste deles junto com o resto.
 - A Overpass Mono junta "fl" e "ff" numa letra só e desalinha a coluna. As ligaduras ficam desligadas em placa, código, dinheiro e hexadecimal.
 - A legenda da linha do tempo passou de "R · Reservada" para "R: Reservada": na Overpass o ponto do meio cola na palavra seguinte.
+
+### Etapa 3: as outras telas e a régua da hora
+
+- A faixa do carro recebe o número da locação, e não o do carro (`:rental-id`): o próprio componente lê o carro a cada desenho. Assim, trocar o carro ou o período na ficha atualiza a faixa, pelo evento `rental-changed`, e a Blade não consulta o banco.
+- A janela da faixa começa hoje. Quando a locação já acabou ou começa depois dos 14 dias, começa no dia dela: sem isso a ficha encerrada mostraria um carro "livre" e nenhuma barra marcada. A coluna da esquerda diz as datas, e a linha "agora" só aparece se hoje estiver na janela.
+- A barra da locação aberta leva `aria-current` e borda de 3 px na cor do texto. No celular a faixa já abre rolada até ela.
+- Cada barra leva `data-due` e `data-state`, e não `data-from` e `data-to`: as posições são arredondadas para baixo e cortadas na janela, e um carro que volta às 10:45 ficaria amarelo às 10:00. `data-due` é a hora cheia em que o balcão tem de agir (volta de quem está na rua, saída de quem está reservado), arredondada para cima. O que já venceu não tem hora.
+- A régua marca o que vence depois de agora e até a hora escolhida. Reserva que já passou da saída não é marcada: ela tem contador e lista próprios ("Não retiradas").
+- O texto da régua conta os carros da página à vista e diz isso quando há mais de uma página.
+- A régua fica fora da área que rola de lado, com as mesmas colunas dela. No celular prende no alto enquanto os carros passam, e os dias rolam sozinhos para a linha não sair da vista. Também aparece em Disponibilidade, que usa a mesma linha do tempo.
+- "Assentar" é a linha voltar à espessura normal em 120 ms quando a régua é solta. A posição não desliza: são horas cheias.
+- Título e ações ficam juntos, à esquerda, com a explicação na mesma linha. A tabela da tela encosta nas bordas da janela, como a linha do tempo.
+- Ficha, retirada, devolução, cliente, reserva e configurações usam `.sheet`: duas metades da largura da janela a partir de 1024 px, uma coluna abaixo disso.
+- As fotos da vistoria saíram para `livewire/inspections/photos`, para ficarem na segunda coluna. Na devolução a ordem passou a ser vistoria, avarias, fotos e fechamento.
+- Em tela larga, entrada e erro viram uma placa deitada: a faixa azul com o fio amarelo de um lado, os campos do outro.
