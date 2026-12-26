@@ -487,6 +487,7 @@ Pedido do dono em 24/12/2026: cada projeto com desenho próprio. O plano está e
 ### Etapa 1: esqueleto e prova
 
 - A linha do tempo presa sobe junto com a página quando é alta demais, até sobrarem 14rem para o detalhe. A altura dela é medida na tela e vira também a folga do foco do teclado (`scroll-padding-top`). Só com `position: sticky`, uma frota com várias faixas por carro esconderia as últimas linhas.
+- O WebKit ignora `scroll-padding-top` ao focar e deixava a linha focada embaixo da parte presa. A metade de baixo rola o item focado pelo teclado até aparecer. A linha do tempo continua presa nos três motores.
 - Carro escolhido vence contador escolhido. Endereço com lista ou carro desconhecido mostra o painel comum.
 - As ocupações do carro, embaixo, saem do mesmo componente da linha do tempo (`table="only"`), para não repetir a regra de estado das barras.
 - `VehicleSchedule::fleet()` passou a agrupar os três "ou" da consulta. O resultado é o mesmo; sem o grupo, o filtro de carros valeria só para o último deles e a lista "Atrasadas" traria a frota ativa inteira.
