@@ -487,7 +487,7 @@ Pedido do dono em 24/12/2026: cada projeto com desenho próprio. O plano está e
 ### Etapa 1: esqueleto e prova
 
 - A linha do tempo presa sobe junto com a página quando é alta demais, até sobrarem 14rem para o detalhe. A altura dela é medida na tela e vira também a folga do foco do teclado (`scroll-padding-top`). Só com `position: sticky`, uma frota com várias faixas por carro esconderia as últimas linhas.
-- O WebKit ignora `scroll-padding-top` ao focar e deixava a linha focada embaixo da parte presa. A metade de baixo rola o item focado pelo teclado até aparecer. A linha do tempo continua presa nos três motores.
+- O WebKit ignora `scroll-padding-top` ao focar e deixava a linha focada embaixo da parte presa. O painel confere o item focado pelo teclado e o traz para a parte visível. A linha do tempo continua presa nos três motores.
 - Carro escolhido vence contador escolhido. Endereço com lista ou carro desconhecido mostra o painel comum.
 - As ocupações do carro, embaixo, saem do mesmo componente da linha do tempo (`table="only"`), para não repetir a regra de estado das barras.
 - `VehicleSchedule::fleet()` passou a agrupar os três "ou" da consulta. O resultado é o mesmo; sem o grupo, o filtro de carros valeria só para o último deles e a lista "Atrasadas" traria a frota ativa inteira.
@@ -496,4 +496,4 @@ Pedido do dono em 24/12/2026: cada projeto com desenho próprio. O plano está e
 - No celular o nome do carro fica numa linha própria, parada, acima da placa presa e dos dias. A coluna de 96 px não comporta nome comprido, e esconder o nome deixaria só a placa.
 - "Todas as locações", "Todas as manutenções", "Todas as multas" e "Frota" ficam no pé da metade de baixo, sempre, em vez de um link no fim de cada lista.
 - Alvo de 44 px em toque e também em janela menor que 1024 px, pelo token `--control-height`: Firefox e WebKit de teste não informam `pointer: coarse`. As nove opções de combustível quebram em duas fileiras no celular por isso.
-- O job `telas` continua um só para os três motores e passou a rodar também `regras`, porque a navegação mudou. As fotos ficam 14 dias no artefato `telas`.
+- O job `telas` continua um só para os três motores e passou a rodar também `regras`, porque a navegação mudou. As fotos ficam 14 dias no artefato `telas`. Para repetir só uma parte: `gh workflow run ci.yml --ref <branch> -f testes="telas -g painel"`.

@@ -5,6 +5,10 @@ on:
     branches: [main, 'work/**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      testes:
+        description: Argumentos do Playwright no job telas
+        default: telas regras
 
 permissions:
   contents: read
@@ -52,11 +56,13 @@ jobs:
 
       - run: composer setup --no-interaction
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npx playwright test telas regras --workers=2
+      - run: npx playwright test $TESTES --workers=2
         env:
+          TESTES: ${{ inputs.testes || 'telas regras' }}
           E2E_PRINTS: ${{ runner.temp }}/telas
           # No Linux o Chromium tira daqui o formato de data dos campos.
           LANGUAGE: pt_BR
+          TZ: America/Sao_Paulo
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -90,6 +96,7 @@ jobs:
       - run: npx playwright test roteiro --project=chromium
         env:
           LANGUAGE: pt_BR
+          TZ: America/Sao_Paulo
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
