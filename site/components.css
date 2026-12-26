@@ -33,7 +33,7 @@
     .soft { color: var(--color-ink-soft); }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
     /* O recheio de cima e de baixo só aumenta a área de toque: em linha, não empurra o texto. */
-    .link { color: var(--color-plate); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; background: none; border: 0; padding: .35em 0; font: inherit; }
+    .link { min-width: 1.5rem; color: var(--color-plate); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; background: none; border: 0; padding: .35em 0; font: inherit; }
     .link:hover { text-decoration-thickness: 2px; }
 
     .skip { position: absolute; left: var(--space-2); top: var(--space-2); z-index: 100; padding: var(--space-2) var(--space-4); border-radius: var(--round-control); background: var(--color-plate); color: var(--color-on-plate); transform: translateY(-200%); }
@@ -93,8 +93,7 @@
 
     /* Aparelho de toque e janela pequena: o que se toca tem 44 px. Botão e campo já crescem com --control-height. */
     @media (pointer: coarse), (max-width: 1023.98px) {
-        .link { padding-block: .85em; }
-        .table td .link { min-width: var(--touch-target); }
+        .link { min-width: var(--touch-target); padding-block: calc((var(--touch-target) - 1em) / 2); }
     }
 
     /* Superfícies */
@@ -157,7 +156,7 @@
     .table { width: 100%; border-collapse: collapse; text-align: left; }
     .table th { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-field-border); color: var(--color-ink-soft); font-size: var(--size-xs); font-weight: 700; white-space: nowrap; }
     .table td { height: var(--control-height); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-line); vertical-align: middle; }
-    .table td .link { display: inline-block; min-width: 1.5rem; }
+    .table td .link { display: inline-block; }
     .table tbody tr:last-child td { border-bottom: 0; }
     .table tbody tr:hover { background: color-mix(in srgb, var(--color-plate) 7%, transparent); }
 
@@ -237,6 +236,7 @@
 
     @media (min-width: 768px) {
         .main { padding: var(--space-5); }
+        .panel-head .link:last-child { margin-left: auto; }
         .counter { padding-inline: var(--space-4); }
         .counter-items { display: flex; flex-wrap: wrap; }
         .counter-items li { flex: 1 1 auto; }
@@ -252,7 +252,6 @@
     .panel-top { border-bottom: 1px solid var(--color-field-border); background: var(--color-surface); }
     .panel-top .timeline-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-5); padding: var(--space-1) var(--space-4); }
-    .panel-head .link:last-child { margin-left: auto; }
     .panel-bottom { padding: var(--space-4); }
     .panel-car { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
     .panel-more { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin-top: var(--space-4); }
@@ -431,7 +430,7 @@
     /* No sistema a linha do tempo não tem caixa: encosta nas bordas e, quando os dias não cabem, rola por dentro. */
     .timeline[role='region'] { --row-pad: 3px; overflow: auto hidden; border-width: 1px 0; border-radius: 0; }
     .timeline[role='region']:focus-visible { outline-offset: -2px; }
-    .timeline-car { display: inline-grid; place-items: center; min-height: var(--control-height); color: inherit; }
+    .timeline-car { display: inline-grid; place-items: center start; min-height: var(--control-height); color: inherit; }
     .timeline-row:not(.timeline-head) .timeline-car { min-height: 0; }
     .timeline-car .plate { min-width: 5.5rem; }
     .timeline-car .plate-chars { padding-inline: var(--space-1); font-size: var(--size-sm); }
@@ -450,7 +449,7 @@
         .timeline[role='region'] .timeline-label { display: contents; }
         /* O nome do carro fica numa linha só dele, parada; embaixo, a placa presa e os dias que passam. */
         .timeline[role='region'] .timeline-name { position: sticky; left: 0; grid-area: 1 / 1 / auto / -1; justify-self: start; max-width: 100cqi; padding: var(--space-1) var(--space-2) 0; }
-        .timeline[role='region'] .timeline-car { position: sticky; left: 0; z-index: 2; grid-area: 2 / 1; min-height: 3rem; border-right: 1px solid var(--color-field-border); background: var(--color-surface); }
+        .timeline[role='region'] .timeline-car { position: sticky; left: 0; z-index: 2; grid-area: 2 / 1; justify-items: center; min-height: 3rem; border-right: 1px solid var(--color-field-border); background: var(--color-surface); }
         .timeline[role='region'] .timeline-track { grid-area: 2 / 2; }
         .timeline[role='region'] .timeline-rows .timeline-track { grid-auto-rows: 2.5rem; align-content: center; padding-block: var(--space-1); }
         .timeline[role='region'] .timeline-now { top: 0; bottom: 0; }

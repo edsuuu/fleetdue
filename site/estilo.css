@@ -3,7 +3,7 @@ body { font-size: var(--size-md); }
 .topo, main > section, .rodape { width: min(100rem, 100% - 2 * clamp(var(--space-4), 3vw, var(--space-7))); margin-inline: auto; }
 .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); }
 .topo nav, .rodape { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
-.topo nav a, .rodape a { display: inline-block; padding-block: var(--space-3); }
+.topo nav a, .rodape a { display: inline-block; min-width: var(--touch-target); padding-block: var(--space-3); }
 main > section + section { margin-top: clamp(5rem, 10vw, 9rem); }
 
 h1 { margin: var(--space-3) 0; font-size: clamp(3rem, 6.7vw, 8rem); line-height: .95; letter-spacing: -.045em; }
