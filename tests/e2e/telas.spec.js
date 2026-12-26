@@ -651,6 +651,55 @@ for (const area of ['hoje', 'disponibilidade', 'locacoes', 'locacoes/nova', 'cli
     test(`sistema vazio: ${area}`, async ({ browser, browserName, vazio, sessoes }) => conferir({ browser, browserName, sistema: vazio, sessoes }, { nome: `vazio-${area.replace('/', '-')}`, rota: `/${area}` }));
 }
 
+test('painel: a linha do tempo fica presa sem cobrir o foco, e os dias rolam pelo teclado', async ({ browser, cheio }) => {
+    const contexto = await browser.newContext({ baseURL: cheio.url, viewport: { width: 1280, height: 800 } });
+    const pagina = await contexto.newPage();
+    const topo = () => pagina.locator('.panel-top').evaluate((painel) => painel.getBoundingClientRect().toJSON());
+    const carros = pagina.locator('.timeline-rows > li');
+    await entrar(pagina);
+    await expect(carros).toHaveCount(8);
+
+    // Da segunda página, o contador volta à primeira com só os carros dele.
+    await pagina.getByRole('button', { name: 'Próxima' }).click();
+    await expect(pagina.getByText('Página 2 de')).toBeVisible();
+    await pagina.locator('.counter-item', { hasText: 'Atrasadas' }).click();
+    await expect(carros).toHaveCount(1);
+    await expect(pagina.locator('.agenda-list')).toHaveCount(1);
+
+    await pagina.locator('.counter .brand').click();
+    await expect(carros).toHaveCount(8);
+
+    for (const [width, height, presa] of [[1280, 800, true], [1024, 768, true], [1920, 1080, true], [1280, 700, false]]) {
+        await pagina.setViewportSize({ width, height });
+        await pagina.locator('.panel-bottom').evaluate((painel) => { painel.style.minHeight = '3000px'; });
+        await pagina.evaluate(() => window.scrollTo(0, 1500));
+        const { top, bottom } = await topo();
+
+        if (!presa) {
+            expect(bottom, `${width} x ${height}`).toBeLessThan(0);
+            continue;
+        }
+
+        // Presa no alto, ou subida só o bastante para sobrarem 14rem ao detalhe.
+        expect(top, `${width} x ${height}`).toBeLessThanOrEqual(0);
+        expect(Math.abs(bottom - Math.min(bottom - top, height - 224)), `${width} x ${height}`).toBeLessThan(2);
+
+        const ultima = pagina.locator('.agenda-row').last();
+        await ultima.evaluate((linha) => linha.focus());
+        await expect.poll(async () => (await ultima.boundingBox()).y - (await topo()).bottom, `foco em ${width} x ${height}`).toBeGreaterThanOrEqual(-1);
+    }
+
+    await pagina.setViewportSize({ width: 375, height: 667 });
+    const linha = pagina.getByRole('region', { name: 'Carros por dia' });
+    await linha.focus();
+    await pagina.keyboard.press('ArrowRight');
+    await expect.poll(() => linha.evaluate((area) => area.scrollLeft)).toBeGreaterThan(0);
+    // A placa continua à vista com os dias rolados até o fim.
+    await linha.evaluate((area) => { area.scrollLeft = area.scrollWidth; });
+    expect((await pagina.locator('.timeline-rows .timeline-car').first().boundingBox()).x).toBe(0);
+    await contexto.close();
+});
+
 const pedido = (rotulo) => async (pagina) => pagina.getByLabel(rotulo).check();
 const PAGINAS = [
     { nome: 'site', rota: '', preparar: (pagina) => expect(pagina.locator('#agora')).toHaveText('qua 06/01 10:00') },
