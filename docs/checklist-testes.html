@@ -14,7 +14,7 @@ input { width: 1.1rem; height: 1.1rem; vertical-align: -.2rem; }
 </head>
 <body>
 <h1>fleetdue: checklist de testes</h1>
-<p>Os 28 critérios de aceite, para marcar à mão. Comandos e defeitos em <a href="validacao.md">validacao.md</a>. As marcas somem ao recarregar.</p>
+<p>Os 28 critérios de aceite e, no fim, o painel novo, para marcar à mão. Comandos e defeitos em <a href="validacao.md">validacao.md</a>. As marcas somem ao recarregar.</p>
 <h2>Instalação</h2>
 <ol>
 <li value="1"><label><input type="checkbox"> Clone limpo mais os três comandos do README chegam à tela &quot;Hoje&quot;; o README explica celular e produção</label><small>QA: passou. setup e seed com código 0, login chegou em <code>/hoje</code>; 3 testes. Servidor usado na porta 4200, não na 8000. Clone do GitHub não testado (repositório não publicado)</small></li>
@@ -78,6 +78,17 @@ input { width: 1.1rem; height: 1.1rem; vertical-align: -.2rem; }
 <ol>
 <li value="27"><label><input type="checkbox"> Arquivos de comunidade, CI e comandos do CI passando</label><small>QA: passou. APROVADO num clone limpo (<code>composer check</code>: análise, estilo, 524 testes). CI no GitHub não testado</small></li>
 <li value="28"><label><input type="checkbox"> <code>site/index.html</code> sem build, com prints e vídeo reais, sem link quebrado</label><small>QA: passou. 8 imagens e vídeo carregam em 375, 768 e 1440 px, claro e escuro, sem rolagem lateral. Links para o GitHub não testados (repositório não publicado)</small></li>
+</ol>
+<h2>Painel novo</h2>
+<ol start="29">
+<li><label><input type="checkbox"> Abrir <code>/hoje</code>: não há barra lateral; a faixa azul está no alto, a linha do tempo em cima e as listas embaixo</label><small>Automático: <code>telas -g hoje</code></small></li>
+<li><label><input type="checkbox"> Tocar em &quot;Atrasadas&quot; na faixa: só os carros atrasados ficam na linha do tempo, e a lista deles abre embaixo; a marca volta à frota inteira</label><small>Automático: <code>telas -g painel</code></small></li>
+<li><label><input type="checkbox"> Fazer uma ação que muda um contador e ir para outra tela: o número novo aparece. Na mesma tela ele só muda ao navegar</label><small>Limite conhecido, em <a href="decisoes.md">decisoes.md</a></small></li>
+<li><label><input type="checkbox"> Andar com a régua da hora: o que vence até lá fica amarelo; voltar desfaz; os contadores não mudam</label><small>Automático: caso da régua em <code>telas</code></small></li>
+<li><label><input type="checkbox"> Tocar na barra de uma locação: a ficha abre com a faixa do carro em cima e a barra dela marcada</label><small>Automático: <code>telas -g ficha-com-faixa</code></small></li>
+<li><label><input type="checkbox"> Abrir &quot;Cadastros&quot; com o atendente: aparece Clientes, e não Tarifas nem Usuários</label><small>Automático: <code>tests/Feature/LayoutTest.php</code></small></li>
+<li><label><input type="checkbox"> Num celular de verdade: rolar os dias de lado com o dedo, com as placas paradas, e arrastar a régua</label><small>Não testado em aparelho</small></li>
+<li><label><input type="checkbox"> Só com o teclado: Tab chega a tudo no painel e o foco nunca fica embaixo da linha do tempo</label><small>Automático nos três motores; leitor de tela não testado</small></li>
 </ol>
 </body>
 </html>
