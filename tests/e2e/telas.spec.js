@@ -673,16 +673,18 @@ test('painel: a linha do tempo fica presa sem cobrir o foco, e os dias rolam pel
         await pagina.setViewportSize({ width, height });
         await pagina.locator('.panel-bottom').evaluate((painel) => { painel.style.minHeight = '3000px'; });
         await pagina.evaluate(() => window.scrollTo(0, 1500));
-        const { top, bottom } = await topo();
 
         if (!presa) {
-            expect(bottom, `${width} x ${height}`).toBeLessThan(0);
+            await expect.poll(async () => (await topo()).bottom, `${width} x ${height}`).toBeLessThan(0);
             continue;
         }
 
-        // Presa no alto, ou subida só o bastante para sobrarem 14rem ao detalhe.
-        expect(top, `${width} x ${height}`).toBeLessThanOrEqual(0);
-        expect(Math.abs(bottom - Math.min(bottom - top, height - 224)), `${width} x ${height}`).toBeLessThan(2);
+        // Presa no alto, ou subida só o bastante para sobrarem 14rem ao detalhe. A altura é medida de novo depois que a janela muda.
+        await expect.poll(async () => {
+            const { top, bottom } = await topo();
+
+            return top <= 0 && Math.abs(bottom - Math.min(bottom - top, height - 224)) < 2;
+        }, `${width} x ${height}`).toBe(true);
 
         // Voltando pelo teclado, a linha focada chega por cima, do lado que a parte presa cobre.
         const ultima = pagina.locator('.agenda-row').last();
