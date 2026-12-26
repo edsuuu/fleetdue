@@ -379,7 +379,7 @@
     .agenda, .agenda-list ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); align-items: start; gap: 0 var(--space-6); }
     .agenda { row-gap: var(--space-5); }
     .agenda-list h2 { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-2); padding-bottom: var(--space-1); border-bottom: var(--stroke) solid var(--color-field-border); font-size: var(--size-md); }
-    .agenda-list ul { grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); margin: 0; padding: 0; list-style: none; }
+    .agenda-list ul { grid-template-columns: repeat(auto-fit, minmax(min(28rem, 100%), 1fr)); margin: 0; padding: 0; list-style: none; }
     .agenda-list p { margin: 0; }
     .agenda-list li { align-self: stretch; border-bottom: var(--stroke) solid var(--color-line); }
     .agenda-row { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-target); padding: var(--space-2); border-radius: var(--round-badge); color: inherit; text-decoration: none; }
@@ -393,6 +393,11 @@
     .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: var(--space-4); align-items: start; }
     .field-row > .btn { align-self: end; }
 
+    /* Os quatro numa linha: o botão fica na altura dos campos, mesmo com um erro embaixo de um deles. */
+    @media (min-width: 72rem) {
+        .field-row > .btn { align-self: start; margin-top: 1.75rem; }
+    }
+
     /* Ficha: pares rótulo e valor */
 
     .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; }
@@ -403,6 +408,7 @@
 
     /* Linha do tempo da frota: uma coluna por hora, uma linha por carro, como o quadro de chaves. */
 
+    .timeline-title { margin-bottom: var(--space-2); }
     .timeline { container-type: inline-size; border: var(--stroke) solid var(--color-line); border-radius: var(--round-card); background: var(--color-surface); }
     .timeline-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; padding: var(--space-3); border-bottom: var(--stroke) solid var(--color-line); list-style: none; font-size: var(--size-xs); }
     /* "Agora" é amarelo com fio escuro: aparece no fundo claro e no escuro. */

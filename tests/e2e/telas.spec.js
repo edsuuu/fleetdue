@@ -699,6 +699,10 @@ test('painel: a linha do tempo fica presa sem cobrir o foco, e os dias rolam pel
     await expect(carros).toHaveCount(1);
     await expect(pagina.locator('.agenda-list')).toHaveCount(1);
 
+    // Um item só ocupa a largura da lista, em vez de uma coluna estreita num canto da tela.
+    const larguras = await pagina.locator('.agenda-list, .agenda-list li').evaluateAll((caixas) => caixas.map((caixa) => Math.round(caixa.getBoundingClientRect().width)));
+    expect(larguras).toEqual([larguras[0], larguras[0]]);
+
     await pagina.locator('.counter .brand').click();
     await expect(carros).toHaveCount(8);
 
