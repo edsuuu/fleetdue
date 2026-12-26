@@ -1,6 +1,23 @@
-<div>
+{{-- O WebKit ignora scroll-padding e, um instante depois do foco, deixa o item embaixo da parte presa. uncover() o traz de volta. --}}
+<div
+    x-data="{
+        uncover(item) {
+            if (! item.matches(':focus-visible')) {
+                return;
+            }
+
+            setTimeout(() => {
+                const hidden = $refs.top.getBoundingClientRect().bottom - item.getBoundingClientRect().top;
+
+                if (hidden > 0) {
+                    window.scrollBy(0, -hidden - 8);
+                }
+            }, 50);
+        },
+    }"
+>
     {{-- A altura medida diz quanto da linha do tempo fica presa e onde o foco do teclado para, sem ficar embaixo dela. --}}
-    <div class="panel-top" x-data x-init="new ResizeObserver(() => document.documentElement.style.setProperty('--panel-height', $el.offsetHeight + 'px')).observe($el)">
+    <div class="panel-top" x-ref="top" x-init="new ResizeObserver(() => document.documentElement.style.setProperty('--panel-height', $el.offsetHeight + 'px')).observe($el)">
         <header class="panel-head">
             <h1 class="subtitle">{{ $date }}</h1>
 
@@ -14,8 +31,7 @@
         <livewire:availability.timeline :per-page="8" :vehicle-ids="$vehicleIds" :table="is_null($vehicle) ? 'folded' : 'none'" />
     </div>
 
-    {{-- O WebKit põe o foco no meio da janela sem descontar a parte presa. Aqui ele desce até aparecer. --}}
-    <div class="panel-bottom" x-data x-on:focusin="$event.target.matches(':focus-visible') && requestAnimationFrame(() => $event.target.scrollIntoView({ block: 'nearest' }))">
+    <div class="panel-bottom" x-on:focusin="uncover($event.target)">
         @if (! is_null($vehicle))
             <section aria-labelledby="titulo-carro">
                 <header class="panel-car">
