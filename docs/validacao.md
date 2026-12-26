@@ -76,8 +76,9 @@ Conferido em 26/12/2026, na branch `work/design`. Pedido: cada projeto com desen
 | 3. Outras telas e régua | `8a14e31` | [51897575893](https://github.com/edsuuu/fleetdue/actions/runs/51897575893) | `550 passed (5606 assertions)` | `240 passed (20.2m)` |
 | 4. Página do projeto | `e0c3ee9` | [51902748809](https://github.com/edsuuu/fleetdue/actions/runs/51902748809) | `550 passed (5606 assertions)` | `243 passed (15.8m)` |
 | 5. Fecho | `63c78e2` | [51908937536](https://github.com/edsuuu/fleetdue/actions/runs/51908937536) | `550 passed (5606 assertions)` | `243 passed (15.5m)` |
+| 5. Última execução | `b4c8fa5` | [51913162378](https://github.com/edsuuu/fleetdue/actions/runs/51913162378) | `550 passed (5606 assertions)` | `243 passed (19.4m)` |
 
-Depois de `63c78e2` só mudaram arquivos de `docs/`. A execução anterior da etapa 5, [51906748505](https://github.com/edsuuu/fleetdue/actions/runs/51906748505), reprovou em 3 de 243: o espaço novo entre "A partir de" e "Diária (R$)" cortava o valor em 320 px, nos três motores. O campo voltou à largura que tinha.
+Depois de `63c78e2` nenhuma tela mudou: só `docs/` e os testes. Duas execuções da etapa 5 reprovaram. A [51906748505](https://github.com/edsuuu/fleetdue/actions/runs/51906748505), reprovou em 3 de 243: o espaço novo entre "A partir de" e "Diária (R$)" cortava o valor em 320 px, nos três motores. O campo voltou à largura que tinha. A [51911169074](https://github.com/edsuuu/fleetdue/actions/runs/51911169074), só com documentos novos, reprovou em 1 de 243, no Firefox: a placa sorteada `FIM8C75` também atendia pela busca do campo "Fim". Era defeito do teste, que agora procura o nome exato. O roteiro passou com essa correção na execução [51913161605](https://github.com/edsuuu/fleetdue/actions/runs/51913161605).
 
 | O que mais rodou na etapa 5 | Resultado |
 |---|---|
