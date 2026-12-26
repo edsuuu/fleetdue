@@ -468,7 +468,7 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
 
     <section aria-labelledby="h-barra">
         <h2 id="h-barra">Barra de locação</h2>
-        <p class="soft">Cinco estados, sempre com palavra ou, na barra estreita, com a inicial. A atrasada é amarela com contorno de 2 px. A manutenção é hachurada.</p>
+        <p class="soft">Cinco estados, sempre com palavra ou, na barra estreita, com a inicial. A atrasada é amarela com contorno de 2 px. A manutenção é hachurada. Na faixa do carro, no alto da ficha, a locação aberta leva borda de 3 px na cor do texto (<span class="mono">aria-current</span>).</p>
         <div class="stack">
             <div class="bars">
                 <a class="timeline-bar status-reserved" href="#h-barra"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Reservada</span></span></a>
@@ -496,6 +496,12 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
                 <a class="timeline-bar status-late force-hover" href="#h-barra"><span class="timeline-code" aria-hidden="true">S</span><span class="timeline-text"><span>Sob o mouse</span></span></a>
                 <a class="timeline-bar status-late force-focus" href="#h-barra"><span class="timeline-code" aria-hidden="true">F</span><span class="timeline-text"><span>Foco</span></span></a>
                 <a class="timeline-bar status-late force-active" href="#h-barra"><span class="timeline-code" aria-hidden="true">P</span><span class="timeline-text"><span>Pressionado</span></span></a>
+            </div>
+            <div class="bars">
+                <a class="timeline-bar status-reserved" aria-current="true" href="#h-barra" aria-label="Reservada, marcada"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text"><span>Reservada</span></span></a>
+                <a class="timeline-bar status-open" aria-current="true" href="#h-barra" aria-label="Na rua, marcada"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text"><span>Na rua</span></span></a>
+                <a class="timeline-bar status-late" aria-current="true" href="#h-barra" aria-label="Atrasada, marcada"><span class="timeline-code" aria-hidden="true">A</span><span class="timeline-text"><span>Atrasada</span></span></a>
+                <a class="timeline-bar status-closed" aria-current="true" href="#h-barra" aria-label="Encerrada, marcada"><span class="timeline-code" aria-hidden="true">E</span><span class="timeline-text"><span>Encerrada</span></span></a>
             </div>
         </div>
     </section>
@@ -615,7 +621,8 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
             </ul>
         </div>
         <p class="soft">Uma coluna por hora; barras que se cruzam vão para outra faixa. O texto só entra quando cabe: estreita, a barra mostra a inicial do estado. Quando os dias não cabem, só a linha do tempo rola de lado, com as placas presas à esquerda. Cada carro ocupa 40 px com mouse e 48 px com toque.</p>
-<details><summary>Código Blade</summary><pre>&lt;x-timeline :days="$days" :rows="$rows" :hours="$hours" :now="$now" /&gt;</pre></details>
+<details><summary>Código Blade</summary><pre>&lt;x-timeline :days="$days" :rows="$rows" :hours="$hours" :now="$now" /&gt;
+&lt;x-timeline ... strip /&gt;  a faixa de um carro só, sem régua</pre></details>
     </section>
 
     <section aria-labelledby="h-movimento">

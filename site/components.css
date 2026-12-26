@@ -105,8 +105,10 @@
         .card { padding: var(--space-5); }
     }
 
-    .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-5); padding-bottom: var(--space-3); border-bottom: var(--stroke) solid var(--color-line); }
-    .page-header p { margin: var(--space-1) 0 0; color: var(--color-ink-soft); }
+    /* Uma linha só: título, o que se faz aqui e a explicação. */
+    .page-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-bottom: var(--space-4); }
+    .page-header .title { min-width: 0; overflow-wrap: anywhere; }
+    .page-header p { flex: 1 1 20rem; margin: 0; color: var(--color-ink-soft); }
     .page-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
     @media (max-width: 639.98px) {
@@ -165,7 +167,16 @@
     .table tbody tr:last-child td { border-bottom: 0; }
     .table tbody tr:hover { background: color-mix(in srgb, var(--color-plate) 7%, transparent); }
 
-    @container (max-width: 67rem) {
+    /* A tabela da tela encosta nas bordas da janela, como a linha do tempo. */
+    .main > section > .table-wrap { margin-inline: calc(var(--pad) * -1); border-inline: 0; border-radius: 0; }
+
+    @container (min-width: 69.01rem) {
+        .main > section > .table-wrap :is(th, td):first-child { padding-left: var(--pad); }
+        .main > section > .table-wrap :is(th, td):last-child { padding-right: var(--pad); }
+    }
+
+    @container (max-width: 69rem) {
+        .main > section > .table-wrap tr { padding-inline: calc(var(--pad) - var(--space-3)); }
         .table, .table tbody, .table td { display: block; }
         .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
         .table tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); column-gap: var(--space-5); padding: var(--space-2) 0; border-bottom: var(--stroke) solid var(--color-field-border); }
@@ -230,10 +241,19 @@
     .counter-new[aria-current='page'] { text-decoration: underline; text-underline-offset: 3px; }
     .menu-trigger { color: inherit; }
 
-    .main { width: 100%; padding: var(--space-4); }
+    .main { --pad: var(--space-4); width: 100%; padding: var(--pad); }
     .main:focus { outline: none; }
     /* No painel, a linha do tempo encosta nas bordas da janela. */
-    .main:has(.panel-top) { padding: 0; }
+    .main:has(.panel-top) { --pad: 0px; }
+
+    /* Ficha e formulário longo: duas metades da largura da janela. */
+    .sheet { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-4); }
+    .sheet .receipt { max-width: none; }
+
+    @media (min-width: 1024px) {
+        .sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sheet > :is(.sheet-wide, :only-child, :first-child:has(+ .sheet-wide)) { grid-column: 1 / -1; }
+    }
 
     @media (max-width: 767.98px) {
         .counter.is-inside .counter-items { display: none; }
@@ -245,7 +265,7 @@
     }
 
     @media (min-width: 768px) {
-        .main { padding: var(--space-5); }
+        .main { --pad: var(--space-5); }
         .panel-head .link:last-child { margin-left: auto; }
         .counter { padding-inline: var(--space-4); }
         .counter-items { display: flex; flex-wrap: wrap; }
@@ -326,6 +346,14 @@
     .auth-body { display: grid; gap: var(--space-5); padding: var(--space-5); }
     .auth-body h1 { margin: 0; font-size: var(--size-xl); font-weight: 800; }
     .auth-body header p { margin: var(--space-2) 0 0; color: var(--color-ink-soft); }
+
+    /* Em tela larga o cartão vira uma placa de estrada deitada: a faixa azul de um lado, os campos do outro. */
+    @media (min-width: 1024px) {
+        .auth-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(64rem, calc(100vw - 2 * var(--space-5))); }
+        .auth-band { justify-content: center; padding: var(--space-7); border-right: 8px solid var(--color-signal); border-bottom: 0; font-size: 2.5rem; }
+        .auth-band svg { width: 4rem; height: 4rem; }
+        .auth-body { align-content: center; min-height: 26rem; padding: var(--space-7); }
+    }
 }
 
 @layer components {
@@ -392,7 +420,9 @@
     .timeline-day.is-weekend { color: var(--color-ink-soft); }
     .timeline-day.is-today { border-radius: var(--round-badge); background: var(--color-plate); color: var(--color-on-plate); font-weight: 500; }
     .timeline-weekday { display: none; }
-    .timeline-now { position: absolute; top: -2px; bottom: calc(-1 * var(--row-pad, var(--space-2)) - 1px); left: calc(var(--at) / var(--hours) * 100%); translate: -50% 0; pointer-events: none; }
+    .timeline-now { position: absolute; top: -2px; bottom: calc(-1 * var(--row-pad, var(--space-2)) - 1px); left: calc(var(--at) / var(--hours) * 100%); translate: -50% 0; pointer-events: none; transition: width var(--dur-fast) var(--ease); }
+    /* Enquanto a régua está na mão a linha engrossa; ao soltar, assenta. */
+    :has(> .timeline-ruler input:active) .timeline-now { width: 9px; transition: none; }
 
     /* Régua da hora: um range nativo com um traço por dia. O pegador fica na mesma vertical da linha de agora. */
     .timeline-scrub { --thumb: 1.75rem; --thumb-face: var(--color-signal); --thumb-ink: var(--color-on-signal); --thumb-line: var(--color-on-signal); --ruler: calc(100% - var(--thumb)); padding-block: var(--space-1); border-bottom: var(--stroke) solid var(--color-line); }
@@ -406,10 +436,13 @@
     .timeline-scrub input:active { --thumb-face: var(--color-on-signal); --thumb-ink: var(--color-signal); --thumb-line: var(--color-signal); }
     .timeline-scrub input:disabled { --thumb-face: var(--color-closed-bg); --thumb-ink: var(--color-closed); --thumb-line: var(--color-closed); --color-plate: var(--color-field-border); cursor: not-allowed; }
     .timeline-free { grid-column: 1 / -1; align-self: center; justify-self: center; font-size: var(--size-xs); }
-    .timeline-bar { position: relative; container-type: inline-size; display: flex; align-items: center; min-width: 0; overflow: hidden; border: var(--stroke) solid currentColor; border-radius: var(--round-control); font-size: var(--size-xs); font-weight: 700; text-decoration: none; }
+    /* A barra troca de estado sem transição: é um relógio. */
+    .timeline-bar { position: relative; container-type: inline-size; transition: none; display: flex; align-items: center; min-width: 0; overflow: hidden; border: var(--stroke) solid currentColor; border-radius: var(--round-control); font-size: var(--size-xs); font-weight: 700; text-decoration: none; }
     /* O contorno de fora engrossa a borda sem empurrar o texto. */
     .timeline-bar:any-link:hover:not(:focus-visible) { outline: var(--stroke) solid currentColor; }
     .timeline-bar:focus-visible { z-index: 1; }
+    /* A locação aberta, na faixa do carro. */
+    .timeline-bar[aria-current] { border: 3px solid var(--color-ink); }
     .timeline-bar.status-maintenance, .timeline-hatch { background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, currentColor 18%, transparent) 6px 9px); }
     .timeline-code { flex: 1; text-align: center; }
     .timeline-text { display: none; flex-wrap: wrap; gap: var(--space-2); block-size: 1.5em; overflow: hidden; padding: 0 var(--space-2); line-height: 1.5; white-space: nowrap; }
@@ -454,6 +487,25 @@
        O carro ocupa 40 px com mouse (barra de 32) e 48 px com toque (barra de 44). */
     .timeline[role='region'] { --row-pad: 2px; overflow: auto hidden; border-width: var(--stroke) 0; border-radius: 0; }
     .timeline[role='region']:focus-visible { outline-offset: -2px; }
+    /* A régua fica fora da área que rola, com as mesmas colunas dela. No celular prende no alto enquanto os carros passam. */
+    .timeline-ruler { z-index: 3; overflow-x: clip; border-width: var(--stroke) 0 0; border-radius: 0; }
+    .timeline-ruler .timeline-scrub { padding-inline: var(--space-4); border-bottom: 0; }
+    .timeline-ruler .timeline-label { flex-wrap: wrap; gap: 0 var(--space-3); line-height: 1.3; }
+    .timeline-summary { font-size: var(--size-xs); font-weight: 400; }
+    .timeline-ruler input:focus-visible { outline-offset: -2px; }
+
+    @media (max-width: 1023.98px) {
+        .timeline-ruler { position: sticky; top: 0; }
+        /* O que recebe foco embaixo da régua presa sobe até aparecer. */
+        .timeline-rows a { scroll-margin-top: 7rem; }
+    }
+
+    .timeline-span { font-size: var(--size-xs); }
+
+    /* Faixa do carro, no alto da ficha, da retirada e da devolução. */
+    .strip { margin: calc(var(--pad) * -1) calc(var(--pad) * -1) var(--pad); background: var(--color-surface); }
+    .strip .timeline { border-top: 0; }
+
     .timeline-car { display: inline-grid; place-items: center start; min-height: var(--control-height); color: inherit; }
     .timeline-row:not(.timeline-head) .timeline-car { min-height: 0; }
     .timeline-car .plate { min-width: 5.5rem; }
@@ -464,7 +516,7 @@
     }
 
     @container (min-width: 48rem) {
-        .timeline[role='region'] .timeline-row { grid-template-columns: clamp(15rem, 24cqi, 26rem) minmax(0, 1fr); padding-right: 0; padding-left: var(--space-4); }
+        :is(.timeline[role='region'], .timeline-ruler) .timeline-row { grid-template-columns: clamp(15rem, 24cqi, 26rem) minmax(0, 1fr); padding-right: 0; padding-left: var(--space-4); }
     }
 
     @container (max-width: 47.99rem) {
@@ -504,7 +556,7 @@
     .receipt-what { display: grid; flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
     .receipt .receipt-total { padding-top: var(--space-3); border-top: 2px solid var(--color-ink); font-size: var(--size-lg); }
 
-    @media (min-width: 640px) {
+    @media (min-width: 640px) and (max-width: 1023.98px), (min-width: 1280px) {
         .damage-row { grid-template-columns: minmax(0, 1fr) 10rem auto; align-items: start; }
         .damage-row .btn { margin-top: calc(var(--size-sm) * 1.45 + var(--space-1)); }
     }
