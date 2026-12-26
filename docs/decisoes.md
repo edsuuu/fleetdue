@@ -484,6 +484,20 @@ Pedido do dono em 24/12/2026: cada projeto com desenho próprio. O plano está e
 - No painel, a régua da hora só marca o que vence até a hora escolhida. O estado gravado e os contadores não mudam.
 - Nenhuma migration, tabela ou regra de negócio muda.
 
+### Para onde foi cada item do menu
+
+| Item da barra lateral | Lugar novo |
+|---|---|
+| Hoje | A marca, no começo da faixa. No celular, nas telas de dentro, também o link "Balcão" |
+| Disponibilidade | Link "Buscar carro livre", no alto do painel. A rota `/disponibilidade` continua |
+| Nova reserva | Botão na faixa |
+| Locações | Link "Todas as locações", no pé do painel |
+| Frota | Link "Frota" no cabeçalho da coluna de placas e no pé do painel |
+| Manutenções | Contadores "Oficina" e "Revisões"; a tela completa, em "Todas as manutenções", no pé do painel |
+| Multas | Contador "Multas"; a tela completa, em "Todas as multas", no pé do painel |
+| Clientes, Tarifas, Usuários | Menu "Cadastros". Tarifas e Usuários só para quem tem a permissão |
+| Configurações, Sair | No mesmo menu, com o nome da pessoa |
+
 ### Etapa 1: esqueleto e prova
 
 - A linha do tempo presa sobe junto com a página quando é alta demais, até sobrarem 14rem para o detalhe. A altura dela é medida na tela e vira também a folga do foco do teclado (`scroll-padding-top`). Só com `position: sticky`, uma frota com várias faixas por carro esconderia as últimas linhas.
@@ -540,3 +554,10 @@ Pedido do dono em 24/12/2026: cada projeto com desenho próprio. O plano está e
 - Da galeria ficaram o vídeo (com a tela Hoje na capa), a vistoria, o contrato e a devolução. Disponibilidade, reserva, multas e clientes viraram texto no passo deles. As imagens continuam em `site/midia`, porque o roteiro as grava.
 - Os contadores têm 20 px e ficam embaixo da linha em qualquer largura. "Próxima devolução" é uma hora, não uma contagem: no celular fica em cima das duas fileiras de dois.
 - Tocar nos dias também para a cena de abertura, e a linha "agora" volta à vista quando a régua anda.
+
+### Etapa 5: fecho
+
+- A revisão achou quatro defeitos de composição, corrigidos onde a peça foi desenhada: a lista de um contador com um item só ficava numa coluna de 370 px numa tela de 1920, e passou a usar a largura da lista; o botão "Buscar" descia quando um campo ao lado mostrava erro; título colado na linha do tempo e na tabela de carros livres; "A partir de" e "Diária (R$)" se liam como uma frase só no cadastro de tarifa em 375 px.
+- `docs/evidencias/design/` guarda as mesmas telas de antes, mais as novas do painel, e não as 75 que o teste fotografa: tudo daria mais de 140 MB num repositório público. As outras saem do artefato `telas`, que o CI refaz a cada envio. As fotos foram regravadas em JPEG de qualidade 60, sem mudar de tamanho.
+- As duas fotos da primeira dobra ficam em cinza ao lado das coloridas (`hoje-dobra-*-cinza.jpg`), que é a prova pedida: sem a cor, o desenho ainda tem de ser deste projeto.
+- `bin/conferir-repo.sh` lê o histórico de todos os ramos da pasta, e a pasta de trabalho guarda, só no computador, o histórico antigo que não vai ao ar (D2 em `docs/validacao.md`). A conferência roda num clone com o ramo enviado, que é o que o público recebe. O script não mudou.
