@@ -17,6 +17,12 @@ function designTokens(): array
         $tokens[$match[1]] = [$match[2], $match[3] ?? $match[2]];
     }
 
+    preg_match_all('/--color-([a-z-]+):\s*var\(--color-([a-z-]+)\);/', $css, $aliases, PREG_SET_ORDER);
+
+    foreach ($aliases as [, $alias, $token]) {
+        $tokens[$alias] = $tokens[$token];
+    }
+
     return $tokens;
 }
 
@@ -78,7 +84,7 @@ test('o par de cores passa em AA nos dois temas', function (string $foreground, 
         $pairs['foco em '.$background] = ['plate', $background, 3.0];
     }
 
-    foreach (['reserved', 'open', 'maintenance', 'late', 'closed'] as $state) {
+    foreach (['reserved', 'open', 'maintenance', 'danger', 'closed'] as $state) {
         $pairs['selo '.$state] = [$state, $state.'-bg', 4.5];
     }
 
@@ -89,11 +95,39 @@ test('o par de cores passa em AA nos dois temas', function (string $foreground, 
     return $pairs;
 });
 
-test('os neutros claros são cinza puro, sem tom quente', function (string $token): void {
-    $hex = designTokens()[$token][0];
+test('nenhum neutro é quente: o vermelho não passa do azul', function (string $token): void {
+    foreach (designTokens()[$token] as $hex) {
+        [$red, , $blue] = array_map(hexdec(...), mb_str_split(mb_substr($hex, 1), 2));
 
-    expect(array_unique(mb_str_split(mb_substr($hex, 1), 2)))->toHaveCount(1, sprintf('%s é %s', $token, $hex));
-})->with(['paper', 'surface', 'line', 'closed-bg']);
+        expect($red)->toBeLessThanOrEqual($blue, sprintf('%s é %s', $token, $hex));
+    }
+})->with(['paper', 'surface', 'line', 'ink', 'ink-soft', 'closed-bg']);
+
+test('o amarelo de sinalização leva contorno de 2 px, porque sozinho não se separa do branco', function (): void {
+    $tokens = designTokens();
+    $css = (string) file_get_contents(dirname(__DIR__, 2).'/site/components.css');
+
+    expect(contrastRatio($tokens['signal'][0], $tokens['paper'][0]))->toBeLessThan(3.0)
+        ->and(contrastRatio($tokens['on-signal'][0], $tokens['paper'][0]))->toBeGreaterThanOrEqual(3.0)
+        ->and(contrastRatio($tokens['signal'][1], $tokens['paper'][1]))->toBeGreaterThanOrEqual(3.0)
+        ->and($css)->toMatch('/\.status-late[^{]*\{[^}]*--face: var\(--color-signal\); border: 2px solid var\(--color-on-signal\)/');
+});
+
+test('a letra é só a Overpass, com a licença junto, e nada tem sombra', function (): void {
+    $root = dirname(__DIR__, 2);
+
+    expect(array_map(basename(...), glob($root.'/site/fonts/*') ?: []))->toEqualCanonicalizing([
+        'OFL-overpass-mono.txt', 'OFL-overpass.txt',
+        'overpass-latin-400-normal.woff2', 'overpass-latin-700-normal.woff2', 'overpass-latin-800-normal.woff2',
+        'overpass-mono-latin-400-normal.woff2', 'overpass-mono-latin-500-normal.woff2',
+    ]);
+
+    foreach (['site/tokens.css', 'site/components.css', 'site/estilo.css', 'resources/css/app.css', 'resources/css/print.css'] as $file) {
+        expect((string) file_get_contents($root.'/'.$file))->not->toMatch('/archivo|ibm plex/i', $file);
+    }
+
+    expect((string) file_get_contents($root.'/site/components.css'))->not->toContain('box-shadow');
+});
 
 test('nenhuma Blade usa cor literal nem cor da paleta do Tailwind', function (): void {
     expect(bladeFiles())->not->toBeEmpty();
