@@ -308,7 +308,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="soft">Quando a tabela não cabe (menos de 960 px de largura útil), cada linha vira um bloco com o nome da coluna ao lado do valor.</p>
+        <p class="soft">Quando a tabela não cabe (menos de 1.072 px de largura útil), cada linha vira um bloco com o nome da coluna ao lado do valor.</p>
         <nav class="pagination" aria-label="Paginação"><button type="button" class="btn btn-outline" disabled>Anterior</button><span class="soft">Página 1 de 3</span><button type="button" class="btn btn-outline">Próxima</button></nav>
 <details><summary>Código Blade</summary><pre>&lt;x-table label="Locações" :columns="['Nº', 'Cliente']"&gt;
     &lt;tr&gt;&lt;td data-label="Nº"&gt;12&lt;/td&gt;&lt;td data-label="Cliente"&gt;...&lt;/td&gt;&lt;/tr&gt;
@@ -525,15 +525,15 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
                     <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">ABC1D23</span></span><span class="timeline-name">Carro de exemplo A</span></span>
                     <div class="timeline-track">
                         <span class="timeline-now" aria-hidden="true"></span>
-                        <a href="#h-regua" class="timeline-bar status-open" style="grid-column: 1 / 59" data-due="58" aria-label="Na rua, volta 07/01 10:00" title="Na rua, volta 07/01 10:00"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text" aria-hidden="true"><span>Na rua</span><span class="timeline-who">volta 07/01 10:00</span></span></a>
-                        <a href="#h-regua" class="timeline-bar status-reserved" style="grid-column: 83 / 155" data-due="82" aria-label="Reservada, sai 08/01 10:00" title="Reservada, sai 08/01 10:00"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text" aria-hidden="true"><span>Reservada</span><span class="timeline-who">sai 08/01 10:00</span></span></a>
+                        <a href="#h-regua" class="timeline-bar status-open" style="grid-column: 1 / 59" data-due="58" aria-label="Na rua volta 07/01 10:00" title="Na rua volta 07/01 10:00"><span class="timeline-code" aria-hidden="true">N</span><span class="timeline-text" aria-hidden="true"><span>Na rua</span> <span class="timeline-who">volta 07/01 10:00</span></span></a>
+                        <a href="#h-regua" class="timeline-bar status-reserved" style="grid-column: 83 / 155" data-due="82" aria-label="Reservada sai 08/01 10:00" title="Reservada sai 08/01 10:00"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text" aria-hidden="true"><span>Reservada</span> <span class="timeline-who">sai 08/01 10:00</span></span></a>
                     </div>
                 </li>
                 <li class="timeline-row">
                     <span class="timeline-label"><span class="plate"><span class="plate-band" aria-hidden="true">BRASIL</span><span class="plate-chars">DEF4G56</span></span><span class="timeline-name">Carro de exemplo B</span></span>
                     <div class="timeline-track">
                         <span class="timeline-now" aria-hidden="true"></span>
-                        <a href="#h-regua" class="timeline-bar status-reserved" style="grid-column: 27 / 99" data-due="26" aria-label="Reservada, sai 06/01 02:00" title="Reservada, sai 06/01 02:00"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text" aria-hidden="true"><span>Reservada</span><span class="timeline-who">sai 06/01 02:00</span></span></a>
+                        <a href="#h-regua" class="timeline-bar status-reserved" style="grid-column: 27 / 99" data-due="26" aria-label="Reservada sai 06/01 02:00" title="Reservada sai 06/01 02:00"><span class="timeline-code" aria-hidden="true">R</span><span class="timeline-text" aria-hidden="true"><span>Reservada</span> <span class="timeline-who">sai 06/01 02:00</span></span></a>
                     </div>
                 </li>
             </ul>
@@ -605,12 +605,12 @@ $this-&gt;dispatch('toast', variant: 'success', text: 'Perfil atualizado.');</pr
         </div>
         <div class="timeline-foot">
             <ul class="timeline-legend" aria-label="Legenda">
-                <li><span class="status status-reserved">R · Reservada</span></li>
-                <li><span class="status status-open">N · Na rua</span></li>
-                <li><span class="status status-late">A · Atrasada</span></li>
-                <li><span class="status status-maintenance timeline-hatch">M · Manutenção</span></li>
-                <li><span class="status status-late">O · Oficina atrasada</span></li>
-                <li><span class="status status-closed">E · Encerrada</span></li>
+                <li><span class="status status-reserved">R: Reservada</span></li>
+                <li><span class="status status-open">N: Na rua</span></li>
+                <li><span class="status status-late">A: Atrasada</span></li>
+                <li><span class="status status-maintenance timeline-hatch">M: Manutenção</span></li>
+                <li><span class="status status-late">O: Oficina atrasada</span></li>
+                <li><span class="status status-closed">E: Encerrada</span></li>
                 <li class="soft"><span class="timeline-now-key" aria-hidden="true"></span>agora</li>
             </ul>
         </div>

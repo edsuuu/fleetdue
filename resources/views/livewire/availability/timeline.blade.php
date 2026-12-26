@@ -26,12 +26,12 @@
 
                 <div class="timeline-foot">
                     <ul class="timeline-legend" aria-label="Legenda">
-                        <li><span class="status status-reserved">R · Reservada</span></li>
-                        <li><span class="status status-open">N · Na rua</span></li>
-                        <li><span class="status status-late">A · Atrasada</span></li>
-                        <li><span class="status status-maintenance timeline-hatch">M · Manutenção</span></li>
-                        <li><span class="status status-late">O · Oficina atrasada</span></li>
-                        <li><span class="status status-closed">E · Encerrada</span></li>
+                        <li><span class="status status-reserved">R: Reservada</span></li>
+                        <li><span class="status status-open">N: Na rua</span></li>
+                        <li><span class="status status-late">A: Atrasada</span></li>
+                        <li><span class="status status-maintenance timeline-hatch">M: Manutenção</span></li>
+                        <li><span class="status status-late">O: Oficina atrasada</span></li>
+                        <li><span class="status status-closed">E: Encerrada</span></li>
                         <li class="soft"><span class="timeline-now-key" aria-hidden="true"></span>agora</li>
                     </ul>
 

@@ -28,8 +28,11 @@
     .subtitle { margin: 0; font-size: var(--size-lg); }
     .soft { color: var(--color-ink-soft); }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-    /* O recheio de cima e de baixo só aumenta a área de toque: em linha, não empurra o texto. */
-    .link { min-width: var(--touch-target); color: var(--color-plate); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; background: none; border: 0; padding: calc((var(--touch-target) - 1em) / 2) 0; font: inherit; }
+    /* Placa, código e hexadecimal: "fl" e "ff" ocupam as duas colunas, sem virar uma letra só. */
+    .mono, .money, .plate-chars, .codes, .control-code, pre, code { font-variant-ligatures: none; }
+    /* O recheio de cima e de baixo só aumenta a área de toque: em linha, não empurra o texto. Com a caixa
+       da letra em 1,27em, o alvo chega a 44 px em linha e em bloco. */
+    .link { min-width: var(--touch-target); color: var(--color-plate); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; background: none; border: 0; padding: calc((var(--touch-target) - 1.25em) / 2) 0; font: inherit; }
     .link:hover { text-decoration-thickness: 2px; }
     .link:active { color: var(--color-ink); }
 
@@ -114,8 +117,8 @@
     /* Placa Mercosul: faixa azul, caracteres monoespaçados escuros em fundo claro. */
 
     .plate { display: inline-grid; min-width: 6.5rem; overflow: hidden; border: var(--stroke) solid var(--color-plate-ink); border-radius: var(--round-card); background: var(--color-plate-face); color: var(--color-plate-ink); text-align: center; vertical-align: middle; }
-    .plate-band { background: var(--color-plate-band); color: var(--color-plate-band-ink); font-family: var(--font-ui); font-size: var(--size-xs); font-weight: 700; letter-spacing: .12em; line-height: .9375rem; }
-    .plate-chars { padding: 1px var(--space-2); font-family: var(--font-mono); font-size: var(--size-md); font-weight: 500; line-height: 1rem; white-space: nowrap; }
+    .plate-band { background: var(--color-plate-band); color: var(--color-plate-band-ink); font-family: var(--font-ui); font-size: var(--size-xs); font-weight: 700; letter-spacing: .12em; line-height: .875rem; }
+    .plate-chars { padding: 2px var(--space-2) 1px; font-family: var(--font-mono); font-size: var(--size-md); font-weight: 500; line-height: 1rem; white-space: nowrap; }
 
     /* Placa e nome do carro: o nome quebra na coluna dele, nunca por baixo da placa. */
     .vehicle { display: flex; align-items: center; gap: var(--space-3); }
@@ -162,7 +165,7 @@
     .table tbody tr:last-child td { border-bottom: 0; }
     .table tbody tr:hover { background: color-mix(in srgb, var(--color-plate) 7%, transparent); }
 
-    @container (max-width: 60rem) {
+    @container (max-width: 67rem) {
         .table, .table tbody, .table td { display: block; }
         .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
         .table tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); column-gap: var(--space-5); padding: var(--space-2) 0; border-bottom: var(--stroke) solid var(--color-field-border); }
@@ -392,16 +395,16 @@
     .timeline-now { position: absolute; top: -2px; bottom: calc(-1 * var(--row-pad, var(--space-2)) - 1px); left: calc(var(--at) / var(--hours) * 100%); translate: -50% 0; pointer-events: none; }
 
     /* Régua da hora: um range nativo com um traço por dia. O pegador fica na mesma vertical da linha de agora. */
-    .timeline-scrub { --thumb: 1.75rem; --thumb-face: var(--color-signal); --thumb-ink: var(--color-on-signal); --ruler: calc(100% - var(--thumb)); padding-block: var(--space-1); border-bottom: var(--stroke) solid var(--color-line); }
+    .timeline-scrub { --thumb: 1.75rem; --thumb-face: var(--color-signal); --thumb-ink: var(--color-on-signal); --thumb-line: var(--color-on-signal); --ruler: calc(100% - var(--thumb)); padding-block: var(--space-1); border-bottom: var(--stroke) solid var(--color-line); }
     .timeline-scrub .timeline-label { font-weight: 700; }
     .timeline-scrub input { appearance: none; display: block; width: calc(100% + var(--thumb)); height: var(--touch-target); margin: 0 calc(var(--thumb) / -2); border-radius: var(--round-control); background: repeating-linear-gradient(to right, var(--color-field-border) 0 var(--stroke), transparent var(--stroke) calc(100% / var(--days))) center / var(--ruler) 1.25rem no-repeat; cursor: ew-resize; touch-action: pan-y; }
     .timeline-scrub input::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(to right, var(--color-plate) calc(var(--at) / var(--hours) * 100%), var(--color-field-border) 0) center / var(--ruler) 100% no-repeat; }
     .timeline-scrub input::-moz-range-track { height: 6px; background: linear-gradient(to right, var(--color-plate) calc(var(--at) / var(--hours) * 100%), var(--color-field-border) 0) center / var(--ruler) 100% no-repeat; }
-    .timeline-scrub input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 2rem; margin-top: calc(3px - 1rem); border: 2px solid var(--color-on-signal); border-radius: var(--round-control); background: linear-gradient(to right, transparent 7px, var(--thumb-ink) 7px 9px, transparent 9px 15px, var(--thumb-ink) 15px 17px, transparent 17px) center / 100% 40% no-repeat var(--thumb-face); }
-    .timeline-scrub input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: 2rem; border: 2px solid var(--color-on-signal); border-radius: var(--round-control); background: linear-gradient(to right, transparent 7px, var(--thumb-ink) 7px 9px, transparent 9px 15px, var(--thumb-ink) 15px 17px, transparent 17px) center / 100% 40% no-repeat var(--thumb-face); }
+    .timeline-scrub input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 2rem; margin-top: calc(3px - 1rem); border: 2px solid var(--thumb-line); border-radius: var(--round-control); background: linear-gradient(to right, transparent 7px, var(--thumb-ink) 7px 9px, transparent 9px 15px, var(--thumb-ink) 15px 17px, transparent 17px) center / 100% 40% no-repeat var(--thumb-face); }
+    .timeline-scrub input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: 2rem; border: 2px solid var(--thumb-line); border-radius: var(--round-control); background: linear-gradient(to right, transparent 7px, var(--thumb-ink) 7px 9px, transparent 9px 15px, var(--thumb-ink) 15px 17px, transparent 17px) center / 100% 40% no-repeat var(--thumb-face); }
     .timeline-scrub input:hover { --thumb-face: color-mix(in srgb, var(--color-signal) 80%, var(--color-plate-face)); }
-    .timeline-scrub input:active { --thumb-face: var(--color-on-signal); --thumb-ink: var(--color-signal); }
-    .timeline-scrub input:disabled { --thumb-face: var(--color-closed-bg); --thumb-ink: var(--color-closed); --color-plate: var(--color-field-border); cursor: not-allowed; }
+    .timeline-scrub input:active { --thumb-face: var(--color-on-signal); --thumb-ink: var(--color-signal); --thumb-line: var(--color-signal); }
+    .timeline-scrub input:disabled { --thumb-face: var(--color-closed-bg); --thumb-ink: var(--color-closed); --thumb-line: var(--color-closed); --color-plate: var(--color-field-border); cursor: not-allowed; }
     .timeline-free { grid-column: 1 / -1; align-self: center; justify-self: center; font-size: var(--size-xs); }
     .timeline-bar { position: relative; container-type: inline-size; display: flex; align-items: center; min-width: 0; overflow: hidden; border: var(--stroke) solid currentColor; border-radius: var(--round-control); font-size: var(--size-xs); font-weight: 700; text-decoration: none; }
     /* O contorno de fora engrossa a borda sem empurrar o texto. */
@@ -449,7 +452,7 @@
 
     /* No sistema a linha do tempo não tem caixa: encosta nas bordas e, quando os dias não cabem, rola por dentro.
        O carro ocupa 40 px com mouse (barra de 32) e 48 px com toque (barra de 44). */
-    .timeline[role='region'] { --row-pad: 3px; overflow: auto hidden; border-width: var(--stroke) 0; border-radius: 0; }
+    .timeline[role='region'] { --row-pad: 2px; overflow: auto hidden; border-width: var(--stroke) 0; border-radius: 0; }
     .timeline[role='region']:focus-visible { outline-offset: -2px; }
     .timeline-car { display: inline-grid; place-items: center start; min-height: var(--control-height); color: inherit; }
     .timeline-row:not(.timeline-head) .timeline-car { min-height: 0; }
@@ -457,7 +460,6 @@
     .timeline-car .plate-chars { padding-inline: var(--space-1); }
 
     @media (pointer: coarse), (max-width: 1023.98px) {
-        .timeline[role='region'] { --row-pad: 2px; }
         .timeline-row:not(.timeline-head) .timeline-car { min-height: var(--touch-target); }
     }
 

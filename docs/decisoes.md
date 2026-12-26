@@ -511,5 +511,7 @@ Pedido do dono em 24/12/2026: cada projeto com desenho próprio. O plano está e
 - O escolhido no menu de cadastros, nas abas e no tema é azul cheio. A borda grossa de um lado só, nas abas e nos avisos, saiu.
 - "BRASIL" na placa subiu de 9 para 14 px, o menor tamanho permitido. A placa continua cabendo na linha de 40 px.
 - A partir de 768 px o contador põe o número em cima do nome, para os sete caberem numa linha com texto de 16 px.
-- A tabela vira blocos abaixo de 60rem de largura útil, e não 52rem: a letra maior precisa de mais espaço.
+- A tabela vira blocos abaixo de 67rem de largura útil, e não 52rem: a letra maior precisa de mais espaço.
 - Em `design-system.html` os estados "sob o mouse", "foco" e "pressionado" são cópias das próprias regras de `components.css`, feitas por script. O axe mede o contraste deles junto com o resto.
+- A Overpass Mono junta "fl" e "ff" numa letra só e desalinha a coluna. As ligaduras ficam desligadas em placa, código, dinheiro e hexadecimal.
+- A legenda da linha do tempo passou de "R · Reservada" para "R: Reservada": na Overpass o ponto do meio cola na palavra seguinte.
