@@ -744,13 +744,70 @@ const PAGINAS = [
     { nome: 'site', rota: '', preparar: (pagina) => expect(pagina.locator('#agora')).toHaveText('qua 06/01 10:00') },
     { nome: 'site-sem-atraso', rota: '', preparar: async (pagina) => { await pedido('Mobi, de 11 a 13')(pagina); await pagina.locator('#hora').fill('0'); } },
     { nome: 'site-tudo-atrasado', rota: '', preparar: async (pagina) => { await pedido('Compass, de 15 a 17')(pagina); await pagina.locator('#hora').fill('104'); } },
-    { nome: 'site-sem-script', rota: '', semScript: true },
+    {
+        nome: 'site-sem-script', rota: '', semScript: true, async preparar(pagina) {
+            await expect(pagina.locator('#hora')).toBeHidden();
+            await expect(pagina.locator('#frota .timeline-rows > li')).toHaveCount(6);
+            await pedido('Compass, de 15 a 17')(pagina);
+            await expect(pagina.locator('.r-atraso')).toBeVisible();
+            await expect(pagina.locator('.g-atraso')).toBeVisible();
+            await expect(pagina.locator('.r-cruza')).toBeHidden();
+        },
+    },
     { nome: 'design-system', rota: 'design-system.html' },
 ];
 
 for (const pagina of PAGINAS) {
     test(`site ${pagina.nome}`, async ({ browser, browserName }) => conferir({ browser, browserName }, { ...pagina, conta: null, recarregar: true }));
 }
+
+test('site composição: linha de borda a borda, título de placa e, no celular, placa e régua presas', async ({ page }) => {
+    if (!process.env.E2E_PUBLICADA) {
+        await servirPagina(page.context());
+    }
+
+    await page.goto(SITE);
+    await expect(page.locator('#agora')).toHaveText('qua 06/01 10:00');
+
+    for (const [width, height] of [[375, 667], [768, 1024], [1280, 800], [1440, 900], [1920, 1080]]) {
+        await page.setViewportSize({ width, height });
+        const fora = await page.evaluate(() => {
+            const largura = document.documentElement.clientWidth;
+            const titulos = [...document.querySelectorAll('h1, h2, h3')].filter((titulo) => parseFloat(getComputedStyle(titulo).fontSize) > 28);
+            const linhas = [...document.querySelectorAll('.timeline')].filter((linha) => {
+                const { left, right } = linha.getBoundingClientRect();
+                const { borderLeftWidth, borderRadius } = getComputedStyle(linha);
+
+                return left !== 0 || Math.abs(right - largura) > 1 || borderLeftWidth !== '0px' || borderRadius !== '0px';
+            });
+
+            return [...titulos, ...linhas].map((elemento) => elemento.outerHTML.slice(0, 80));
+        });
+        expect(fora, `${width} px`).toEqual([]);
+
+        // Do título aos contadores, o exemplo cabe na primeira dobra do computador.
+        if (width >= 1280) {
+            expect((await page.locator('#frota').boundingBox()).y + (await page.locator('#frota').boundingBox()).height, `dobra em ${width} x ${height}`).toBeLessThanOrEqual(height);
+        }
+    }
+
+    await page.setViewportSize({ width: 375, height: 667 });
+    const contadores = await page.locator('.frota .board-item:not(.proxima)').evaluateAll((itens) => itens.map((item) => item.getBoundingClientRect().toJSON()));
+    expect(new Set(contadores.map(({ top }) => Math.round(top))).size).toBe(2);
+    expect(new Set(contadores.map(({ left }) => Math.round(left))).size).toBe(2);
+    expect(contadores[0].top).toBeGreaterThan((await page.locator('.timeline-rows').first().boundingBox()).y);
+
+    const regiao = page.getByRole('region', { name: /^Exemplo de linha do tempo/ });
+    const carro = page.locator('#frota .timeline-rows .timeline-car').first();
+    await regiao.evaluate((area) => { area.scrollLeft = area.scrollWidth; });
+    expect(await carro.boundingBox()).toMatchObject({ x: 0, width: 96 });
+
+    // A linha de agora volta à vista quando a régua anda.
+    await page.locator('#hora').fill('60');
+    await expect.poll(async () => (await page.locator('#frota .timeline-now').first().boundingBox()).x).toBeGreaterThanOrEqual(90);
+    await carro.evaluate((placa) => window.scrollTo(0, placa.getBoundingClientRect().top + scrollY));
+    expect((await page.locator('.timeline-ruler').boundingBox()).y).toBe(0);
+});
 
 test('site movimento da etiqueta Atrasada', async ({ page }) => {
     await page.addInitScript(() => {
