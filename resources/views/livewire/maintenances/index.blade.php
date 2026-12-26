@@ -42,7 +42,7 @@
             @foreach ($maintenances as $maintenance)
                 <tr wire:key="maintenance-{{ $maintenance['id'] }}">
                     <td data-label="Placa"><x-plate :value="$maintenance['plate']" /></td>
-                    <td data-label="Veículo"><x-vehicle-name :value="$maintenance['vehicle']" /></td>
+                    <td data-label="Veículo"><span><x-vehicle-name :value="$maintenance['vehicle']" /></span></td>
                     <td data-label="Serviço">
                         <span class="grid">
                             <strong>{{ $maintenance['kind'] }}</strong>

@@ -23,7 +23,7 @@
                 <tr wire:key="rental-{{ $rental['id'] }}">
                     <td data-label="Nº" class="mono"><a href="{{ route('rentals.show', $rental['id']) }}" wire:navigate class="link" aria-label="Abrir a locação nº {{ $rental['id'] }}">{{ $rental['id'] }}</a></td>
                     <td data-label="Cliente">{{ $rental['customer'] }}</td>
-                    <td data-label="Veículo"><x-vehicle-name :value="$rental['vehicle']" /></td>
+                    <td data-label="Veículo"><span><x-vehicle-name :value="$rental['vehicle']" /></span></td>
                     <td data-label="Placa"><x-plate :value="$rental['plate']" /></td>
                     <td data-label="Início" class="mono whitespace-nowrap">{{ $rental['starts_at'] }}</td>
                     <td data-label="Fim" class="mono whitespace-nowrap">{{ $rental['ends_at'] }}</td>

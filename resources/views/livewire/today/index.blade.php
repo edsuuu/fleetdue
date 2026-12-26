@@ -14,7 +14,8 @@
         <livewire:availability.timeline :per-page="8" :vehicle-ids="$vehicleIds" :table="is_null($vehicle) ? 'folded' : 'none'" />
     </div>
 
-    <div class="panel-bottom">
+    {{-- O WebKit põe o foco no meio da janela sem descontar a parte presa. Aqui ele desce até aparecer. --}}
+    <div class="panel-bottom" x-data x-on:focusin="$event.target.matches(':focus-visible') && requestAnimationFrame(() => $event.target.scrollIntoView({ block: 'nearest' }))">
         @if (! is_null($vehicle))
             <section aria-labelledby="titulo-carro">
                 <header class="panel-car">
