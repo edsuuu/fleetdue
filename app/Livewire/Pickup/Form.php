@@ -59,6 +59,7 @@ final class Form extends Component
         $this->reset('vehicle_id');
         $this->resetErrorBag();
         $this->dispatch('toast', variant: 'success', text: 'Veículo trocado. O valor combinado não muda.');
+        $this->dispatch('rental-changed');
     }
 
     public function save(RentalService $rentals, InspectionService $inspections, VehicleSchedule $schedule): void

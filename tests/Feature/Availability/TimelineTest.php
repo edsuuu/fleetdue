@@ -156,3 +156,18 @@ test('o filtro de carros vale para a frota inteira e volta para a primeira pági
 
     expect($component->getPage())->toBe(1);
 });
+
+test('a régua recebe a hora em que cada carro tem de sair ou voltar', function (): void {
+    $vehicle = Vehicle::factory()->create();
+    // Agora são 08:30. O que vence às 10:45 só conta às 11:00.
+    Rental::factory()->for($vehicle)->open()->create(['starts_at' => '2027-01-08 10:00:00', 'ends_at' => '2027-01-10 10:45:00']);
+    Rental::factory()->for($vehicle)->create(['starts_at' => '2027-01-11 09:00:00', 'ends_at' => '2027-01-30 09:00:00']);
+    Rental::factory()->for(Vehicle::factory())->open()->create(['starts_at' => '2027-01-02 10:00:00', 'ends_at' => '2027-01-09 10:00:00']);
+    Maintenance::factory()->for(Vehicle::factory())->create(['starts_at' => '2027-01-12 08:00:00', 'ends_at' => '2027-01-13 08:00:00']);
+
+    $timeline = Livewire::actingAs(User::factory()->create())->test(Timeline::class)->assertSeeHtml('id="regua"');
+
+    preg_match_all('/data-due="(\d+)" data-state="(\w+)"/', $timeline->html(), $found, PREG_SET_ORDER);
+
+    expect(array_map(fn (array $bar): array => [$bar[1], $bar[2]], $found))->toBe([['11', 'open'], ['33', 'reserved']]);
+});

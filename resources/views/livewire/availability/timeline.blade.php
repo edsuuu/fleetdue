@@ -1,10 +1,14 @@
-<div>
+<div @class(['strip' => ! is_null($rentalId)])>
     @if ($table === 'only')
         @if ($rows->isEmpty())
             <p class="soft">Nenhuma ocupação nos próximos {{ count($days) }} dias.</p>
         @else
             <x-occupations :rows="$rows" />
         @endif
+    @elseif (! is_null($rentalId) && $rows->isNotEmpty())
+        <x-timeline :days="$days" :rows="$rows->items()" :hours="$hours" :now="$now" strip />
+    @elseif (! is_null($rentalId))
+        <p class="timeline-none soft">Carro fora de circulação e sem ocupação nestes dias.</p>
     @else
         <section aria-labelledby="titulo-linha">
             <h2 id="titulo-linha" class="subtitle timeline-title">Linha do tempo, próximos {{ count($days) }} dias</h2>
@@ -22,7 +26,7 @@
                     </x-slot:actions>
                 </x-empty>
             @else
-                <x-timeline :days="$days" :rows="$rows->items()" :hours="$hours" :now="$now" />
+                <x-timeline :days="$days" :rows="$rows->items()" :hours="$hours" :now="$now" :paginated="$rows->hasPages()" />
 
                 <div class="timeline-foot">
                     <ul class="timeline-legend" aria-label="Legenda">
