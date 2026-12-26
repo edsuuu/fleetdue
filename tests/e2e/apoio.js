@@ -77,7 +77,8 @@ export async function subirSistema({ porta = PORTA, dados = 'roteiro' } = {}) {
         pasta,
         storage,
         consultar(sql, ...valores) {
-            const conexao = new DatabaseSync(banco, { readOnly: true });
+            // Espera quem está gravando, como o sistema faz (busy_timeout).
+            const conexao = new DatabaseSync(banco, { readOnly: true, timeout: 5000 });
 
             try {
                 return conexao.prepare(sql).all(...valores);

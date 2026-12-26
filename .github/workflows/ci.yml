@@ -71,6 +71,14 @@ jobs:
           path: ${{ runner.temp }}/telas
           retention-days: 14
 
+      # O que estava na tela quando o caso caiu.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: falhas
+          path: test-results/**/error-context.md
+          retention-days: 14
+
   # Prints e vídeo da página, refeitos só a pedido: gh workflow run ci.yml --ref <branch>
   midia:
     if: github.event_name == 'workflow_dispatch'
