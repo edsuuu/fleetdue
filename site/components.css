@@ -182,6 +182,7 @@
         .table tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); column-gap: var(--space-5); padding: var(--space-2) 0; border-bottom: var(--stroke) solid var(--color-field-border); }
         .table tbody tr:last-child { border-bottom: 0; }
         .table td { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); height: auto; padding: var(--space-1) var(--space-3); border: 0; text-align: right; }
+        .table td > :is(.flex, .page-actions) { justify-content: flex-end; }
         .table td .link { --inset: var(--space-1); }
         .table td::before { content: attr(data-label); flex: none; color: var(--color-ink-soft); font-family: var(--font-ui); font-size: var(--size-xs); font-weight: 700; text-align: left; }
     }
@@ -288,10 +289,11 @@
     .panel-car { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
     .panel-more { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin-top: var(--space-4); }
 
-    /* Presa no alto, mas sobram sempre 14rem para o detalhe: se for alta demais, sobe com a página até caber. */
+    /* Presa no alto, mas sobram sempre 14rem para o detalhe: se for alta demais, sobe com a página até caber.
+       Sem JavaScript não há altura medida, e ela sobe inteira. */
     @media (min-width: 1024px) and (min-height: 720px) {
         html:has(.panel-top) { scroll-padding-top: min(var(--panel-height, 0px), 100dvh - 14rem); }
-        .panel-top { position: sticky; top: min(0px, 100dvh - 14rem - var(--panel-height, 0px)); z-index: 10; }
+        .panel-top { position: sticky; top: min(0px, 100dvh - 14rem - var(--panel-height, 200vh)); z-index: 10; }
     }
 
     /* Menu de cadastros */
@@ -505,6 +507,7 @@
     /* Faixa do carro, no alto da ficha, da retirada e da devolução. */
     .strip { margin: calc(var(--pad) * -1) calc(var(--pad) * -1) var(--pad); background: var(--color-surface); }
     .strip .timeline { border-top: 0; }
+    .strip .timeline-none { padding-inline: var(--pad); }
 
     .timeline-car { display: inline-grid; place-items: center start; min-height: var(--control-height); color: inherit; }
     .timeline-row:not(.timeline-head) .timeline-car { min-height: 0; }
@@ -517,6 +520,7 @@
 
     @container (min-width: 48rem) {
         :is(.timeline[role='region'], .timeline-ruler) .timeline-row { grid-template-columns: clamp(15rem, 24cqi, 26rem) minmax(0, 1fr); padding-right: 0; padding-left: var(--space-4); }
+        .strip .timeline[role='region'] .timeline-row { padding-left: var(--pad); }
     }
 
     @container (max-width: 47.99rem) {
@@ -526,6 +530,7 @@
         /* O nome do carro fica numa linha só dele, parada; embaixo, a placa presa e os dias que passam. */
         .timeline[role='region'] .timeline-name { position: sticky; left: 0; grid-area: 1 / 1 / auto / -1; justify-self: start; max-width: 100cqi; padding: var(--space-1) var(--space-2) 0; }
         .timeline[role='region'] .timeline-car { position: sticky; left: 0; z-index: 2; grid-area: 2 / 1; justify-items: center; min-height: 3rem; border-right: var(--stroke) solid var(--color-field-border); background: var(--color-surface); }
+        .timeline[role='region'] .timeline-span { padding-inline: var(--space-2); }
         .timeline[role='region'] .timeline-track { grid-area: 2 / 2; }
         .timeline[role='region'] .timeline-rows .timeline-track { grid-auto-rows: var(--touch-target); align-content: center; padding-block: 2px; }
         .timeline[role='region'] .timeline-now { top: 0; bottom: 0; }
