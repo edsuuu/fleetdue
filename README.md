@@ -4,9 +4,11 @@ Controle de uma locadora de veículos pequena, da reserva à devolução. Uma un
 
 [Página do projeto](https://edsuuu.github.io/fleetdue/) | [English](README.en.md)
 
-![Tela Hoje: contagens do dia e a linha do tempo da frota](site/midia/01-hoje.png)
+![Tela inicial: a faixa de contadores no alto, a linha do tempo da frota e, embaixo, o que pede atenção](site/midia/01-hoje.png)
 
-- Busca de carro livre por período, com valor estimado, e linha do tempo da frota.
+- Tela inicial com a frota inteira numa linha do tempo de 14 dias. A faixa do alto é o menu: tocar num contador (retiradas, devoluções, atrasadas, não retiradas, oficina, revisões, multas) deixa na linha do tempo só os carros dele e abre a lista embaixo.
+- Régua da hora: ande com ela para ver o que vence até lá.
+- Busca de carro livre por período, com valor estimado.
 - Reserva que o banco não deixa sobrepor: o mesmo carro nunca fica com duas ocupações no mesmo horário.
 - Retirada e devolução pelo celular, com quilometragem, combustível, itens e fotos.
 - Contrato para imprimir e fechamento com diárias, horas extras, quilômetros, combustível e avarias.
@@ -145,5 +147,14 @@ composer check                   # análise estática, estilo e testes
 npx playwright install && npm run e2e  # telas em três motores, regras e roteiro; precisa de ffmpeg
 bash bin/conferir-repo.sh        # clone limpo, instalação, testes, servidor, login e histórico
 ```
+
+O CI roda o mesmo em cada envio para a `main` e para `work/**`: `composer check` em PHP 8.4 e 8.5 e, no job `telas`, cada tela em Chromium, Firefox e WebKit, em sete larguras de 320 a 1920 px. As fotos ficam 14 dias no artefato `telas`. Num fork, sem abrir navegador na sua máquina:
+
+```bash
+gh workflow run ci.yml --ref <branch>                               # tudo, mais os prints e o vídeo da página no artefato midia
+gh workflow run ci.yml --ref <branch> -f testes="telas -g painel"   # só os casos com esse nome
+```
+
+O design system, com tokens e componentes funcionando, está em `site/design-system.html`.
 
 O objetivo, a arquitetura, o plano e as decisões estão em [`docs/`](docs/). Para contribuir, leia o [CONTRIBUTING](CONTRIBUTING.md).

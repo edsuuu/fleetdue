@@ -208,7 +208,7 @@ Tolerância e divisor da hora extra ficam em `config/fleetdue.php`.
 | Papéis com spatie | Coluna `role` em `users` | Já vem no template com seed e trait. Menos mudança |
 | CNH: 11 dígitos, sem dígito verificador | Validar o dígito | A regra oficial tem casos-limite; recusar CNH válida no balcão é pior que aceitar número errado, que o atendente confere no documento |
 | Atraso obriga realocar a reserva seguinte | Aceitar sobreposição "porque aconteceu" | A regra central não tem exceção. O carro não está no pátio; a reserva precisa de outro |
-| Rotas por área em `routes/areas/*.php` e menu com `Route::has()` | Um `web.php` e um menu editados por todos | Tarefas paralelas não tocam o mesmo arquivo; item de menu aparece quando a rota existe |
+| Rotas por área em `routes/areas/*.php` e menu "Cadastros" com `Route::has()` | Um `web.php` e um menu editados por todos | Tarefas paralelas não tocam o mesmo arquivo; o item aparece quando a rota existe |
 | Tokens num arquivo só, `site/tokens.css`, importado pelo app | Tokens no Tailwind e cópia no site | Página sem build e app usam a mesma fonte |
 | Playwright direto no E2E | Plugin de navegador do Pest | Vídeo e PDF garantidos pela API do Playwright |
 | Pest 4.7 | Pest 5.5 | Série em que os testes do template rodam. Trocar não entrega critério |
@@ -283,6 +283,18 @@ Sem gradiente, sem sombra, sem ilustração genérica, sem emoji. Estado nunca s
 
 T2 segue a skill `front-end-design-system`: anota de 2 a 4 referências reais em `docs/referencias.md`, monta `site/design-system.html` e só então estiliza as telas. Pode ajustar valores abaixo se o teste de contraste continuar passando, com registro em `docs/decisoes.md`.
 
+### Casca
+
+Não há barra lateral. A tela tem duas partes, uma em cima da outra, e as duas usam a largura inteira da janela:
+
+- **Faixa do balcão** (`x-counter`, `App\View\Components\Counter`): é o menu. A marca leva a `/hoje`; os sete contadores levam a `/hoje?lista=<chave>`; "Nova reserva" é o botão; "Cadastros" abre Clientes, Tarifas, Usuários, Configurações e Sair. Tarifas e Usuários só para quem tem a permissão. Em 1280 px ou mais fica numa linha; de 768 a 1279 px, em duas; no celular, os contadores ficam em duas colunas no painel e viram o link "Balcão" nas outras telas.
+- **Painel** (`/hoje`): em cima, a linha do tempo da frota, de borda a borda; embaixo, o detalhe do que foi tocado: a lista do contador (`?lista=`), as ocupações do carro (`?carro=`) ou, sem escolha, o que pede atenção. Com 1024 px de largura e 720 px de altura ou mais, a linha do tempo fica presa e sobram ao menos 14rem para o detalhe.
+- **Ficha, retirada e devolução**: abrem com a faixa do carro, a mesma linha do tempo com uma linha só, e a barra da locação marcada com `aria-current`. O resto usa `.sheet`, duas metades a partir de 1024 px.
+- **Régua da hora** (`.timeline-scrub`): `input` de faixa, passo de 1 h. Marca em amarelo o que vence até a hora escolhida. Não consulta nem grava nada: estado e contadores continuam os do banco.
+- **Entrada e erro**: uma placa, com a faixa azul e os campos.
+
+Os motivos e a tabela "para onde foi cada item do menu" estão em [`decisoes.md`](decisoes.md), na seção "Painel novo".
+
 ### Tokens
 
 Fonte única: `site/tokens.css`. Contraste calculado no planejamento (WCAG 2.x).
@@ -320,7 +332,7 @@ Estados, texto sobre fundo:
 | Movimento | `--dur-fast` 120 ms, `--dur` 200 ms, `--ease` `cubic-bezier(.2, .7, .2, 1)`. Com `prefers-reduced-motion: reduce`, duração 0 e sem deslocamento |
 | Foco | contorno de 2 px em `--color-plate`, afastado 2 px, em todo elemento focável |
 | Toque | 44 px de altura em todo controle, com mouse ou toque; linha de carro com 40 px com mouse e 48 px com toque |
-| Larguras | 375, 768 e 1280 px. Retirada e devolução são pensadas primeiro em 375 |
+| Larguras | Quebras em 768, 1024 e 1280 px; conferidas em 320, 375, 768, 1024, 1280, 1440 e 1920. Retirada e devolução são pensadas primeiro em 375 |
 
 ### Componentes
 

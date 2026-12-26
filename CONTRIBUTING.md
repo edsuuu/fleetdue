@@ -22,7 +22,7 @@ npm run build           # CSS e JS
 - `app/Domain` é PHP puro. Regra de negócio fica em `app/Services`; a tela valida a entrada e chama um serviço.
 - Toda escrita na agenda passa por `VehicleSchedule::write`.
 - Dinheiro é `int` em centavos.
-- Cor só por token de `site/tokens.css`. Tela nova se opera por teclado, tem foco visível e trata vazio, carregando, erro e sucesso.
+- Cor só por token de `site/tokens.css`, e peça nova entra em `site/design-system.html`. Não há barra lateral: a navegação é a faixa de contadores e o menu "Cadastros". Tela nova se opera por teclado, tem foco visível e trata vazio, carregando, erro e sucesso.
 - Mudança de comportamento vem com teste.
 - Dependência nova precisa de motivo na issue.
 - Nada de dado pessoal real, segredo ou caminho da sua máquina em arquivo, print ou mensagem de commit.
