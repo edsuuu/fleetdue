@@ -342,7 +342,7 @@ async function conferir({ browser, browserName, sistema, sessoes }, { nome, rota
 
         if (semScript) {
             // Com o JavaScript desligado no navegador a própria medida não roda: a página é que fica sem o dela.
-            await contexto.route('**/*.js', (pedido) => pedido.fulfill({ contentType: 'text/javascript', body: '' }));
+            await contexto.route(/\.js(\?|$)/, (pedido) => pedido.fulfill({ contentType: 'text/javascript', body: '' }));
         }
 
         let ouvindo = true;
@@ -495,6 +495,31 @@ const TELAS = [
     { nome: 'hoje-em-tabela', rota: '/hoje', preparar: (pagina) => pagina.getByText('Ver em tabela').click() },
     { nome: 'hoje-atrasadas', rota: '/hoje?lista=overdue' },
     { nome: 'hoje-carro', rota: ({ consultar }) => `/hoje?carro=${consultar("select v.id from vehicles v join rentals r on r.vehicle_id = v.id where r.status = 'open' and r.ends_at <= datetime('now', 'localtime')")[0].id}` },
+    {
+        nome: 'hoje-regua-adiante', rota: '/hoje', async preparar(pagina) {
+            await pagina.getByLabel('Ver até').press('PageUp');
+            await expect(pagina.locator('.timeline-bar.is-due').first()).toBeVisible();
+        },
+    },
+    {
+        nome: 'hoje-sem-script', rota: '/hoje', semScript: true, async preparar(pagina) {
+            await expect(pagina.locator('#regua')).toBeHidden();
+            await expect(pagina.locator('.timeline-rows > li')).toHaveCount(8);
+            await expect(pagina.locator('.timeline-now').first()).toBeAttached();
+            await expect(pagina.locator('.agenda-row').first()).toBeVisible();
+        },
+    },
+    {
+        nome: 'ficha-com-faixa', rota: '/hoje', async preparar(pagina) {
+            const barra = pagina.locator('.timeline-bar.status-open').first();
+            const endereco = await barra.getAttribute('href');
+            await barra.click();
+            await pagina.waitForURL(endereco);
+            await expect(pagina.locator('.strip .timeline-rows > li')).toHaveCount(1);
+            await expect(pagina.locator('.strip .timeline-bar[aria-current]')).toHaveAttribute('href', endereco);
+            await expect(pagina.locator('#regua')).toHaveCount(0);
+        },
+    },
     {
         nome: 'menu-de-cadastros', rota: '/hoje', async preparar(pagina) {
             await clicar('Cadastros')(pagina);
@@ -660,8 +685,16 @@ test('painel: a linha do tempo fica presa sem cobrir o foco, e os dias rolam pel
     await expect(carros).toHaveCount(8);
 
     // Da segunda página, o contador volta à primeira com só os carros dele.
+    // A régua fica onde estava, e as barras novas saem marcadas pela mesma hora.
+    const regua = pagina.getByLabel('Ver até');
+    await regua.press('PageUp');
+    await regua.press('PageUp');
+    const hora = await regua.inputValue();
     await pagina.getByRole('button', { name: 'Próxima' }).click();
     await expect(pagina.getByText('Página 2 de')).toBeVisible();
+    await expect(pagina.locator('.timeline-bar.is-due').first()).toBeVisible();
+    await expect(regua).toHaveValue(hora);
+    await expect(regua).toHaveAttribute('aria-valuetext', /\d (sai|saem|volta|voltam) nesta página$/);
     await pagina.locator('.counter-item', { hasText: 'Atrasadas' }).click();
     await expect(carros).toHaveCount(1);
     await expect(pagina.locator('.agenda-list')).toHaveCount(1);
