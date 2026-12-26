@@ -530,3 +530,13 @@ Pedido do dono em 24/12/2026: cada projeto com desenho próprio. O plano está e
 - Ficha, retirada, devolução, cliente, reserva e configurações usam `.sheet`: duas metades da largura da janela a partir de 1024 px, uma coluna abaixo disso.
 - As fotos da vistoria saíram para `livewire/inspections/photos`, para ficarem na segunda coluna. Na devolução a ordem passou a ser vistoria, avarias, fotos e fechamento.
 - Em tela larga, entrada e erro viram uma placa deitada: a faixa azul com o fio amarelo de um lado, os campos do outro.
+
+### Etapa 4: a página do projeto
+
+- A linha do tempo organiza a página inteira. Cada seção abre com o mesmo cabeçalho de dias, de borda a borda, com o dia dela em azul: retirada na quarta 06, devolução na sexta 08, fecho no domingo 17, a última coluna. Texto fica na coluna dos carros e foto na coluna dos dias.
+- Os dias e os carros dessas faixas saem do exemplo que já existia: o T-Cross sai em 06/01 às 14:00 e o Compass ainda está atrasado em 08/01. Os números do recibo e dos pedidos não mudaram.
+- "Dois clientes, um carro" fica na primeira seção, com uma linha só dela embaixo do exemplo, e não por cima das barras dele: a resposta sobre o Compass só vale enquanto ele está atrasado, e a régua do exemplo muda isso.
+- No celular só o exemplo rola de lado. As outras linhas mostram os 14 dias na largura da tela: sem JavaScript, o pedido escolhido aparece sem rolar.
+- Da galeria ficaram o vídeo (com a tela Hoje na capa), a vistoria, o contrato e a devolução. Disponibilidade, reserva, multas e clientes viraram texto no passo deles. As imagens continuam em `site/midia`, porque o roteiro as grava.
+- Os contadores têm 20 px e ficam embaixo da linha em qualquer largura. "Próxima devolução" é uma hora, não uma contagem: no celular fica em cima das duas fileiras de dois.
+- Tocar nos dias também para a cena de abertura, e a linha "agora" volta à vista quando a régua anda.
