@@ -45,7 +45,9 @@ test('visitante e atendente não passam da porta', async ({ browser }) => {
 
     const atendente = await abrir(browser);
     await entrar(atendente.pagina, 'atendente@example.com');
-    const menu = atendente.pagina.getByRole('navigation', { name: 'Menu principal' });
+    await atendente.pagina.getByRole('button', { name: 'Cadastros' }).click();
+    const menu = atendente.pagina.getByRole('navigation', { name: 'Cadastros' });
+    await expect(menu).toContainText('Clientes');
     await expect(menu).not.toContainText('Tarifas');
     await expect(menu).not.toContainText('Usuários');
 

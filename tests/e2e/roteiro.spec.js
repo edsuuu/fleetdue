@@ -90,17 +90,17 @@ test('da reserva à devolução, com prints e vídeo', async ({ browser }) => {
     // Critério 20: cada contagem do painel é a do banco.
     const aberto = "from rentals where status = 'open'";
     const esperado = {
-        'Retiradas hoje': "select count(*) n from rentals where status = 'reserved' and date(starts_at) = date('now', 'localtime')",
-        'Atrasadas': `select count(*) n ${aberto} and ends_at <= datetime('now', 'localtime')`,
+        Retiradas: "select count(*) n from rentals where status = 'reserved' and date(starts_at) = date('now', 'localtime')",
+        Atrasadas: `select count(*) n ${aberto} and ends_at <= datetime('now', 'localtime')`,
         'Não retiradas': "select count(*) n from rentals where status = 'reserved' and date(starts_at) < date('now', 'localtime')",
-        'Em manutenção': "select count(*) n from maintenances where completed_at is null and starts_at <= datetime('now', 'localtime')",
-        'Revisões vencidas': 'select count(*) n from vehicles where active = 1 and next_service_km is not null and odometer_km >= next_service_km',
-        'Multas pendentes': "select count(*) n from fines where status = 'pending'",
+        Oficina: "select count(*) n from maintenances where completed_at is null and starts_at <= datetime('now', 'localtime')",
+        Revisões: 'select count(*) n from vehicles where active = 1 and next_service_km is not null and odometer_km >= next_service_km',
+        Multas: "select count(*) n from fines where status = 'pending'",
     };
 
     for (const [titulo, sql] of Object.entries(esperado)) {
         const { n } = sistema.consultar(sql)[0];
-        await expect(pagina.locator('.board-item', { hasText: titulo }).locator('.board-count'), titulo).toHaveText(String(n));
+        await expect(pagina.locator('.counter-item').filter({ has: pagina.getByText(titulo, { exact: true }) }).locator('.counter-number'), titulo).toHaveText(String(n));
         console.log(`Hoje, ${titulo}: tela ${n}, banco ${n}`);
     }
 
@@ -113,7 +113,7 @@ test('da reserva à devolução, com prints e vídeo', async ({ browser }) => {
     const [{ id: locacaoAtrasada, plate: placaAtrasada }] = atrasado;
     const ativos = sistema.consultar('select count(*) n from vehicles where active = 1')[0].n;
 
-    await pagina.getByRole('link', { name: 'Disponibilidade', exact: true }).click();
+    await pagina.getByRole('link', { name: 'Buscar carro livre' }).click();
     await pagina.getByLabel('Início').fill(campoData(30));
     await pagina.getByLabel('Fim').fill(campoData(32));
     await pagina.getByRole('button', { name: 'Buscar' }).click();
@@ -345,6 +345,7 @@ test('da reserva à devolução, com prints e vídeo', async ({ browser }) => {
     await pagina.screenshot({ path: print('07-multas') });
 
     // 11. Clientes com CPF mascarado; abrir a ficha fica registrado.
+    await pagina.getByRole('button', { name: 'Cadastros' }).click();
     await pagina.getByRole('link', { name: 'Clientes', exact: true }).click();
     await expect(pagina.getByRole('heading', { name: 'Clientes', level: 1 })).toBeVisible();
     const tabela = await pagina.getByRole('table').innerText();
@@ -357,7 +358,7 @@ test('da reserva à devolução, com prints e vídeo', async ({ browser }) => {
     await expect(pagina.getByText('Esta abertura ficou registrada.')).toBeVisible();
     await auditar(pagina, 'ficha do cliente', registro);
     await pausa(pagina);
-    await pagina.getByRole('link', { name: 'Hoje', exact: true }).click();
+    await pagina.locator('.counter .brand').click();
     await pausa(pagina, 2000);
     await trecho.fechar();
 

@@ -1,7 +1,7 @@
 /*
  * Toda tela do sistema e da página de site/, em cada estado, nos três motores: 320 a 1920 px, tema claro
  * e escuro, com e sem prefers-reduced-motion. Reprova rolagem lateral, texto cortado, partido ou
- * sobreposto, alvo menor que 24 px, controle inalcançável, imagem quebrada, erro no console, pedido para
+ * sobreposto, alvo menor que 44 px no toque e 24 px com mouse, controle inalcançável, imagem quebrada, erro no console, pedido para
  * fora e contraste abaixo de AA. O último caso quebra a página de propósito e confere que a medida reprova.
  *
  * Uso: npx playwright test telas            E2E_PRINTS=pasta guarda as imagens (só no Chromium)
@@ -16,10 +16,10 @@ import { PORTA, campoData, entrar, subirSistema } from './apoio.js';
 
 const APARELHOS = [
     { nome: 'toque', toque: true, medidas: [[320, 568], [375, 667], [768, 1024]] },
-    { nome: 'mesa', toque: false, medidas: [[1024, 768], [1440, 900], [1920, 1080]] },
+    { nome: 'mesa', toque: false, medidas: [[1024, 768], [1280, 800], [1440, 900], [1920, 1080]] },
 ];
 const COM_AXE = [375, 1440];
-const COM_PRINT = [320, 375, 768, 1440];
+const COM_PRINT = [320, 375, 768, 1024, 1280, 1440, 1920];
 const SITE = 'https://edsuuu.github.io/fleetdue/';
 const LONGO = 'Transitar em velocidade superior à máxima permitida, medida por equipamento';
 
@@ -40,8 +40,8 @@ const test = base.extend({
 
 test.describe.configure({ mode: 'parallel' });
 
-/** Roda dentro da página. Devolve a lista de problemas; vazia quando está tudo certo. */
-async function medir() {
+/** Roda dentro da página. A linha do tempo pode rolar de lado por dentro; mais nada pode. Devolve a lista de problemas; vazia quando está tudo certo. */
+async function medir({ alvoMinimo } = { alvoMinimo: 24 }) {
     const problemas = new Set();
     const largura = document.documentElement.clientWidth;
     const texto = (elemento) => (elemento.getAttribute('aria-label') || elemento.textContent || elemento.value || elemento.type || '').trim().replace(/\s+/g, ' ').slice(0, 40);
@@ -77,7 +77,12 @@ async function medir() {
         }
     }
 
-    window.scrollTo(0, 0);
+    const linhasDoTempo = [...document.querySelectorAll('.timeline[role=region]')];
+    const voltarAoComeco = () => {
+        window.scrollTo(0, 0);
+        linhasDoTempo.forEach((linha) => { linha.scrollLeft = 0; });
+    };
+    voltarAoComeco();
 
     if (document.documentElement.scrollWidth > largura) {
         problemas.add(`rolagem lateral: ${document.documentElement.scrollWidth} px em ${largura}`);
@@ -133,6 +138,7 @@ async function medir() {
             const miolo = { left: r.left, right: Math.min(r.right, fim), top: r.top + r.height * 0.2, bottom: r.bottom - r.height * 0.2 };
             const trecho = `"${no.data.trim().replace(/\s+/g, ' ').slice(0, 40)}" em ${nome(pai).split(' ')[0]}`;
             let rolado = false;
+            let rolaDeLado = false;
 
             // O nome que não coube na barra da agenda desce para uma linha que não aparece.
             const cortado = pai.closest('.timeline-who') && cortes.some(({ caixa }) => miolo.top >= caixa.bottom - 2);
@@ -140,7 +146,9 @@ async function medir() {
             for (const { dono, caixa, estilo } of cortes) {
                 const rola = (eixo) => ['auto', 'scroll'].includes(eixo);
 
-                if (!cortado && (r.left < caixa.left - 1 || miolo.right > caixa.right + 1)) {
+                rolaDeLado ||= linhasDoTempo.includes(dono) && dono.scrollWidth > dono.clientWidth;
+
+                if (!cortado && !rolaDeLado && (r.left < caixa.left - 1 || miolo.right > caixa.right + 1)) {
                     problemas.add(`texto cortado na largura: ${trecho}`);
                 }
 
@@ -156,7 +164,7 @@ async function medir() {
                 }
             }
 
-            if (!cortado && (r.left < -1 || miolo.right > largura + 1)) {
+            if (!cortado && !rolaDeLado && (r.left < -1 || miolo.right > largura + 1)) {
                 problemas.add(`texto fora da tela: ${trecho}, ${px(r.left)} a ${px(r.right)}`);
             }
 
@@ -231,7 +239,7 @@ async function medir() {
 
     // Alvo de toque, e se dá para chegar nele: com diálogo, menu ou aviso aberto, só o que está dentro conta,
     // porque o resto fica embaixo até a pessoa fechar. O fundo é medido no caso da mesma tela sem nada aberto.
-    const escopo = ['dialog[open]', '.menu-panel', '.sidebar.is-open', '.toast'].map((seletor) => document.querySelector(seletor)).find((elemento) => elemento && visivel(elemento)) ?? document;
+    const escopo = ['dialog[open]', '.menu-panel', '.toast'].map((seletor) => document.querySelector(seletor)).find((elemento) => elemento && visivel(elemento)) ?? document;
 
     if (escopo !== document) {
         // O menu rola por dentro em tela baixa: vale o que aparece depois de rolar até ele.
@@ -254,7 +262,7 @@ async function medir() {
         const naFrase = getComputedStyle(alvo).display === 'inline' && alvo.parentElement.textContent.trim().length > alvo.textContent.trim().length;
         const barra = alvo.matches('.timeline-bar');
 
-        if (!naFrase && !barra && (width < 23.5 || height < 23.5)) {
+        if (!naFrase && !barra && (width < alvoMinimo - 0.5 || height < alvoMinimo - 0.5)) {
             problemas.add(`alvo pequeno: ${nome(alvo)}, ${px(width)} x ${px(height)}`);
         }
 
@@ -280,7 +288,7 @@ async function medir() {
         }
     }
 
-    window.scrollTo(0, 0);
+    voltarAoComeco();
     modal?.scrollTo(0, 0);
 
     return [...problemas];
@@ -367,7 +375,7 @@ async function conferir({ browser, browserName, sistema, sessoes }, { nome, rota
                     await pagina.emulateMedia({ colorScheme, reducedMotion });
                     await assentar(pagina);
                     const onde = `${width} ${colorScheme}${reducedMotion === 'reduce' ? ' reduce' : ''}`;
-                    anotar(onde, await pagina.evaluate(medir));
+                    anotar(onde, await pagina.evaluate(medir, { alvoMinimo: toque ? 44 : 24 }));
 
                     if (reducedMotion === 'reduce') {
                         continue;
@@ -379,8 +387,14 @@ async function conferir({ browser, browserName, sistema, sessoes }, { nome, rota
                     }
 
                     if (process.env.E2E_PRINTS && browserName === 'chromium' && COM_PRINT.includes(width)) {
-                        const aberto = await pagina.locator('dialog[open], .sidebar.is-open').count();
-                        await pagina.screenshot({ path: join(process.env.E2E_PRINTS, `${nome}-${width}-${colorScheme === 'light' ? 'claro' : 'escuro'}.jpg`), type: 'jpeg', quality: 80, fullPage: aberto === 0 });
+                        const aberto = await pagina.locator('dialog[open]').count();
+                        const foto = (sufixo, fullPage) => pagina.screenshot({ path: join(process.env.E2E_PRINTS, `${nome}${sufixo}-${width}-${colorScheme === 'light' ? 'claro' : 'escuro'}.jpg`), type: 'jpeg', quality: 80, fullPage });
+                        await foto('', aberto === 0);
+
+                        // A primeira dobra, para comparar o painel com os outros projetos.
+                        if (nome === 'hoje' && [375, 1440].includes(width) && colorScheme === 'light') {
+                            await foto('-dobra', false);
+                        }
                     }
                 }
             }
@@ -479,21 +493,11 @@ const TELAS = [
     { nome: 'sem-permissao', rota: '/tarifas', conta: 'atendente@example.com', status: 403 },
     { nome: 'hoje', rota: '/hoje' },
     { nome: 'hoje-em-tabela', rota: '/hoje', preparar: (pagina) => pagina.getByText('Ver em tabela').click() },
+    { nome: 'hoje-atrasadas', rota: '/hoje?lista=overdue' },
+    { nome: 'hoje-carro', rota: ({ consultar }) => `/hoje?carro=${consultar("select v.id from vehicles v join rentals r on r.vehicle_id = v.id where r.status = 'open' and r.ends_at <= datetime('now', 'localtime')")[0].id}` },
     {
-        nome: 'menu', rota: '/hoje', async preparar(pagina, { toque }) {
-            if (toque) {
-                await clicar('Abrir menu')(pagina);
-                await expect(pagina.locator('.sidebar.is-open')).toBeVisible();
-            }
-        },
-    },
-    {
-        nome: 'menu-da-conta', rota: '/hoje', async preparar(pagina, { toque }) {
-            if (toque) {
-                await clicar('Abrir menu')(pagina);
-            }
-
-            await pagina.locator('.menu-trigger').click();
+        nome: 'menu-de-cadastros', rota: '/hoje', async preparar(pagina) {
+            await clicar('Cadastros')(pagina);
             await expect(pagina.locator('.menu-panel')).toBeVisible();
         },
     },
@@ -706,9 +710,9 @@ test('site movimento da etiqueta Atrasada', async ({ page }) => {
 
 test('a medida reprova página quebrada de propósito', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
-    const reprova = async (corpo, esperado) => {
+    const reprova = async (corpo, esperado, alvoMinimo = 24) => {
         await page.setContent(`<!DOCTYPE html><body style="margin:0;font:16px/1.4 sans-serif">${corpo}`);
-        expect((await page.evaluate(medir)).join('\n')).toMatch(esperado);
+        expect((await page.evaluate(medir, { alvoMinimo })).join('\n')).toMatch(esperado);
     };
 
     await reprova('<div style="width:500px">largo</div>', /^rolagem lateral/);
@@ -722,6 +726,7 @@ test('a medida reprova página quebrada de propósito', async ({ page }) => {
     await reprova('<p>Fiat Mobi</p><button style="position:absolute;top:10px;left:20px;height:30px">ok</button>', /texto sob outra peça/);
     await reprova('<button style="height:30px">um</button><button style="height:30px;margin-left:-20px">dois</button>', /peças sobrepostas/);
     await reprova('<button style="width:16px;height:16px;padding:0">x</button>', /alvo pequeno/);
+    await reprova('<button style="width:60px;height:30px">sair</button>', /alvo pequeno/, 44);
     await reprova('<button style="height:30px">sair</button><div style="position:fixed;inset:0"></div>', /controle inalcançável/);
     await reprova('<dialog style="position:fixed;top:0;height:900px;max-height:none"><button style="height:30px">ok</button></dialog><script>document.querySelector("dialog").showModal()</script>', /passa da tela/);
     await reprova('<input placeholder="Em branco: km livre" style="font:16px sans-serif;width:60px;height:30px">', /campo cortado/);
@@ -730,5 +735,8 @@ test('a medida reprova página quebrada de propósito', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await reprova('<p style="transition:color 1s">muda</p>', /movimento com reduce/);
     await page.setContent('<!DOCTYPE html><body><p>Fiat Mobi</p><button style="height:30px">Reservar</button>');
+    expect(await page.evaluate(medir)).toEqual([]);
+    // Só a área nomeada da linha do tempo pode ter texto que se alcança rolando de lado.
+    await page.setContent('<!DOCTYPE html><body><div class="timeline" role="region" aria-label="Carros por dia" tabindex="0" style="overflow-x:auto"><p style="width:600px;text-align:right">sáb 02</p></div>');
     expect(await page.evaluate(medir)).toEqual([]);
 });
