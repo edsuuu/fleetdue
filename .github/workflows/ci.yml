@@ -2,8 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'work/**']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -51,4 +52,43 @@ jobs:
 
       - run: composer setup --no-interaction
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npx playwright test telas --workers=2
+      - run: npx playwright test telas regras --workers=2
+        env:
+          E2E_PRINTS: ${{ runner.temp }}/telas
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: telas
+          path: ${{ runner.temp }}/telas
+          retention-days: 14
+
+  # Prints e vídeo da página, refeitos só a pedido: gh workflow run ci.yml --ref <branch>
+  midia:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, gd, exif, intl, mbstring
+          coverage: none
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: composer setup --no-interaction
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test roteiro --project=chromium
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: midia
+          path: site/midia
+          retention-days: 14
